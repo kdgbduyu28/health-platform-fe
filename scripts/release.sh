@@ -162,6 +162,14 @@ if [[ "$DEPLOY" == true ]]; then
   grep -i "you are logged in" <<<"$whoami_out" | sed 's/^/    /' || true
 fi
 
+# Which build an error report came from (see error_reporter.ts): the commit,
+# marked -dirty when built from uncommitted changes.
+if [[ -z "${EXPO_PUBLIC_RELEASE:-}" ]]; then
+  EXPO_PUBLIC_RELEASE="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  if ! git -C "$ROOT" diff --quiet HEAD 2>/dev/null; then EXPO_PUBLIC_RELEASE+="-dirty"; fi
+  export EXPO_PUBLIC_RELEASE
+fi
+
 # Stop on the first failure: a half-built set is not something to ship.
 #
 # Each app is exported as a static single-page site into apps/<app>/dist,

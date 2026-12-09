@@ -4,10 +4,10 @@ import type { AppRole } from '../models/app_role';
 /// supabase/dev/create_demo_users.sql, offered on the sign-in screen while
 /// the platform is a showcase. Keep the two in step.
 ///
-/// These are public on purpose: anyone who opens the sign-in screen sees
-/// them. Before a real clinic's data goes in, build with
-/// EXPO_PUBLIC_DEMO_LOGINS=off (or delete this file and its button), and
-/// remove the accounts themselves.
+/// Off unless a build asks for them with EXPO_PUBLIC_DEMO_LOGINS=on: the
+/// live apps hold a real clinic's patients, and a public password on their
+/// sign-in screen is an open door. Build with the flag only for a showcase
+/// that points at its own Supabase project with the demo accounts in it.
 export type DemoLogin = {
   email: string;
   label: string;
@@ -26,9 +26,9 @@ export const demoLogins: readonly DemoLogin[] = [
   { email: 'admin@brightsmile.ph', label: 'BrightSmile admin', detail: 'Admin at BrightSmile only', app: 'admin' },
 ];
 
-/// Whether this build shows the demo logins. On unless built with
-/// EXPO_PUBLIC_DEMO_LOGINS=off. Written out in full so Expo inlines it.
-export const demoLoginsEnabled = process.env.EXPO_PUBLIC_DEMO_LOGINS !== 'off';
+/// Whether this build shows the demo logins. Off unless built with
+/// EXPO_PUBLIC_DEMO_LOGINS=on. Written out in full so Expo inlines it.
+export const demoLoginsEnabled = process.env.EXPO_PUBLIC_DEMO_LOGINS === 'on';
 
 /// The demo accounts meant for [app]. The others would sign in and land on
 /// "no access", so they are left out.

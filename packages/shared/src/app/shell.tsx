@@ -1,9 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { QueryClientProvider, onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Slot, usePathname, useRouter } from 'expo-router';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Platform as RNPlatform, ScrollView, StyleSheet, View, useColorScheme } from 'react-native';
 import { ActivityIndicator, Button, PaperProvider, Text } from 'react-native-paper';
 import { StatusBar } from 'expo-status-bar';
@@ -43,6 +43,7 @@ import { buildClinicTheme, useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, ErrorView } from '../ui/async_view';
 import { PaperIcon } from '../ui/icon';
 import { OverlayHost } from '../ui/overlay';
+import type { ErrorReporter } from '../platform/error_reporter';
 import { decideRedirect } from './redirect';
 
 /// The outer shell shared by all four apps: each app's root layout is this
@@ -67,7 +68,7 @@ export function ClinicAppRoot({ app, appName, hasLanding = false }: { app: AppRo
 }
 
 function ThemedApp({ hasLanding, ready }: { hasLanding: boolean; ready: boolean }) {
-  const { appName } = usePlatform();
+  const { appName, errors } = usePlatform();
   const clinic = useRouteBrandClinic();
   const system = useColorScheme();
   const mode = usePreference((p) => p.themeMode);
@@ -92,11 +93,14 @@ function ThemedApp({ hasLanding, ready }: { hasLanding: boolean; ready: boolean 
       <OverlayHost>
         <View style={[{ flex: 1, backgroundColor: theme.colors.surface }, edges]}>
           {RNPlatform.OS !== 'web' && <StatusBar style={dark ? 'light' : 'dark'} />}
-          <RedirectGate hasLanding={hasLanding} ready={ready}>
-            <PolicyGate>
-              <Slot />
-            </PolicyGate>
-          </RedirectGate>
+          <OfflineBanner />
+          <CrashBoundary reporter={errors}>
+            <RedirectGate hasLanding={hasLanding} ready={ready}>
+              <PolicyGate>
+                <Slot />
+              </PolicyGate>
+            </RedirectGate>
+          </CrashBoundary>
         </View>
       </OverlayHost>
     </PaperProvider>
@@ -173,6 +177,71 @@ function RedirectGate({ children, hasLanding, ready }: { children: ReactNode; ha
     <View style={{ flex: 1 }}>
       {children}
       {covered && <LoadingCover />}
+    </View>
+  );
+}
+
+/// A screen that throws while drawing would otherwise leave a blank page.
+/// This reports it and offers a way back: reloading starts the app afresh,
+/// and the data is still on the server.
+class CrashBoundary extends Component<{ reporter: ErrorReporter; children: ReactNode }, { crashed: boolean }> {
+  state = { crashed: false };
+
+  static getDerivedStateFromError() {
+    return { crashed: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    this.props.reporter.report(error, { componentStack: info.componentStack });
+  }
+
+  render() {
+    if (!this.state.crashed) return this.props.children;
+    return <CrashScreen onReload={() => reloadApp(() => this.setState({ crashed: false }))} />;
+  }
+}
+
+function CrashScreen({ onReload }: { onReload: () => void }) {
+  return (
+    <MessageScreen
+      mark={<ClinicMark size={72} />}
+      title="Something went wrong"
+      body="This screen hit a problem and could not be shown. It has been reported. Nothing you saved is lost — reload to carry on."
+    >
+      <Button mode="contained" icon="refresh" onPress={onReload} contentStyle={{ height: 52 }}>
+        Reload
+      </Button>
+    </MessageScreen>
+  );
+}
+
+/// A full page reload on the web; on Android, where there is no page to
+/// reload, drawing the screens again.
+function reloadApp(fallback: () => void) {
+  if (typeof window !== 'undefined' && typeof window.location?.reload === 'function') window.location.reload();
+  else fallback();
+}
+
+/// Shown while the browser says it has no connection. What is on screen
+/// then is what this device last loaded (see offline_cache), and saving
+/// fails, so the banner says both.
+function OfflineBanner() {
+  const { colors } = useAppTheme();
+  const online = useSyncExternalStore(
+    (onChange) => onlineManager.subscribe(onChange),
+    () => onlineManager.isOnline(),
+    () => true,
+  );
+  if (online) return null;
+  return (
+    <View
+      accessibilityRole="alert"
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.errorContainer }}
+    >
+      <PaperIcon name="wifi-off" size={18} color={colors.onErrorContainer} />
+      <Text style={{ flex: 1, color: colors.onErrorContainer }}>
+        No internet. You are seeing what this device last loaded; changes won't save until the connection is back.
+      </Text>
     </View>
   );
 }

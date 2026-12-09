@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { demoLogins, demoLoginsFor } from '../src/config/demo_logins';
+import { demoLogins, demoLoginsEnabled, demoLoginsFor } from '../src/config/demo_logins';
 import { appRoles } from '../src/models/app_role';
 
 describe('demoLoginsFor', () => {
@@ -18,5 +18,12 @@ describe('demoLoginsFor', () => {
 
   it('lists each account once', () => {
     expect(new Set(demoLogins.map((d) => d.email)).size).toBe(demoLogins.length);
+  });
+});
+
+describe('demoLoginsEnabled', () => {
+  it('is off in a build that did not ask for it', () => {
+    expect(process.env.EXPO_PUBLIC_DEMO_LOGINS).toBeUndefined();
+    expect(demoLoginsEnabled).toBe(false);
   });
 });

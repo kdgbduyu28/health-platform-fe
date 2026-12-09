@@ -6,7 +6,9 @@ import { SupabaseConfig } from '../config/supabase_config';
 import { HealthRepository } from '../data/health_repository';
 import { type AppRole, registersPatients } from '../models/app_role';
 import { type BrowserPush, createBrowserPush } from '../platform/browser_push';
+import { type ErrorReporter, createErrorReporter, listenForUncaughtErrors } from '../platform/error_reporter';
 import { type KioskSession, parseKioskSession } from './kiosk';
+import { createOfflineCache } from './offline_cache';
 import { preferences } from './preferences';
 import { type Store, createStore, useStore } from './store';
 
@@ -27,6 +29,8 @@ export type Platform = {
   supabase: SupabaseClient;
   repo: HealthRepository;
   push: BrowserPush;
+  /// Where crashes go (see error_reporter).
+  errors: ErrorReporter;
   queryClient: QueryClient;
   auth: Store<AuthState>;
   /// True while a password reset has verified its emailed code but not yet
@@ -52,6 +56,8 @@ export function createPlatform(app: AppRole, appName: string): Platform {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
   });
   const push = createBrowserPush();
+  const errors = createErrorReporter(supabase, app);
+  listenForUncaughtErrors(errors);
 
   // eslint-disable-next-line prefer-const
   let repo: HealthRepository;
@@ -73,8 +79,14 @@ export function createPlatform(app: AppRole, appName: string): Platform {
         staleTime: 30_000,
         refetchOnWindowFocus: false,
       },
+      mutations: {
+        // Offline, a save fails at once and says so, rather than waiting
+        // silently to replay later — by then the slot may be taken.
+        networkMode: 'always',
+      },
     },
   });
+  const offlineCache = createOfflineCache(queryClient, app);
 
   const auth = createStore<AuthState>({ ready: false, session: null });
   const kiosk = createStore<KioskSession | null>(null);
@@ -106,6 +118,7 @@ export function createPlatform(app: AppRole, appName: string): Platform {
     }
 
     auth.set({ ready: true, session });
+    offlineCache.follow(nowUser);
 
     // Another account's data must not linger on screen; the queries are
     // keyed by user, but the old user's rows would still be in memory.
@@ -120,6 +133,7 @@ export function createPlatform(app: AppRole, appName: string): Platform {
     supabase,
     repo,
     push,
+    errors,
     queryClient,
     auth,
     passwordReset: createStore(false),
