@@ -18,9 +18,9 @@
 /// Expo inlines `process.env.EXPO_PUBLIC_*` at build time, and only when each
 /// is written out in full like this — not looked up by a computed name.
 export const SupabaseConfig = {
-  url: process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://nmjtfjbamhryiajrwckg.supabase.co',
+  url: process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://kunfqeukerdtvqaokxfx.supabase.co',
 
-  publishableKey: process.env.EXPO_PUBLIC_SUPABASE_KEY || 'sb_publishable_5sVEfS97leh1iUGr3b5OoA_unE54G3B',
+  publishableKey: process.env.EXPO_PUBLIC_SUPABASE_KEY || 'sb_publishable_nFmCgHSV7vCiL_nDGq9DrA_hZs9MSJx',
 
   /// The platform's VAPID public key, which browsers subscribe to Web Push
   /// with. Public by design, like the key above; its private half is an Edge

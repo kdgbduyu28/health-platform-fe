@@ -232,9 +232,9 @@ const text = (d: LegalDocument) => [d.intro, ...d.sections.flatMap((s) => [s.hea
 
 describe('the legal documents', () => {
   test('are dated, as the database takes it', () => {
-    for (const d of [privacyPolicy, termsAndConditions]) {
+    for (const [d, dated] of [[privacyPolicy, 'December 13, 2026'], [termsAndConditions, 'September 30, 2026']] as const) {
       expect(d.version).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(legalDated(d)).toBe('September 30, 2026');
+      expect(legalDated(d)).toBe(dated);
     }
     // The ids the database's `document` column accepts.
     expect(privacyPolicy.id).toBe('privacy');
@@ -253,7 +253,7 @@ describe('the legal documents', () => {
     const t = text(privacyPolicy);
     expect(t).toContain('Republic Act No. 10173');
     // Data leaves the country: that must be said.
-    expect(t).toContain('Mumbai, India');
+    expect(t).toContain('Singapore');
     expect(t).toContain('72 hours');
     expect(t).toContain('privacy.gov.ph');
   });

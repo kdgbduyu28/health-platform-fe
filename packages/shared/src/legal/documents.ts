@@ -12,7 +12,7 @@ import { LegalContact, type LegalDocument } from './legal_content';
 const op = LegalContact.operator;
 const email = LegalContact.email;
 
-export const privacyPolicyVersion = "2026-09-30";
+export const privacyPolicyVersion = "2026-12-13";
 export const termsVersion = "2026-09-30";
 
 export const privacyPolicy: LegalDocument = {
@@ -70,7 +70,7 @@ export const privacyPolicy: LegalDocument = {
       heading: `Service providers, and where your information is kept`,
       body: [
         `We use a small number of providers to run the platform. Each handles your information only to provide its service to us, and is bound to protect it.`,
-        `- Supabase: our database and sign-in service. Your information is stored in its data centre in Mumbai, India.`,
+        `- Supabase: our database and sign-in service. Your information is stored in its data centre in Singapore.`,
         `- Cloudflare: hosts the apps and runs the security check on sign-in, sign-up and password reset.`,
         `- Our email provider: sends account emails, such as password reset codes.`,
         `- Your browser's push service (for example Google, Mozilla, Apple or Microsoft), only if you turn on push notifications, to deliver them.`,

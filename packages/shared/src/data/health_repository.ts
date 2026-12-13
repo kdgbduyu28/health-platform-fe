@@ -73,6 +73,19 @@ function utc(d: Date): string {
   return d.toISOString();
 }
 
+/// Where the confirmation email's link lands: the page the person signed up
+/// on, so each app (and a clinic's own link) brings them back to itself
+/// rather than to Supabase's Site URL. Native builds have no page to return
+/// to and leave it to the Site URL. Must be on Auth's redirect allow list.
+export function signUpReturnAddress(): string | undefined {
+  const href = typeof window !== 'undefined' ? window.location?.href : undefined;
+  if (!href || !/^https?:/.test(href)) return undefined;
+  const here = new URL(href);
+  here.search = '';
+  here.hash = '';
+  return here.toString();
+}
+
 function trimOrNull(s: string | null | undefined): string | null {
   const t = s?.trim() ?? '';
   return t === '' ? null : t;
@@ -1594,6 +1607,7 @@ export class HealthRepository {
             ...(opts.termsVersion != null ? { terms_version: opts.termsVersion } : {}),
           },
           captchaToken: opts.captchaToken ?? undefined,
+          emailRedirectTo: signUpReturnAddress(),
         },
       }),
     );
