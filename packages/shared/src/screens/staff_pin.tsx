@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ActivityIndicator, Button, Dialog, Text } from 'react-native-paper';
 
@@ -101,6 +101,52 @@ function VerifyPinDialog({ close, allowSignOut }: { close: Close<boolean>; allow
       </Dialog.Actions>
     </>
   );
+}
+
+/// The PIN pad on its own, for the idle lock screen (see IdleLockGuard):
+/// checks each four digits against the account's PIN and calls
+/// [onUnlocked] once right. On a computer the number keys work too.
+export function StaffPinUnlock({ onUnlocked }: { onUnlocked: () => void }) {
+  const { repo } = usePlatform();
+  const [pin, setPin] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const onChanged = async (next: string) => {
+    setPin(next);
+    setError(null);
+    if (next.length < pinLength) return;
+    setBusy(true);
+    try {
+      if (await repo.verifyStaffPin(next)) {
+        onUnlocked();
+        return;
+      }
+      setError('Wrong PIN');
+    } catch (e) {
+      setError(describeError(e));
+    } finally {
+      setBusy(false);
+      setPin('');
+    }
+  };
+
+  // The latest values, for the key listener below without re-adding it.
+  const live = useRef({ pin, busy, onChanged });
+  live.current = { pin, busy, onChanged };
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    const onKey = (e: KeyboardEvent) => {
+      const { pin: p, busy: b, onChanged: change } = live.current;
+      if (b) return;
+      if (/^\d$/.test(e.key) && p.length < pinLength) void change(p + e.key);
+      else if (e.key === 'Backspace' && p !== '') void change(p.slice(0, -1));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return <PinPad pin={pin} busy={busy} caption="Enter your 4-digit staff PIN to carry on." error={error} onChanged={onChanged} />;
 }
 
 function SetPinDialog({ close }: { close: Close<boolean> }) {

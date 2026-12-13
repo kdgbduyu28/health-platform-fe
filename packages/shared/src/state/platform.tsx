@@ -2,6 +2,7 @@ import { type Session, type SupabaseClient, type User, createClient } from '@sup
 import { QueryClient } from '@tanstack/react-query';
 import { type ReactNode, createContext, useContext } from 'react';
 
+import { sessionNeedsMfa } from '../auth/mfa';
 import { SupabaseConfig } from '../config/supabase_config';
 import { HealthRepository } from '../data/health_repository';
 import { type AppRole, registersPatients } from '../models/app_role';
@@ -15,7 +16,12 @@ import { type Store, createStore, useStore } from './store';
 /// The signed-in session as the apps see it. [ready] turns true once
 /// Supabase has read any saved session back, so the first screen never
 /// flashes the sign-in form at someone already signed in.
-export type AuthState = { ready: boolean; session: Session | null };
+///
+/// [mfaPending]: signed in with a password, but the account has an
+/// authenticator and has not entered its code yet (see auth/mfa). Until it
+/// has, the apps treat it as signed out: the database would refuse it
+/// anyway.
+export type AuthState = { ready: boolean; session: Session | null; mfaPending: boolean };
 
 /// Everything one app shares across its screens: which app it is, the
 /// database, and the client-side state that is not server data. Each app
@@ -88,7 +94,7 @@ export function createPlatform(app: AppRole, appName: string): Platform {
   });
   const offlineCache = createOfflineCache(queryClient, app);
 
-  const auth = createStore<AuthState>({ ready: false, session: null });
+  const auth = createStore<AuthState>({ ready: false, session: null, mfaPending: false });
   const kiosk = createStore<KioskSession | null>(null);
 
   const writeKiosk = (session: KioskSession | null) => {
@@ -117,7 +123,13 @@ export function createPlatform(app: AppRole, appName: string): Platform {
       writeKiosk(null);
     }
 
-    auth.set({ ready: true, session });
+    // A fresh sign-in starts the idle clock again; without this, signing
+    // back in after the idle sign-out would be signed straight out again.
+    // Not on opening the app with a saved session (before.ready is false
+    // then): that is exactly when a long absence must still count.
+    if (before.ready && wasUser == null && nowUser != null) preferences.setLastActivity(app, Date.now());
+
+    auth.set({ ready: true, session, mfaPending: sessionNeedsMfa(session) });
     offlineCache.follow(nowUser);
 
     // Another account's data must not linger on screen; the queries are
@@ -215,15 +227,25 @@ export function useAuthState(): AuthState {
 }
 
 /// The signed-in user, or null.
+/// Null, like useCurrentUserId, until two-step sign-in is done.
 export function useCurrentUser(): User | null {
-  return useAuthState().session?.user ?? null;
+  const { session, mfaPending } = useAuthState();
+  return mfaPending ? null : (session?.user ?? null);
 }
 
 /// Identity of the signed-in user as a plain value. Queries key on this
 /// rather than the whole User so they refetch on sign-in and sign-out but not
 /// on every token refresh.
+///
+/// Null until two-step sign-in is done: nothing should load before then.
 export function useCurrentUserId(): string | null {
-  return useAuthState().session?.user.id ?? null;
+  const { session, mfaPending } = useAuthState();
+  return mfaPending ? null : (session?.user.id ?? null);
+}
+
+/// Signed in with a password; the authenticator code is still to come.
+export function useMfaPending(): boolean {
+  return useAuthState().mfaPending;
 }
 
 export function useIsSignedIn(): boolean {

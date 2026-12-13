@@ -44,6 +44,7 @@ import { AsyncView, ErrorView } from '../ui/async_view';
 import { PaperIcon } from '../ui/icon';
 import { OverlayHost } from '../ui/overlay';
 import type { ErrorReporter } from '../platform/error_reporter';
+import { IdleLockGuard } from './idle_lock_guard';
 import { decideRedirect } from './redirect';
 
 /// The outer shell shared by all four apps: each app's root layout is this
@@ -91,17 +92,19 @@ function ThemedApp({ hasLanding, ready }: { hasLanding: boolean; ready: boolean 
   return (
     <PaperProvider theme={theme} settings={{ icon: PaperIcon }}>
       <OverlayHost>
-        <View style={[{ flex: 1, backgroundColor: theme.colors.surface }, edges]}>
-          {RNPlatform.OS !== 'web' && <StatusBar style={dark ? 'light' : 'dark'} />}
-          <OfflineBanner />
-          <CrashBoundary reporter={errors}>
-            <RedirectGate hasLanding={hasLanding} ready={ready}>
-              <PolicyGate>
-                <Slot />
-              </PolicyGate>
-            </RedirectGate>
-          </CrashBoundary>
-        </View>
+        <IdleLockGuard>
+          <View style={[{ flex: 1, backgroundColor: theme.colors.surface }, edges]}>
+            {RNPlatform.OS !== 'web' && <StatusBar style={dark ? 'light' : 'dark'} />}
+            <OfflineBanner />
+            <CrashBoundary reporter={errors}>
+              <RedirectGate hasLanding={hasLanding} ready={ready}>
+                <PolicyGate>
+                  <Slot />
+                </PolicyGate>
+              </RedirectGate>
+            </CrashBoundary>
+          </View>
+        </IdleLockGuard>
       </OverlayHost>
     </PaperProvider>
   );
@@ -117,7 +120,8 @@ function RedirectGate({ children, hasLanding, ready }: { children: ReactNode; ha
   const auth = useAuthState();
   const resetting = usePasswordResetInProgress();
   const kiosk = useKiosk();
-  const signedIn = auth.session != null && !resetting;
+  // Two-step sign-in not finished: still on the sign-in screens.
+  const signedIn = auth.session != null && !resetting && !auth.mfaPending;
   const slug = useRouteClinicSlug();
 
   const clinics = useMyClinics();

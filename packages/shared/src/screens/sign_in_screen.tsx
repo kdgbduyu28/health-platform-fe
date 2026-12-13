@@ -13,7 +13,7 @@ import { isStaffRole, takesStaffCodes } from '../models/app_role';
 import type { Clinic } from '../models/clinic';
 import { useRouteBrandClinic } from '../queries/clinic';
 import { forgetPolicyAckForGoogle, rememberPolicyAckForGoogle } from '../state/pending_policy_ack';
-import { clearOAuthErrorFromAddress, usePlatform } from '../state/platform';
+import { clearOAuthErrorFromAddress, useMfaPending, usePasswordResetInProgress, usePlatform } from '../state/platform';
 import { useStore } from '../state/store';
 import { preferences } from '../state/preferences';
 import { ClinicMark } from '../theme/brand';
@@ -24,6 +24,7 @@ import { Icon, type IconName } from '../ui/icon';
 import { Gap, ListTile } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
 import { PasswordResetScreen } from './password_reset_screen';
+import { TwoStepChallengeScreen } from './two_step_screens';
 
 /// Wrong sign-ins on this screen past which the human check comes out into
 /// view. Supabase checks a token on every attempt either way; this only
@@ -44,6 +45,15 @@ const isWeb = Platform.OS === 'web';
 /// Reached through a clinic's link (`/:clinic/sign-in`), it wears that
 /// clinic's name and logo; at `/` nobody is known yet, so it is unbranded.
 export function SignInScreen({ initialSignUp = false }: { initialSignUp?: boolean }) {
+  // The password was right and the account has an authenticator: the code
+  // comes next, here, before the app opens.
+  const mfaPending = useMfaPending();
+  const resetting = usePasswordResetInProgress();
+  if (mfaPending && !resetting) return <TwoStepChallengeScreen />;
+  return <SignInForm initialSignUp={initialSignUp} />;
+}
+
+function SignInForm({ initialSignUp }: { initialSignUp: boolean }) {
   const { colors } = useAppTheme();
   const { app, appName, repo, oauthError } = usePlatform();
   const googleError = useStore(oauthError);

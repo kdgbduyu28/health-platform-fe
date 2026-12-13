@@ -4,6 +4,7 @@ import { Linking, View } from 'react-native';
 import { Button, Divider, ProgressBar, SegmentedButtons, Switch, Text } from 'react-native-paper';
 
 import { ContentWidth } from '../app/adaptive';
+import { supportEmail } from '../config/support';
 import { privacyPolicy, termsAndConditions } from '../legal/documents';
 import { isStaffRole, registersPatients, roleDisplayName, takesStaffCodes } from '../models/app_role';
 import { toothNumberingLabel, type ToothNumbering } from '../models/dental_chart';
@@ -28,10 +29,13 @@ import { useChangePasswordDialog } from '../widgets/chrome';
 import { useQueryClient } from '@tanstack/react-query';
 import { JoinClinicScreen } from './join_clinic_screen';
 import { StaffCodeScreen } from './staff_code_screen';
+import { ProblemReportsScreen, useIsPlatformOperator, useNewProblemCount } from './problem_reports_screen';
 import { useStaffPin } from './staff_pin';
+import { TwoStepCard } from './two_step_screens';
+import { type IdleLockMinutes, idleLockChoices, idleSignOutHours } from '../state/idle_lock';
 
 /// Where "Contact us" in settings writes to.
-const contactEmail = 'timothyborja28@gmail.com';
+const contactEmail = supportEmail;
 
 /// `/:clinic/preferences`: how this app looks and what it tells you, plus
 /// the account's own chores. The same page in all four apps; what is on it
@@ -45,6 +49,7 @@ const contactEmail = 'timothyborja28@gmail.com';
 ///                 follow the person to every device
 export function SettingsScreen({ back }: { back?: string }) {
   const clinic = useCurrentClinic().value ?? null;
+  const app = useAppRole();
   return (
     <Page title="Settings" maxWidth={ContentWidth.list} back={back}>
       <AccountHeader />
@@ -56,6 +61,14 @@ export function SettingsScreen({ back }: { back?: string }) {
         <>
           <SectionTitle title="Dental chart" note="On this device" />
           <DentalCard />
+        </>
+      )}
+      <SectionTitle title="Security" />
+      <TwoStepCard />
+      {isStaffRole(app) && (
+        <>
+          <SectionTitle title="Screen lock" note="On this device" />
+          <IdleLockCard />
         </>
       )}
       <SectionTitle title="Account" />
@@ -270,6 +283,24 @@ function DentalCard() {
   );
 }
 
+/// How long this device waits before locking the app (see IdleLockGuard).
+function IdleLockCard() {
+  const minutes = usePreference((p) => p.idleLockMinutes);
+  return (
+    <AppCard padding={16}>
+      <Label text="Lock after nobody uses it for" />
+      <SegmentedButtons
+        value={String(minutes)}
+        onValueChange={(v) => preferences.setIdleLockMinutes(Number(v) as IdleLockMinutes)}
+        buttons={idleLockChoices.map((m) => ({ value: String(m), label: `${m} min` }))}
+      />
+      <Hint
+        text={`Then patient records are hidden until your staff PIN is entered. After ${idleSignOutHours} hours the app signs out. Not while a patient has the tablet.`}
+      />
+    </AppCard>
+  );
+}
+
 function AccountCard() {
   const { colors } = useAppTheme();
   const { app, repo } = usePlatform();
@@ -336,10 +367,21 @@ function AboutCard() {
   const router = useRouter();
   const overlay = useOverlay();
   const clinic = useCurrentClinic().value ?? null;
+  const operator = useIsPlatformOperator();
+  const newProblems = useNewProblemCount(operator);
   const chevron = <Icon name="chevron-right" color={colors.onSurfaceVariant} />;
   return (
     <AppCard>
       <ListTile leading={<Icon name="apps" color={colors.onSurfaceVariant} />} title={`${roleDisplayName(app)} app`} subtitle={clinic?.name} />
+      {operator && (
+        <ListTile
+          leading={<Icon name="bug-report" color={newProblems > 0 ? colors.error : colors.onSurfaceVariant} />}
+          title="Reported problems"
+          subtitle={newProblems > 0 ? `${newProblems} new since you last looked` : 'Crashes the apps sent in'}
+          trailing={chevron}
+          onPress={() => void overlay.showPage((close) => <ProblemReportsScreen close={close} />)}
+        />
+      )}
       {(
         [
           ['privacy-tip', privacyPolicy],

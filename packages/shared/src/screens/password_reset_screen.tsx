@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
+import { cleanTotpCode, sessionNeedsMfa } from '../auth/mfa';
 import { HumanCheck, useHumanCheck } from '../captcha/human_check';
 import { usePlatform } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
@@ -22,7 +23,7 @@ export function PasswordResetScreen({ initialEmail = '', close }: { initialEmail
   const { colors } = useAppTheme();
   const { repo, passwordReset } = usePlatform();
   const check = useHumanCheck();
-  const form = useForm({ email: initialEmail, code: '', password: '', confirm: '' });
+  const form = useForm({ email: initialEmail, code: '', password: '', confirm: '', totp: '' });
   const { values } = form;
 
   const [codeSent, setCodeSent] = useState(false);
@@ -30,6 +31,9 @@ export function PasswordResetScreen({ initialEmail = '', close }: { initialEmail
   /// password is left to save. A retry must not verify the code again.
   const verified = useRef(false);
   const [isVerified, setVerified] = useState(false);
+  /// The account uses two-step sign-in: the emailed code alone does not let
+  /// the password change, so its authenticator code is asked for too.
+  const [needsTotp, setNeedsTotp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -77,6 +81,16 @@ export function PasswordResetScreen({ initialEmail = '', close }: { initialEmail
         await repo.verifyPasswordResetCode(values.email, values.code);
         verified.current = true;
         setVerified(true);
+      }
+      const { data } = await repo.client.auth.getSession();
+      if (sessionNeedsMfa(data.session)) {
+        const totp = cleanTotpCode(values.totp);
+        if (totp == null) {
+          setNeedsTotp(true);
+          setError('This account uses two-step sign-in. Enter the code from your authenticator app as well.');
+          return;
+        }
+        await repo.verifyAuthenticatorCode(totp);
       }
       await repo.changePassword(values.password);
       // Signed in with the new password: lifting the gate opens the app.
@@ -156,6 +170,22 @@ export function PasswordResetScreen({ initialEmail = '', close }: { initialEmail
             error={form.errors.confirm}
             onSubmit={reset}
           />
+          {needsTotp && (
+            <>
+              <Gap size={12} />
+              <TextField
+                label="Code from your authenticator app"
+                icon="phonelink-lock"
+                value={values.totp}
+                onChangeText={form.set('totp')}
+                error={form.errors.totp}
+                keyboardType="number-pad"
+                autoComplete="one-time-code"
+                maxLength={7}
+                onSubmit={reset}
+              />
+            </>
+          )}
         </>
       )}
       {error != null && <Text style={{ marginTop: 16, textAlign: 'center', color: colors.error }}>{error}</Text>}

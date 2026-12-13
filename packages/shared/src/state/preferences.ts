@@ -1,5 +1,6 @@
 import type { AppRole } from '../models/app_role';
 import { type ToothNumbering, toothNumberingFromWire } from '../models/dental_chart';
+import { type IdleLockMinutes, defaultIdleLockMinutes, idleLockMinutesFromWire } from './idle_lock';
 import { createStore, useStore } from './store';
 
 /// Small things this device remembers between visits: which clinic was open
@@ -48,6 +49,13 @@ export class AppPreferences {
   }
 
   setString(key: string, value: string | null): void {
+    this.write(key, value);
+    this.version.set((v) => v + 1);
+  }
+
+  /// Writes without telling the hooks: for values no screen shows, written
+  /// often, where re-rendering every reader each time would be waste.
+  private write(key: string, value: string | null): void {
     if (value == null) {
       this.memory.delete(key);
       try {
@@ -63,7 +71,6 @@ export class AppPreferences {
         // See getString.
       }
     }
-    this.version.set((v) => v + 1);
   }
 
   // ── Keys ─────────────────────────────────────────────────────────────────
@@ -155,6 +162,29 @@ export class AppPreferences {
 
   setCalendarView(app: AppRole, view: string): void {
     this.setString(`calendar.view.${app}`, view);
+  }
+
+  /// Minutes without a touch before a staff app locks (see idle_lock). One
+  /// for all the apps on this device.
+  get idleLockMinutes(): IdleLockMinutes {
+    return idleLockMinutesFromWire(this.getString('security.idle_lock_minutes'));
+  }
+
+  setIdleLockMinutes(minutes: IdleLockMinutes): void {
+    this.setString('security.idle_lock_minutes', minutes === defaultIdleLockMinutes ? null : String(minutes));
+  }
+
+  /// When this app was last used on this device, in ms. Shared by its open
+  /// tabs, so working in one keeps the others from locking — and a new tab
+  /// opened on a locked device starts locked. Written quietly: it changes
+  /// every few seconds and no screen shows it.
+  lastActivity(app: AppRole): number | null {
+    const v = Number(this.getString(`security.last_activity.${app}`));
+    return Number.isFinite(v) && v > 0 ? v : null;
+  }
+
+  setLastActivity(app: AppRole, at: number): void {
+    this.write(`security.last_activity.${app}`, String(at));
   }
 
   /// Forgets everything above except the clinic and the tablet hand-off,

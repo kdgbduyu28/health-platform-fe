@@ -21,6 +21,7 @@ import { Patient, type PatientFlag, PatientPage, type PatientSort } from '../mod
 import { Prescription, type RxItem, rxItemToJson } from '../models/prescription';
 import { type IntakeSource, type IntakeSubmission, PatientIntake } from '../models/patient_intake';
 import { Profile } from '../models/profile';
+import type { Authenticator, AuthenticatorSetup, ProblemReport } from '../models/security';
 import { Service } from '../models/service';
 import { StaffInvite, StaffRequest } from '../models/staff_invite';
 import { TimeOff } from '../models/time_off';
@@ -1584,6 +1585,108 @@ export class HealthRepository {
   /// Sets a new password for the signed-in account.
   async changePassword(newPassword: string): Promise<void> {
     await auth(this.db.auth.updateUser({ password: newPassword }));
+  }
+
+  // ── Two-step sign-in (see auth/mfa) ───────────────────────────────────────
+
+  /// The account's authenticator apps that are set up, oldest first.
+  async fetchAuthenticators(): Promise<Authenticator[]> {
+    const { data } = await auth(this.db.auth.mfa.listFactors());
+    return (data?.totp ?? [])
+      .map((f) => ({ id: f.id, name: f.friendly_name ?? 'Authenticator app', createdAt: new Date(f.created_at) }))
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  /// Starts adding an authenticator: the QR code to scan (an SVG data URL)
+  /// and the same secret as text, for typing in. Nothing is required of the
+  /// account until [confirmAuthenticator] succeeds. [issuer] is the name the
+  /// authenticator app shows the code under.
+  async startAuthenticator(issuer: string): Promise<AuthenticatorSetup> {
+    // A setup abandoned half-way leaves an unverified factor behind; clear
+    // those so they do not pile up.
+    const { data: list } = await auth(this.db.auth.mfa.listFactors());
+    for (const f of list?.all ?? []) {
+      if (f.factor_type === 'totp' && f.status !== 'verified') {
+        await auth(this.db.auth.mfa.unenroll({ factorId: f.id }));
+      }
+    }
+    const { data } = await auth(
+      this.db.auth.mfa.enroll({
+        factorType: 'totp',
+        issuer,
+        // Must be unique among the account's factors.
+        friendlyName: `Authenticator app, ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`,
+      }),
+    );
+    if (data == null) throw new Error('Could not start setting up the authenticator.');
+    return { factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret, uri: data.totp.uri };
+  }
+
+  /// Finishes adding an authenticator with the first code it shows. From
+  /// then on the account needs a code at every sign-in.
+  async confirmAuthenticator(factorId: string, code: string): Promise<void> {
+    await auth(this.db.auth.mfa.challengeAndVerify({ factorId, code }));
+  }
+
+  /// The second step of signing in: checks [code] against the account's
+  /// authenticators, newest first, and raises the session to aal2.
+  async verifyAuthenticatorCode(code: string): Promise<void> {
+    const factors = (await this.fetchAuthenticators()).reverse();
+    if (factors.length === 0) throw new Error('This account has no authenticator app set up.');
+    let last: unknown = null;
+    for (const f of factors) {
+      try {
+        await auth(this.db.auth.mfa.challengeAndVerify({ factorId: f.id, code }));
+        return;
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last;
+  }
+
+  /// Removes an authenticator. Takes a session that has passed the code
+  /// check; with the last one gone, a password is enough again.
+  async removeAuthenticator(factorId: string): Promise<void> {
+    await auth(this.db.auth.mfa.unenroll({ factorId }));
+    // The session still names the removed factor until it is refreshed.
+    await auth(this.db.auth.refreshSession());
+  }
+
+  // ── Problem reports (platform operator only) ──────────────────────────────
+
+  /// Whether this account may read the apps' crash reports.
+  async isPlatformOperator(): Promise<boolean> {
+    if ((await this.uid()) == null) return false;
+    return ((await must(this.db.rpc('is_platform_operator'))) as boolean | null) ?? false;
+  }
+
+  /// Crash reports from the last [days] days, newest first.
+  async fetchProblemReports(days = 7): Promise<ProblemReport[]> {
+    const rows = await must(this.db.rpc('recent_client_errors', { p_days: days }));
+    return ((rows ?? []) as Json[]).map((r) => ({
+      id: Number(r.id),
+      at: new Date(r.created_at as string),
+      app: r.app as string,
+      message: r.message as string,
+      stack: (r.stack as string | null) ?? null,
+      path: (r.path as string | null) ?? null,
+      release: (r.release as string | null) ?? null,
+      userAgent: (r.user_agent as string | null) ?? null,
+      userEmail: (r.user_email as string | null) ?? null,
+      isNew: r.is_new === true,
+    }));
+  }
+
+  /// How many reports came in since the operator last looked. Zero for
+  /// everyone else.
+  async fetchNewProblemCount(): Promise<number> {
+    if ((await this.uid()) == null) return 0;
+    return Number((await must(this.db.rpc('new_client_error_count'))) ?? 0);
+  }
+
+  markProblemReportsSeen(throughId: number): Promise<void> {
+    return run(this.db.rpc('mark_client_errors_seen', { p_through: throughId }));
   }
 
   /// Creates an account and nothing else. Access is granted separately: a
