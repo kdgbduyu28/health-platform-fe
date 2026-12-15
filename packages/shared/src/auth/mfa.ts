@@ -31,6 +31,20 @@ export function sessionNeedsMfa(session: Session | null): boolean {
   return session != null && hasVerifiedFactor(session) && sessionAal(session) !== 'aal2';
 }
 
+/// What the apps hold about sign-in once Supabase has reported a session
+/// (see AuthState in state/platform).
+export function authStateFor(session: Session | null): { ready: true; session: Session | null; mfaPending: boolean } {
+  return { ready: true, session, mfaPending: sessionNeedsMfa(session) };
+}
+
+/// Signed in as far as the router and the idle lock are concerned: a
+/// session, its two-step code entered if the account has one, and not in
+/// the middle of a password reset (which signs the user in before they have
+/// chosen a new password).
+export function isFullySignedIn(auth: { session: Session | null; mfaPending: boolean }, resettingPassword: boolean): boolean {
+  return auth.session != null && !auth.mfaPending && !resettingPassword;
+}
+
 /// An authenticator code as typed: digits only, spaces allowed.
 export function cleanTotpCode(raw: string): string | null {
   const digits = raw.replace(/\s+/g, '');

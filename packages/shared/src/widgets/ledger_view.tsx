@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { Button, Chip, Dialog, ProgressBar, Text } from 'react-native-paper';
 
 import { ContentWidth, useLayoutWidth } from '../app/adaptive';
+import { amountInput, parseAmount } from '../billing/payment_rules';
 import { commonPaymentMethods, invoiceStatusMeta, type PaymentMethod, paymentMethodMeta, paymentMethods, wantsReference } from '../models/invoice';
 import { expenseCategories, type LedgerEntry, type LedgerSummary } from '../models/ledger';
 import { formatPeso } from '../models/money';
@@ -23,18 +24,9 @@ import { addDays, isSameDay, isoWeekday, startOfDay } from '../util/dates';
 type Period = 'today' | 'week' | 'month' | 'custom';
 const periodLabel: Record<Period, string> = { today: 'Today', week: 'This week', month: 'This month', custom: 'Pick dates…' };
 
-/// A typed amount: commas and the peso sign allowed, nothing else.
-export function parseAmount(text: string): number | null {
-  const cleaned = text.replace(/,/g, '').replace(/₱/g, '').trim();
-  if (cleaned === '' || !/^\d*\.?\d*$/.test(cleaned)) return null;
-  const n = Number(cleaned);
-  return Number.isNaN(n) ? null : n;
-}
-
-/// Keeps only what an amount may contain while it is typed.
-export function amountInput(text: string): string {
-  return text.replace(/[^0-9.,]/g, '');
-}
+// The amount helpers moved to billing/payment_rules; re-exported for the
+// screens that import them from here.
+export { amountInput, parseAmount };
 
 /// The clinic's money over some days: gross, paid, pending, expenses and
 /// net, how it was paid, and every payment in and expense out behind them.

@@ -2,7 +2,7 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 import { usePathname } from 'expo-router';
 import { useMemo } from 'react';
 
-import type { Clinic } from '../models/clinic';
+import { type Clinic, clinicAtSlug } from '../models/clinic';
 import { type ClinicMembership, eligibleClinicIds } from '../models/membership';
 import type { Profile } from '../models/profile';
 import type { StaffInvite } from '../models/staff_invite';
@@ -126,7 +126,7 @@ export function useClinicPage(slug: string | null, enabled = true) {
 export function useCurrentClinic(): AsyncValue<Clinic | null> {
   const slug = useRouteClinicSlug();
   const clinics = useMyClinics();
-  return mapAsync(clinics, (list) => list.find((c) => c.slug === slug) ?? null);
+  return mapAsync(clinics, (list) => clinicAtSlug(list, slug));
 }
 
 /// The clinic to brand the screen with: the user's own row when they belong

@@ -4,7 +4,7 @@ import type { Appointment } from '../models/appointment';
 import { holdsTime } from '../models/appointment_status';
 import { type Doctor, describeTimeSlots, formatWeekdays } from '../models/doctor';
 import type { TimeOff } from '../models/time_off';
-import { addMinutes } from '../util/dates';
+import { addDays, addMinutes, isoWeekday } from '../util/dates';
 import { closureOn, leaveOn, workingSpans } from './calendar_math';
 
 /// What stands in the way of booking [patientId] with [doctor] from [start]
@@ -59,4 +59,25 @@ export function checkBooking(args: {
     }
   }
   return { blocking, warnings };
+}
+
+/// How far ahead a patient may book from the app.
+export const patientBookingWindowDays = 60;
+
+/// The day a patient's date picker opens on: the first day after [today]
+/// that [doctor] works (any day when their weekdays are not set), within a
+/// week; [today] if none.
+export function firstBookableDay(today: Date, doctor: Doctor | null): Date {
+  const days = doctor?.availableWeekdays ?? [];
+  for (let i = 1; i <= 7; i++) {
+    const day = addDays(today, i);
+    if (days.length === 0 || days.includes(isoWeekday(day))) return day;
+  }
+  return today;
+}
+
+/// Whether a patient may pick [day] for [doctor]: one of their weekdays.
+/// Any day before a doctor is chosen.
+export function isBookableDay(day: Date, doctor: Doctor | null): boolean {
+  return doctor?.availableWeekdays.includes(isoWeekday(day)) ?? true;
 }

@@ -2,7 +2,7 @@ import { type Session, type SupabaseClient, type User, createClient } from '@sup
 import { QueryClient } from '@tanstack/react-query';
 import { type ReactNode, createContext, useContext } from 'react';
 
-import { sessionNeedsMfa } from '../auth/mfa';
+import { authStateFor } from '../auth/mfa';
 import { SupabaseConfig } from '../config/supabase_config';
 import { HealthRepository } from '../data/health_repository';
 import { type AppRole, registersPatients } from '../models/app_role';
@@ -128,7 +128,7 @@ export function createPlatform(app: AppRole, appName: string): Platform {
     // then): that is exactly when a long absence must still count.
     if (before.ready && wasUser == null && nowUser != null) preferences.setLastActivity(app, Date.now());
 
-    auth.set({ ready: true, session, mfaPending: sessionNeedsMfa(session) });
+    auth.set(authStateFor(session));
     offlineCache.follow(nowUser);
 
     // Another account's data must not linger on screen; the queries are

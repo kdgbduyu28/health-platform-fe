@@ -3,6 +3,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, Portal, Text } from 'react-native-paper';
 
+import { isFullySignedIn } from '../auth/mfa';
 import { isStaffRole } from '../models/app_role';
 import { useRouteBrandClinic } from '../queries/clinic';
 import { StaffPinUnlock } from '../screens/staff_pin';
@@ -26,7 +27,7 @@ export function IdleLockGuard({ children }: { children: ReactNode }) {
   const resetting = usePasswordResetInProgress();
   const kiosk = useKiosk();
   const minutes = usePreference((p) => p.idleLockMinutes);
-  const signedIn = auth.session != null && !auth.mfaPending && !resetting;
+  const signedIn = isFullySignedIn(auth, resetting);
   const watching = isStaffRole(app) && signedIn && kiosk == null;
 
   const [locked, setLocked] = useState(false);

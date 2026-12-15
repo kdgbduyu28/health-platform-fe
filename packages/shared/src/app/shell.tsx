@@ -9,6 +9,7 @@ import { ActivityIndicator, Button, PaperProvider, Text } from 'react-native-pap
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { isFullySignedIn } from '../auth/mfa';
 import { type AppRole, roleDisplayName, takesStaffCodes } from '../models/app_role';
 import { mapAsync } from '../queries/async_value';
 import {
@@ -124,7 +125,7 @@ function RedirectGate({ children, hasLanding, ready }: { children: ReactNode; ha
   const resetting = usePasswordResetInProgress();
   const kiosk = useKiosk();
   // Two-step sign-in not finished: still on the sign-in screens.
-  const signedIn = auth.session != null && !resetting && !auth.mfaPending;
+  const signedIn = isFullySignedIn(auth, resetting);
   const slug = useRouteClinicSlug();
 
   const clinics = useMyClinics();

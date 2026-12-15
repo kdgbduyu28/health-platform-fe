@@ -5,6 +5,15 @@ import { ScrollView, View } from 'react-native';
 import { Button, Chip, Dialog, Divider, IconButton, Text } from 'react-native-paper';
 
 import { ContentWidth, SplitColumns } from '../app/adaptive';
+import {
+  amountInput,
+  discountFromInput,
+  isValidDiscount,
+  isValidPayment,
+  parseAmount,
+  paymentOutcomeMessage,
+  statutoryDiscount,
+} from '../billing/payment_rules';
 import { useClinicNav } from '../app/navigation';
 import { type Invoice, type InvoiceItem, type Payment, type PaymentMethod, invoiceStatusMeta, paymentMethodMeta, wantsReference } from '../models/invoice';
 import { formatPeso } from '../models/money';
@@ -20,7 +29,7 @@ import { Icon } from '../ui/icon';
 import { GradientBox, ListTile, MenuButton } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
 import { BarAction, Page } from '../ui/page';
-import { PaymentMethodChips, ReasonDialog, amountInput, parseAmount } from '../widgets/ledger_view';
+import { PaymentMethodChips, ReasonDialog } from '../widgets/ledger_view';
 import { usePrintStatement } from '../widgets/print_statement_sheet';
 
 /// One bill. The front desk and admins build it while it is a draft, issue
@@ -356,9 +365,7 @@ function useInvoiceActions(invoice: Invoice | null) {
           if (invoice.total <= 0) return;
           await repo.recordPayment({ invoiceId: invoice.id, clinicId: invoice.clinicId, ...result });
         },
-        result.amount >= invoice.total
-          ? 'Paid in full'
-          : `${formatPeso(result.amount)} received; ${formatPeso(invoice.total - result.amount)} still owed`,
+        paymentOutcomeMessage(result.amount, invoice.total, true),
       );
     },
     recordPayment: async () => {
@@ -367,7 +374,7 @@ function useInvoiceActions(invoice: Invoice | null) {
       if (result == null) return;
       await run(
         () => repo.recordPayment({ invoiceId: invoice.id, clinicId: invoice.clinicId, ...result }),
-        result.amount >= invoice.balance ? 'Paid in full' : `${formatPeso(result.amount)} received`,
+        paymentOutcomeMessage(result.amount, invoice.balance),
       );
     },
     voidPayment: async (p: Payment) => {
@@ -495,10 +502,10 @@ function LineDialog({ item, services, close }: { item: InvoiceItem | null; servi
 function DiscountDialog({ invoice, close }: { invoice: Invoice; close: Close<{ amount: number; reason: string }> }) {
   const [amount, setAmount] = useState(invoice.discountAmount > 0 ? invoice.discountAmount.toFixed(2) : '');
   const [reason, setReason] = useState(invoice.discountReason ?? '');
-  const parsed = amount.trim() === '' ? 0 : parseAmount(amount);
-  const valid = parsed != null && parsed >= 0 && parsed <= invoice.subtotal;
+  const parsed = discountFromInput(amount);
+  const valid = isValidDiscount(parsed, invoice.subtotal);
   const twentyPercent = (why: string) => {
-    setAmount((Math.round(invoice.subtotal * 0.2 * 100) / 100).toFixed(2));
+    setAmount(statutoryDiscount(invoice.subtotal).toFixed(2));
     setReason(why);
   };
   return (
@@ -542,7 +549,7 @@ function PaymentDialog({ balance, close }: { balance: number; close: Close<Payme
   const [method, setMethod] = useState<PaymentMethod>('cash');
   const [allMethods, setAllMethods] = useState(false);
   const parsed = parseAmount(amount);
-  const valid = parsed != null && parsed > 0 && parsed <= balance + 0.001;
+  const valid = isValidPayment(parsed, balance);
   const referenceLabel = method === 'hmo' ? 'Approval / LOA code' : method === 'card' ? 'Approval code' : 'Reference number';
   return (
     <>

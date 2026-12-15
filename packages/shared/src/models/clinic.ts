@@ -120,3 +120,12 @@ const clinicTypeIcons: Record<string, IconName> = {
   vaccines: 'vaccines',
   local_hospital: 'local-hospital',
 };
+
+/// The clinic open at [slug] (the URL's), out of the clinics this user may
+/// use the running app at — null at any other. Every query and write at
+/// "the current clinic" takes its id from here, so switching clinics is a
+/// change of URL and nothing else.
+export function clinicAtSlug(clinics: readonly Clinic[], slug: string | null): Clinic | null {
+  if (slug == null) return null;
+  return clinics.find((c) => c.slug === slug) ?? null;
+}

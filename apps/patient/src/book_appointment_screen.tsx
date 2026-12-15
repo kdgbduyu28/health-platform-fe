@@ -10,7 +10,9 @@ import {
   Wrap,
   addDays,
   describeError,
-  isoWeekday,
+  firstBookableDay,
+  isBookableDay,
+  patientBookingWindowDays,
   startOfDay,
   useAppTheme,
   useAppointmentActions,
@@ -252,16 +254,6 @@ function DoctorStep({ doctors, selected, onSelect }: { doctors: Doctor[]; select
   );
 }
 
-/// The date picker should open on a day the doctor works.
-function firstWorkingDay(today: Date, doctor: Doctor | null): Date {
-  const days = doctor?.availableWeekdays ?? [];
-  for (let i = 1; i <= 7; i++) {
-    const day = addDays(today, i);
-    if (days.length === 0 || days.includes(isoWeekday(day))) return day;
-  }
-  return today;
-}
-
 function DateTimeStep({
   doctor,
   service,
@@ -290,10 +282,10 @@ function DateTimeStep({
         onPress={async () => {
           const today = startOfDay(new Date());
           const picked = await pickDate({
-            initial: firstWorkingDay(today, doctor),
+            initial: firstBookableDay(today, doctor),
             first: today,
-            last: addDays(today, 60),
-            selectable: (day) => doctor?.availableWeekdays.includes(isoWeekday(day)) ?? true,
+            last: addDays(today, patientBookingWindowDays),
+            selectable: (day) => isBookableDay(day, doctor),
           });
           if (picked) onDateSelected(picked);
         }}
