@@ -132,7 +132,7 @@ export function InvoiceScreen({ invoiceId }: { invoiceId: string }) {
                 Record payment · {formatPeso(v.balance)} due
               </Button>
             ) : isPatient && v.isOpen ? (
-              <Text style={{ textAlign: 'center' }}>Please settle {formatPeso(v.balance)} at the clinic's front desk.</Text>
+              <Text style={{ textAlign: 'center' }}>Please settle {formatPeso(v.balance)} at the clinic&apos;s front desk.</Text>
             ) : null}
             <Text style={{ marginTop: 16, textAlign: 'center', fontSize: 12, color: colors.outline }}>
               This is a statement of account, not an official receipt.

@@ -5,7 +5,6 @@ import { calendarFeedUrl } from '../calendar/calendar_links';
 import type { CalendarRange } from '../calendar/calendar_math';
 import { SupabaseConfig } from '../config/supabase_config';
 import type { AppNotification } from '../models/app_notification';
-import type { AppRole } from '../models/app_role';
 import type { Appointment } from '../models/appointment';
 import { type AuditArea, AuditEntry, type AuditPage, auditAreaMeta } from '../models/audit_entry';
 import type { ImportBatch } from '../models/data_import';

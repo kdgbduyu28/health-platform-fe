@@ -90,7 +90,7 @@ export function PatientChooser({ value, onChange }: { value: ChosenPatient; onCh
       ) : q !== '' && search.hasError ? (
         <Text style={{ color: colors.error }}>{describeError(search.error)}</Text>
       ) : q !== '' && matches.length === 0 ? (
-        <Text style={{ marginTop: 8, color: colors.onSurfaceVariant }}>No patient on file matches "{q}".</Text>
+        <Text style={{ marginTop: 8, color: colors.onSurfaceVariant }}>No patient on file matches &quot;{q}&quot;.</Text>
       ) : (
         matches.slice(0, 5).map((p) => (
           <ListTile

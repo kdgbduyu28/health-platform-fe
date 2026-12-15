@@ -218,7 +218,7 @@ function BillRowHeading({ maxWidth }: { maxWidth: number }) {
           backgroundColor: colors.surfaceContainerHighest,
         }}
       >
-        <BillCells cells={[h('Patient'), h('For'), h('Bill'), h('Date'), h('Total', true), h('Balance', true), <View style={{ paddingLeft: 16 }}>{h('State')}</View>]} />
+        <BillCells cells={[h('Patient'), h('For'), h('Bill'), h('Date'), h('Total', true), h('Balance', true), <View key="state" style={{ paddingLeft: 16 }}>{h('State')}</View>]} />
       </View>
     </View>
   );
@@ -244,15 +244,15 @@ function BillRow({ invoice: v, onPress, last }: { invoice: Invoice; onPress: () 
     >
       <BillCells
         cells={[
-          <Text numberOfLines={1} style={{ fontWeight: '600' }}>
+          <Text key="patient" numberOfLines={1} style={{ fontWeight: '600' }}>
             {v.patient?.name ?? '—'}
           </Text>,
-          <Text numberOfLines={1}>{v.title}</Text>,
-          <Text style={muted}>{v.label}</Text>,
-          <Text style={muted}>{format(when, 'MMM d, y')}</Text>,
-          <Text style={{ textAlign: 'right', fontWeight: '600' }}>{formatPeso(v.total)}</Text>,
-          <Text style={[{ textAlign: 'right' }, v.isOpen ? { color: colors.error, fontWeight: '600' } : muted]}>{v.isOpen ? formatPeso(v.balance) : '—'}</Text>,
-          <View style={{ paddingLeft: 16, alignItems: 'flex-start' }}>
+          <Text key="title" numberOfLines={1}>{v.title}</Text>,
+          <Text key="label" style={muted}>{v.label}</Text>,
+          <Text key="date" style={muted}>{format(when, 'MMM d, y')}</Text>,
+          <Text key="total" style={{ textAlign: 'right', fontWeight: '600' }}>{formatPeso(v.total)}</Text>,
+          <Text key="balance" style={[{ textAlign: 'right' }, v.isOpen ? { color: colors.error, fontWeight: '600' } : muted]}>{v.isOpen ? formatPeso(v.balance) : '—'}</Text>,
+          <View key="status" style={{ paddingLeft: 16, alignItems: 'flex-start' }}>
             <InvoiceStatusChip status={v.status} />
           </View>,
         ]}

@@ -65,7 +65,6 @@ export function createPlatform(app: AppRole, appName: string): Platform {
   const errors = createErrorReporter(supabase, app);
   listenForUncaughtErrors(errors);
 
-  // eslint-disable-next-line prefer-const
   let repo: HealthRepository;
   repo = new HealthRepository(supabase, async () => {
     // Forget this browser's subscription while the session can still prove

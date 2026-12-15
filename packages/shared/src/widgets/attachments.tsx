@@ -257,7 +257,7 @@ function UploadDialog({ patient, appointment, file, close }: { patient: Patient;
 
   return (
     <>
-      <Dialog.Title>Add to {patient.name}'s chart</Dialog.Title>
+      <Dialog.Title>Add to {patient.name}&apos;s chart</Dialog.Title>
       <Dialog.Content style={{ gap: 12 }}>
         <Text style={{ color: colors.onSurfaceVariant }}>{`${file.name} · ${formatBytes(file.size)}`}</Text>
         <KindChips value={kind} onChange={setKind} />

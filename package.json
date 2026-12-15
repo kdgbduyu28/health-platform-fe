@@ -16,6 +16,7 @@
     "build:web": "./scripts/release.sh --no-deploy",
     "release": "./scripts/release.sh",
     "typecheck": "tsc -p packages/shared && tsc -p apps/patient && tsc -p apps/doctor && tsc -p apps/assistant && tsc -p apps/admin",
+    "lint": "eslint .",
     "test": "TZ=Asia/Manila vitest run"
   },
   "overrides": {
@@ -27,6 +28,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~57.0.2",
     "typescript": "~6.0.3",
     "vitest": "^5.0.3"
   }

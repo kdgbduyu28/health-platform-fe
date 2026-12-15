@@ -355,7 +355,7 @@ function ExistingPatient({
         <Text style={{ color: colors.error }}>{describeError(search.error)}</Text>
       ) : matches.length === 0 ? (
         <View style={{ alignItems: 'flex-start' }}>
-          <Text style={{ color: colors.onSurfaceVariant }}>No patient on file matches "{q}".</Text>
+          <Text style={{ color: colors.onSurfaceVariant }}>No patient on file matches &quot;{q}&quot;.</Text>
           <Button icon="person-add-alt" onPress={() => onRegister(q)}>
             Register as a new patient
           </Button>

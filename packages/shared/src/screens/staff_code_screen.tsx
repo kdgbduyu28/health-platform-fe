@@ -91,7 +91,7 @@ export function StaffCodeScreen({ close }: { close?: () => void }) {
       </Text>
       <Gap size={8} />
       <Text style={{ textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 20 }}>
-        Enter the staff code your clinic's admin gave you. Each code works once, and an admin approves the request
+        Enter the staff code your clinic&apos;s admin gave you. Each code works once, and an admin approves the request
         before you can see anything.
       </Text>
       <Gap size={28} />

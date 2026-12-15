@@ -353,7 +353,7 @@ export function LicenceDialog({ doctor, close }: { doctor: Doctor; close: Close<
     <>
       <Dialog.Title>Licence numbers</Dialog.Title>
       <Dialog.Content style={{ gap: 12 }}>
-        <Text style={{ color: colors.onSurfaceVariant }}>Printed under Dr. {doctor.name}'s name on every prescription.</Text>
+        <Text style={{ color: colors.onSurfaceVariant }}>Printed under Dr. {doctor.name}&apos;s name on every prescription.</Text>
         <TextField label="PRC licence no." value={prc} onChangeText={setPrc} maxLength={40} />
         <TextField label="PTR no." value={ptr} onChangeText={setPtr} maxLength={40} />
         <TextField label="S2 licence no. (dangerous drugs)" value={s2} onChangeText={setS2} maxLength={40} />

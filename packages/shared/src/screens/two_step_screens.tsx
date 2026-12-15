@@ -307,7 +307,7 @@ export function AddAuthenticatorPage({ close, required = false }: { close: Close
               </View>
             ) : null}
             <Text variant="bodySmall" style={{ marginTop: 12, color: colors.onSurfaceVariant, textAlign: 'center' }}>
-              Can't scan it? Choose "enter a setup key" in the app and type:
+              Can&apos;t scan it? Choose &quot;enter a setup key&quot; in the app and type:
             </Text>
             <Text selectable style={{ marginTop: 4, fontFamily: Platform.OS === 'web' ? 'monospace' : undefined, letterSpacing: 1 }}>
               {setup.data.secret.replace(/(.{4})/g, '$1 ').trim()}

@@ -87,7 +87,7 @@ export function ClosuresScreen() {
         {(entries) =>
           entries.length === 0 ? (
             <Text style={{ padding: 32, textAlign: 'center' }}>
-              No closures or leave coming up. Add holidays and doctors' days off so patients cannot book them.
+              No closures or leave coming up. Add holidays and doctors&apos; days off so patients cannot book them.
             </Text>
           ) : (
             <View style={{ gap: 8 }}>

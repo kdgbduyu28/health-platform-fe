@@ -247,7 +247,7 @@ function OfflineBanner() {
     >
       <PaperIcon name="wifi-off" size={18} color={colors.onErrorContainer} />
       <Text style={{ flex: 1, color: colors.onErrorContainer }}>
-        No internet. You are seeing what this device last loaded; changes won't save until the connection is back.
+        No internet. You are seeing what this device last loaded; changes won&apos;t save until the connection is back.
       </Text>
     </View>
   );

@@ -3,7 +3,6 @@ import { Text, Tooltip } from 'react-native-paper';
 
 import {
   type AttentionReason,
-  type Patient,
   type PatientFlag,
   attentionReasonLabel,
   isAgeGroup,

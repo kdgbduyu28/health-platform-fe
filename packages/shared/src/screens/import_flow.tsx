@@ -429,7 +429,7 @@ function ColumnsStep(p: {
           <Banner color={colors.errorContainer} text={`The check stopped: ${describeError(p.error)}`} />
         </View>
       )}
-      <Text style={{ marginTop: 16 }}>Each column of your file, and what it holds here. Columns set to "Don't import" are left out.</Text>
+      <Text style={{ marginTop: 16 }}>Each column of your file, and what it holds here. Columns set to &quot;Don&apos;t import&quot; are left out.</Text>
       {hasDates && (
         <SelectField
           style={{ marginTop: 16 }}
@@ -646,7 +646,7 @@ function ReviewStep({
           {dupes.slice(0, 200).map((r) => (
             <DuplicateCard key={r.row} row={r} match={check.get(r.row)!.match!} decision={decisions.get(r.row) ?? 'update'} onChange={(d) => setDecision(r.row, d)} />
           ))}
-          {dupes.length > 200 && <Text>…and {dupes.length - 200} more, set with "Set all".</Text>}
+          {dupes.length > 200 && <Text>…and {dupes.length - 200} more, set with &quot;Set all&quot;.</Text>}
         </View>
       )}
       {problems.length > 0 && (

@@ -82,7 +82,7 @@ export function DashboardScreen() {
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
         <Text variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
-          Today's Overview
+          Today&apos;s Overview
         </Text>
         <Button icon="insights" onPress={() => nav.push('/reports')}>
           Reports
@@ -121,7 +121,7 @@ export function DashboardScreen() {
 
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 24, marginBottom: 8 }}>
         <Text variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
-          Today's Schedule
+          Today&apos;s Schedule
         </Text>
         <Button onPress={() => nav.go('/schedule')}>View All</Button>
       </View>

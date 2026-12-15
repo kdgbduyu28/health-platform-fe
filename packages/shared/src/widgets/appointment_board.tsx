@@ -5,14 +5,13 @@ import { Button, IconButton, Text, Tooltip } from 'react-native-paper';
 
 import { ContentWidth, useLayoutWidth } from '../app/adaptive';
 import { useClinicNav } from '../app/navigation';
-import type { AppRole } from '../models/app_role';
 import type { Appointment } from '../models/appointment';
-import { type AppointmentStatus, statusMeta } from '../models/appointment_status';
+import { statusMeta } from '../models/appointment_status';
 import { useCanSeeClinicalNotes } from '../queries/clinical';
 import { preferences, usePreference } from '../state/preferences';
 import { useAppRole } from '../state/platform';
 import { useAppTheme, useReadable, withAlpha } from '../theme/clinic_theme';
-import { Icon, type IconName } from '../ui/icon';
+import { Icon } from '../ui/icon';
 import { AppCard, Tabs } from '../ui/kit';
 import { StatusBadge, useStatusActions } from './appointment_bits';
 import { useCompleteVisitSheet } from './complete_visit_sheet';

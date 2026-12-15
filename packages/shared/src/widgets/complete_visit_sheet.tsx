@@ -158,7 +158,7 @@ function CompleteVisitSheet({ appointment: a, close }: { appointment: Appointmen
       <View style={{ height: 12 }} />
       {locked ? (
         <Text style={{ color: colors.onSurfaceVariant }}>
-          This visit's bill ({bill.label}) has been issued, so the services on it no longer change here.{' '}
+          This visit&apos;s bill ({bill.label}) has been issued, so the services on it no longer change here.{' '}
           {correcting ? '' : 'The visit will still be marked done.'}
         </Text>
       ) : (

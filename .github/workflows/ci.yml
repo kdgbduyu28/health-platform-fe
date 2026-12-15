@@ -1,4 +1,4 @@
-# Typecheck all four apps and the shared package, and run the logic tests,
+# Typecheck all four apps and the shared package, lint, and run the logic tests,
 # on every push and pull request.
 
 name: CI
@@ -31,6 +31,9 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
 
       - name: Tests
         run: npm test

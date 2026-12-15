@@ -4,7 +4,7 @@ import { type AttachmentKind, ChartAttachment } from '../models/attachment';
 import { ClinicReport } from '../models/clinic_report';
 import { formatDay } from '../util/dates';
 
-import { type Json, RepositoryBase, auth, must, run } from './repository_base';
+import { type Json, must, run } from './repository_base';
 import { MoneyRepository } from './repo_money';
 
 /// Chart attachments, recall, reports and notifications.

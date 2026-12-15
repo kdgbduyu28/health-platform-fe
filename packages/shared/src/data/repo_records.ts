@@ -1,5 +1,4 @@
 import { type ImportKind, ImportBatch, ImportRowResult, type UndoImportResult } from '../models/data_import';
-import { Patient } from '../models/patient';
 import { type IntakeSource, type IntakeSubmission, PatientIntake } from '../models/patient_intake';
 
 import { type Json, must, run } from './repository_base';

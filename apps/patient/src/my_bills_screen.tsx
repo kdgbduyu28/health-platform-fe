@@ -52,7 +52,7 @@ export function MyBillsScreen() {
                   <ListTile
                     leading={<Icon name="info-outline" color={colors.onErrorContainer} />}
                     title={<Text style={{ fontWeight: '700', color: colors.onErrorContainer }}>{formatPeso(owed)} to settle</Text>}
-                    subtitle={<Text style={{ color: colors.onErrorContainer }}>Pay at the clinic's front desk.</Text>}
+                    subtitle={<Text style={{ color: colors.onErrorContainer }}>Pay at the clinic&apos;s front desk.</Text>}
                   />
                 </AppCard>
               )}
