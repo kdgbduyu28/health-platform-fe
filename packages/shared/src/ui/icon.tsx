@@ -7,7 +7,7 @@ import type { IconName } from '../theme/icons';
 export type { IconName };
 
 /// A Material icon. The apps name their icons in Material Icons' own names
-/// (`event-note`, `receipt-long`), the set Flutter's `Icons` came from.
+/// (`event-note`, `receipt-long`), as `@expo/vector-icons`' MaterialIcons has them.
 export function Icon({
   name,
   size = 24,

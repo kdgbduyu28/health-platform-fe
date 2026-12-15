@@ -8,7 +8,7 @@ import { formatDay, parseDay } from '../util/dates';
 import { Icon, type IconName } from './icon';
 import { useOverlay } from './overlay';
 
-/// A text box, styled like the apps' Flutter fields: filled, rounded, the
+/// A text box (a styled React Native `TextInput`): filled, rounded, the
 /// label inside, an error or a hint underneath.
 export function TextField({
   label,
@@ -112,7 +112,7 @@ export function TextField({
   );
 }
 
-/// The style the native inputs below share, matching TextField.
+/// The style the native inputs below share, matching our TextField.
 function useNativeInputStyle(error: boolean, disabled: boolean): Record<string, string | number> {
   const { colors, fonts } = useAppTheme();
   return {
@@ -133,7 +133,7 @@ function useNativeInputStyle(error: boolean, disabled: boolean): Record<string, 
   };
 }
 
-/// A native form control with TextField's floating label and error.
+/// A native form control with our TextField's floating label and error.
 function NativeFieldFrame({
   label,
   error,
@@ -496,7 +496,7 @@ export function TimeField({
   );
 }
 
-/// Asks for a day in a small dialog: Flutter's `showDatePicker`. Null if
+/// Asks for a day in a small dialog, as a promise. Null if
 /// cancelled. With [selectable], a month grid where only those days can be
 /// picked (a doctor's working days); otherwise the browser's own picker.
 export function useDatePicker(): (opts: {
@@ -656,7 +656,7 @@ function MonthGridDialog({
   );
 }
 
-/// Asks for a time of day, as `HH:MM`: Flutter's `showTimePicker`. Null if
+/// Asks for a time of day, as `HH:MM`, in a small dialog. Null if
 /// cancelled.
 export function useTimePicker(): (opts: { initial?: string | null; title?: string; step?: number }) => Promise<string | null> {
   const overlay = useOverlay();
@@ -746,8 +746,8 @@ function PickerDialog({
   );
 }
 
-/// What a form's fields say, and which are wrong: the part of Flutter's
-/// `Form` + validators the screens lean on.
+/// What a form's fields say, and which are wrong: controlled values plus
+/// per-field validators, the small part of a form library the screens need.
 export function useForm<T extends Record<string, string>>(initial: T) {
   const [values, setValues] = useState<T>(initial);
   const [errors, setErrors] = useState<Partial<Record<keyof T, string | null>>>({});

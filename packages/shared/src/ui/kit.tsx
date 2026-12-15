@@ -6,13 +6,13 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useAppTheme, withAlpha } from '../theme/clinic_theme';
 import { Icon, type IconName } from './icon';
 
-/// Empty space: Flutter's SizedBox between two widgets.
+/// Empty space between two siblings: a fixed-size View.
 export function Gap({ size = 8, horizontal = false }: { size?: number; horizontal?: boolean }) {
   return <View style={horizontal ? { width: size } : { height: size }} />;
 }
 
 /// Children side by side, wrapping onto the next line when they run out of
-/// room: Flutter's Wrap.
+/// room: a row View with `flexWrap: 'wrap'` and a gap.
 export function Wrap({
   children,
   spacing = 8,
@@ -33,8 +33,8 @@ export function Wrap({
   );
 }
 
-/// A card as the apps draw them: flat, rounded, with a faint outline — the
-/// Flutter theme's CardTheme.
+/// A card as the apps draw them: flat, rounded, with a faint outline, in the
+/// theme's surface colour.
 export function AppCard({
   children,
   onPress,
@@ -69,7 +69,7 @@ export function AppCard({
 }
 
 /// One row of a list: something at the start, a title and a line or two
-/// under it, something at the end. Flutter's ListTile.
+/// under it, something at the end, pressable when given [onPress].
 export function ListTile({
   leading,
   title,
@@ -143,7 +143,7 @@ export function ListTile({
   );
 }
 
-/// A round badge with initials or an icon: Flutter's CircleAvatar.
+/// A round badge with initials or an icon.
 export function Avatar({
   label,
   icon,
@@ -207,7 +207,7 @@ export type MenuEntry =
   | 'divider'
   | { header: string };
 
-/// A button that opens a list of actions: Flutter's PopupMenuButton.
+/// A button that opens a list of actions in a small popup menu.
 export function MenuButton({
   icon = 'more-vert',
   label = 'More',
@@ -267,7 +267,7 @@ export function MenuButton({
   );
 }
 
-/// A row of tabs over a page's sections: Flutter's TabBar. The page shows
+/// A row of tabs over a page's sections. The page shows
 /// the section for [value].
 export function Tabs<T extends string>({
   value,

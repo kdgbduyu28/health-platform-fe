@@ -20,17 +20,17 @@ type Entry = {
 type SnackRequest = { id: number; message: string; action?: { label: string; onPress: () => void }; duration: number };
 
 type OverlayApi = {
-  /// Shows [render] as a dialog and answers what it closes with: Flutter's
-  /// `showDialog`. Undefined when dismissed by the backdrop or Escape.
+  /// Shows [render] as a modal dialog and resolves with what it closes with.
+  /// Undefined when dismissed by the backdrop or Escape.
   showDialog<T>(render: (close: Close<T>) => ReactNode, opts?: { dismissible?: boolean }): Promise<T | undefined>;
   /// The same as a sheet: up from the bottom on a phone, a centred panel on a
-  /// wider screen. Flutter's `showModalBottomSheet`.
+  /// wider screen.
   showSheet<T>(render: (close: Close<T>) => ReactNode, opts?: { dismissible?: boolean }): Promise<T | undefined>;
-  /// A whole page over the current one, with no address of its own: what
-  /// Flutter's `Navigator.push(MaterialPageRoute(…))` was for. A Page inside
-  /// it gets a back button that closes it.
+  /// A whole page over the current one, with no route or URL of its own (for
+  /// a flow that shouldn't be deep-linked). A Page inside it gets a back
+  /// button that closes it.
   showPage<T>(render: (close: Close<T>) => ReactNode): Promise<T | undefined>;
-  /// A short message along the bottom: Flutter's `showSnackBar`.
+  /// A short message along the bottom (a snackbar), gone after [duration].
   snack(message: string, opts?: { action?: { label: string; onPress: () => void }; duration?: number }): void;
   /// Asks a yes-or-no question. True for yes.
   confirm(opts: ConfirmOptions): Promise<boolean>;
@@ -198,7 +198,7 @@ function SheetFrame({ children, dismissible, onDismiss }: { children: ReactNode;
   );
 }
 
-/// A sheet's scrolling body, padded like Flutter's sheets.
+/// A sheet's scrolling body: a ScrollView with the sheets' standard padding.
 export function SheetScroll({ children, padding = 16 }: { children: ReactNode; padding?: number }) {
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: padding, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">

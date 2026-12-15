@@ -11,8 +11,8 @@ import { OverlayPageContext } from './overlay';
 
 export type FabSpec = { icon: IconName; label?: string; onPress: () => void; disabled?: boolean };
 
-/// A screen: an app bar, a body, and optionally a floating button — what
-/// Flutter's Scaffold gave every page.
+/// A screen: an app bar, a body, and optionally a floating button, the frame
+/// every route renders inside.
 ///
 /// The body scrolls by default, its content centred at [maxWidth] while the
 /// scroll view itself (and its scrollbar) keeps the page's full width.
