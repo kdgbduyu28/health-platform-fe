@@ -13,3 +13,12 @@ node_modules/
 dist/
 *.tsbuildinfo
 expo-env.d.ts
+
+# Secrets and local settings
+.env
+.env.*
+*.jks
+*.keystore
+key.properties
+.claude/settings.local.json
+!.env.example
