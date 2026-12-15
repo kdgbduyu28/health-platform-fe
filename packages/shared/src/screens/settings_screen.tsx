@@ -32,6 +32,7 @@ import { StaffCodeScreen } from './staff_code_screen';
 import { ProblemReportsScreen, useIsPlatformOperator, useNewProblemCount } from './problem_reports_screen';
 import { useStaffPin } from './staff_pin';
 import { TwoStepCard } from './two_step_screens';
+import { TextRemindersCard, YourDataCard } from './your_data_cards';
 import { type IdleLockMinutes, idleLockChoices, idleSignOutHours } from '../state/idle_lock';
 
 /// Where "Contact us" in settings writes to.
@@ -63,6 +64,12 @@ export function SettingsScreen({ back }: { back?: string }) {
           <DentalCard />
         </>
       )}
+      {app === 'patient' && (
+        <>
+          <SectionTitle title="Text messages" />
+          <TextRemindersCard />
+        </>
+      )}
       <SectionTitle title="Security" />
       <TwoStepCard />
       {isStaffRole(app) && (
@@ -73,6 +80,12 @@ export function SettingsScreen({ back }: { back?: string }) {
       )}
       <SectionTitle title="Account" />
       <AccountCard />
+      {app === 'patient' && (
+        <>
+          <SectionTitle title="Your data" />
+          <YourDataCard />
+        </>
+      )}
       <SectionTitle title="About" />
       <AboutCard />
     </Page>

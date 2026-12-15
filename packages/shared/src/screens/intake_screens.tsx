@@ -21,6 +21,7 @@ import { AppCard, Avatar, Gap, ListTile, Notice, Wrap } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
 import { Page } from '../ui/page';
 import { PatientIntakeForm } from '../widgets/patient_intake_form';
+import { PaperChartScreen } from './paper_chart_screen';
 import { useStaffPin } from './staff_pin';
 
 // ── Starting a form from the staff apps ─────────────────────────────────────
@@ -56,20 +57,24 @@ export function useAddPatient(): () => Promise<Patient | null> {
   const { repo } = usePlatform();
   const qc = useQueryClient();
   return async () => {
-    const choice = await overlay.showSheet<'handOver' | 'myself'>((close) => <AddPatientSheet close={close} />);
+    const choice = await overlay.showSheet<AddPatientChoice>((close) => <AddPatientSheet close={close} />);
     if (choice == null) return null;
     if (choice === 'handOver') {
       await startKiosk();
       return null;
     }
-    const id = await overlay.showPage<string>((close) => <StaffIntakeScreen close={close} />);
+    const id = await overlay.showPage<string>((close) =>
+      choice === 'paper' ? <PaperChartScreen close={close} /> : <StaffIntakeScreen close={close} />,
+    );
     if (id == null) return null;
     invalidatePatientLists(qc);
     return repo.fetchPatient(id);
   };
 }
 
-function AddPatientSheet({ close }: { close: Close<'handOver' | 'myself'> }) {
+type AddPatientChoice = 'handOver' | 'myself' | 'paper';
+
+function AddPatientSheet({ close }: { close: Close<AddPatientChoice> }) {
   return (
     <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
       <Text variant="titleLarge" style={{ fontWeight: '700' }}>
@@ -88,6 +93,13 @@ function AddPatientSheet({ close }: { close: Close<'handOver' | 'myself'> }) {
         title="Fill in the form myself"
         subtitle="For a patient on the phone, or reading it out."
         onPress={() => close('myself')}
+      />
+      <Gap size={8} />
+      <ChoiceTile
+        icon="folder-open"
+        title="Copy a paper chart"
+        subtitle="An existing patient's folder: number, details, balance and last visit. Several in a row."
+        onPress={() => close('paper')}
       />
     </View>
   );

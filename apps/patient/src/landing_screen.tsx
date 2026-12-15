@@ -166,6 +166,7 @@ function Actions() {
   const isPatientHere = useCurrentClinic().value != null;
   const nav = useClinicNav();
   const repo = useRepository();
+  const guestBooking = useClinicPage(useRouteClinicSlug()).value?.clinic.guestBooking === true;
 
   let buttons: ReactNode;
   let note: string | null = null;
@@ -173,7 +174,7 @@ function Actions() {
     buttons = (
       <>
         {/* The router asks them to sign in first, then brings them back. */}
-        <Button mode="contained" icon="event-available" onPress={() => nav.go('/book')}>
+        <Button mode="contained" icon="event-available" onPress={() => nav.go(guestBooking ? '/guest-book' : '/book')}>
           Book an appointment
         </Button>
         <Button mode="outlined" onPress={() => nav.go('/sign-in')}>
@@ -182,7 +183,9 @@ function Actions() {
         <Button onPress={() => nav.go('/sign-in?mode=sign-up')}>Create account</Button>
       </>
     );
-    note = 'New patient? Create an account, then enter the code the clinic gives you.';
+    note = guestBooking
+      ? 'No account needed to book: we text you a code. With an account you also see your visits, bills and records.'
+      : 'New patient? Create an account, then enter the code the clinic gives you.';
   } else if (isPatientHere) {
     buttons = (
       <>

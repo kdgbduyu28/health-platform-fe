@@ -42,6 +42,7 @@ import { View } from 'react-native';
 import { Button, Dialog, Divider, SegmentedButtons, Text } from 'react-native-paper';
 
 import { ClinicPageTitle } from './clinic_page_title';
+import { PrivacyRequestsSection, StaffSignInSection, TextMessagesSection } from './clinic_policies_sections';
 import { SwitchRow } from './roster_widgets';
 import { SectionTitle } from './settings_bits';
 import { StaffAccessSection } from './staff_access_section';
@@ -78,8 +79,11 @@ export function ClinicSettingsScreen() {
             <SectionTitle>Patient join code</SectionTitle>
             <JoinCodeCard clinic={clinic} />
           </View>
+          <TextMessagesSection clinic={clinic} />
           <StaffAccessSection />
           <StaffSection />
+          <StaffSignInSection clinic={clinic} />
+          <PrivacyRequestsSection />
           <View>
             <SectionTitle>Activity</SectionTitle>
             <AppCard>

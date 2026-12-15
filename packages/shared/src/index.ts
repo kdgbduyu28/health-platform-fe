@@ -87,6 +87,8 @@ export * from './screens/sign_in_screen';
 export * from './screens/staff_code_screen';
 export * from './screens/staff_pin';
 export * from './screens/two_step_screens';
+export * from './screens/your_data_cards';
+export * from './screens/paper_chart_screen';
 export * from './state/idle_lock';
 export * from './state/kiosk';
 export * from './state/platform';

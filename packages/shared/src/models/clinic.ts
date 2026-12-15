@@ -35,6 +35,13 @@ export class Clinic {
     /// How long after a patient's last completed visit, with nothing booked,
     /// the patient list marks them due for recall.
     readonly recallMonths: number = 6,
+    /// Texts patients a reminder the day before a confirmed visit.
+    readonly smsReminders: boolean = false,
+    /// Its public page takes bookings without an account, confirmed by a
+    /// code sent by text.
+    readonly guestBooking: boolean = false,
+    /// Every staff member must use two-step sign-in.
+    readonly requireStaffMfa: boolean = false,
   ) {}
 
   /// Expects the vertical embedded:
@@ -64,6 +71,9 @@ export class Clinic {
       json.address ?? null,
       json.is_active ?? true,
       json.recall_months == null ? 6 : Math.trunc(Number(json.recall_months)),
+      json.sms_reminders === true,
+      json.guest_booking === true,
+      json.require_staff_mfa === true,
     );
   }
 

@@ -24,6 +24,7 @@ import {
 import { JoinClinicScreen } from '../screens/join_clinic_screen';
 import { PolicyGate } from '../screens/policy_gate';
 import { SignInScreen } from '../screens/sign_in_screen';
+import { MfaRequirementGate } from '../screens/two_step_screens';
 import { StaffCodeScreen } from '../screens/staff_code_screen';
 import {
   type Platform,
@@ -99,7 +100,9 @@ function ThemedApp({ hasLanding, ready }: { hasLanding: boolean; ready: boolean 
             <CrashBoundary reporter={errors}>
               <RedirectGate hasLanding={hasLanding} ready={ready}>
                 <PolicyGate>
-                  <Slot />
+                  <MfaRequirementGate>
+                    <Slot />
+                  </MfaRequirementGate>
                 </PolicyGate>
               </RedirectGate>
             </CrashBoundary>

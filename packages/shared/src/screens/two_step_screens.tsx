@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Image, Platform, ScrollView, View } from 'react-native';
 import { ActivityIndicator, Button, Divider, IconButton, Text } from 'react-native-paper';
 
@@ -99,6 +99,32 @@ export function TwoStepChallengeScreen() {
   );
 }
 
+/// Holds a staff app at the set-up screen while a clinic this account works
+/// at requires two-step sign-in and the session has not passed it.
+export function MfaRequirementGate({ children }: { children: ReactNode }) {
+  const { app, repo } = usePlatform();
+  const uid = useCurrentUserId();
+  const qc = useQueryClient();
+  const req = useQuery({
+    queryKey: ['mfaRequirement', uid],
+    queryFn: () => repo.fetchMfaRequirement(),
+    enabled: uid != null && isStaffRole(app),
+    staleTime: 60_000,
+  });
+  if (uid == null || !isStaffRole(app) || req.data == null) return <>{children}</>;
+  if (!req.data.requiredByClinic || req.data.satisfied) return <>{children}</>;
+  return (
+    <AddAuthenticatorPage
+      required
+      close={() => {
+        // Turned on: the session is now aal2, and everything else that was
+        // refused meanwhile is fetched again.
+        void qc.invalidateQueries();
+      }}
+    />
+  );
+}
+
 /// Settings → Security: the account's authenticators, and the way to add or
 /// remove one.
 export function TwoStepCard() {
@@ -195,7 +221,10 @@ export function TwoStepCard() {
 
 /// Adding an authenticator: scan, then type the first code to prove it
 /// works. Until that code is accepted nothing changes for the account.
-function AddAuthenticatorPage({ close }: { close: Close<boolean> }) {
+///
+/// [required]: shown in place of the app because the clinic requires
+/// two-step sign-in — no way back, only on, or signing out.
+export function AddAuthenticatorPage({ close, required = false }: { close: Close<boolean>; required?: boolean }) {
   const { colors } = useAppTheme();
   const { repo, appName } = usePlatform();
   const clinic = useRouteBrandClinic();
@@ -251,7 +280,18 @@ function AddAuthenticatorPage({ close }: { close: Close<boolean> }) {
   );
 
   return (
-    <Page title="Turn on two-step sign-in" maxWidth={480} padding={24} onBack={() => close(false)}>
+    <Page
+      title={required ? 'Set up two-step sign-in' : 'Turn on two-step sign-in'}
+      maxWidth={480}
+      padding={24}
+      onBack={required ? undefined : () => close(false)}
+      back={required ? false : undefined}
+    >
+      {required && (
+        <Text style={{ lineHeight: 20, color: colors.onSurfaceVariant }}>
+          {`${clinic?.name ?? 'Your clinic'} requires two-step sign-in for its staff, because staff accounts can see patients' records. It takes two minutes.`}
+        </Text>
+      )}
       {step(1, 'On your phone, install an authenticator app: Google Authenticator, Microsoft Authenticator or 2FAS are all free.')}
       {step(2, 'In the app, add an account and scan this code.')}
       <View style={{ alignItems: 'center', marginVertical: 20 }}>
@@ -301,6 +341,11 @@ function AddAuthenticatorPage({ close }: { close: Close<boolean> }) {
         From now on, signing in asks for your password and then a code from this app. Keep the phone safe; if you lose it,
         email {supportEmail}. Adding a second phone as a backup saves you that.
       </Text>
+      {required && (
+        <Button style={{ marginTop: 16 }} onPress={() => void repo.signOut()}>
+          Sign out
+        </Button>
+      )}
     </Page>
   );
 }

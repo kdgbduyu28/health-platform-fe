@@ -22,3 +22,30 @@ export type ProblemReport = {
   /// Newer than the last report the operator marked seen.
   isNew: boolean;
 };
+
+/// One text message from a clinic, as its admins see it.
+export type SmsMessage = {
+  id: string;
+  kind: string;
+  phone: string;
+  body: string;
+  status: 'queued' | 'sending' | 'sent' | 'failed';
+  error: string | null;
+  createdAt: Date;
+  sentAt: Date | null;
+};
+
+/// A patient's request under the Data Privacy Act: a copy of their data
+/// (recorded when downloaded) or their account's deletion.
+export type PrivacyRequest = {
+  id: string;
+  profileId: string | null;
+  requesterName: string;
+  requesterEmail: string | null;
+  kind: 'export' | 'delete';
+  details: string | null;
+  status: 'open' | 'done' | 'declined';
+  resolutionNote: string | null;
+  createdAt: Date;
+  resolvedAt: Date | null;
+};

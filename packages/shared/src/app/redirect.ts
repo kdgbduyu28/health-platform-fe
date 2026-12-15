@@ -123,12 +123,17 @@ export function decideRedirect(input: RedirectInput): RedirectDecision {
   // ── Signed out ──
   if (!signedIn) {
     if (sub === 'sign-in') return stay();
+    // Booking without an account, at a clinic that allows it (the page
+    // itself says so when it does not).
+    if (sub === 'guest-book' && app === 'patient') return stay();
     if (sub == null && input.hasLanding) return stay();
     return go(`/${slug}/sign-in?next=${encodeURIComponent(path + input.search)}`);
   }
 
   // ── Signed in ──
   const home = clinicHome(slug, app);
+  // Signed in, they book the ordinary way.
+  if (sub === 'guest-book') return go(`/${slug}/book`);
   if (sub === 'sign-in') {
     const next = new URLSearchParams(input.search).get('next');
     return go(safeNext(next) ?? home);
