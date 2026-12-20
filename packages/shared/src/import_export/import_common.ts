@@ -1,5 +1,3 @@
-import { isValid, parse } from 'date-fns';
-
 import { formatDay } from '../util/dates';
 import { unescapeCell } from './csv';
 
@@ -101,15 +99,34 @@ export function tidyName(name: string): string {
   let n = name.trim().replace(/\s+/g, ' ');
   const parts = n.split(',');
   if (parts.length === 2 && parts[0].trim() !== '' && parts[1].trim() !== '' && !suffixes.has(normHeader(parts[1]))) {
-    n = `${parts[1].trim()} ${parts[0].trim()}`;
+    // "Dela Cruz, Juan Jr." is Juan Dela Cruz Jr.: the suffix goes last.
+    const given = parts[1].trim().split(' ');
+    const suffix = given.length > 1 && suffixes.has(normHeader(given[given.length - 1])) ? ` ${given.pop()}` : '';
+    n = `${given.join(' ')} ${parts[0].trim()}${suffix}`;
   }
   if (n === n.toUpperCase() && n !== n.toLowerCase()) {
-    n = n.toLowerCase().replace(/\p{L}+/gu, (w) => w[0].toUpperCase() + w.substring(1));
+    n = n.toLowerCase().replace(/\p{L}+/gu, (w) => (/^i{2,3}$|^iv$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.substring(1)));
   }
   return n;
 }
 
-const written = ['MMMM d, y', 'MMM d, y', 'MMM. d, y', 'd MMMM y', 'd MMM y', 'd-MMM-y'];
+const months = [
+  'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
+];
+
+/// 1–12 for "March", "Mar", "Mar." or "Sept"; null if it is not a month.
+function monthOf(word: string): number | null {
+  const w = word.toLowerCase();
+  const i = w.length < 3 ? -1 : months.findIndex((m) => m.startsWith(w));
+  return i < 0 ? null : i + 1;
+}
+
+/// A two-digit year: 90 is 1990, 05 is 2005, never a year still to come.
+function yearOf(digits: string, now: Date): number {
+  const y = Number(digits);
+  if (digits.length !== 2) return y;
+  return 2000 + y > now.getFullYear() ? 1900 + y : 2000 + y;
+}
 
 /// A date as clinics write them; null if it is not one.
 export function parseImportDate(raw: string, order: DateOrder, now: Date = new Date()): Date | null {
@@ -121,19 +138,18 @@ export function parseImportDate(raw: string, order: DateOrder, now: Date = new D
   if (slashed) {
     const a = Number(slashed[1]);
     const b = Number(slashed[2]);
-    let y = Number(slashed[3]);
-    if (slashed[3].length === 2) {
-      // 90 is 1990, 05 is 2005: never a year still to come.
-      y += 2000;
-      if (y > now.getFullYear()) y -= 100;
-    }
+    const y = yearOf(slashed[3], now);
     return order === 'month_first' ? dateOf(y, a, b) : dateOf(y, b, a);
   }
-  for (const f of written) {
-    const d = parse(s, f, now);
-    if (isValid(d) && d.getFullYear() >= 1000) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  }
-  return null;
+  // "March 14, 1985", "Sept. 5 1988", then "14 March 1985", "14-Jun-74".
+  const monthFirst = /^([a-z]+)\.?\s*(\d{1,2})(?:st|nd|rd|th)?[\s,]+(\d{4}|\d{2})$/i.exec(s);
+  const dayFirst = /^(\d{1,2})(?:st|nd|rd|th)?[\s-]*([a-z]+)\.?[\s,-]+(\d{4}|\d{2})$/i.exec(s);
+  const word = monthFirst?.[1] ?? dayFirst?.[2];
+  const day = monthFirst?.[2] ?? dayFirst?.[1];
+  const year = monthFirst?.[3] ?? dayFirst?.[3];
+  if (word == null || day == null || year == null) return null;
+  const month = monthOf(word);
+  return month == null ? null : dateOf(yearOf(year, now), month, Number(day));
 }
 
 function dateOf(y: number, m: number, d: number): Date | null {

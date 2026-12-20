@@ -1,6 +1,6 @@
 import { parseCsv, toCsv, unescapeCell } from '../src/import_export/csv';
 import { DentalColumn, exportDentalCells, parseDentalCode, parseDentalStatus, parseSurfaces, parseTooth, readDentalRow } from '../src/import_export/dental_columns';
-import { type DateOrder, parseImportDate, parseImportTime, parsePesos, parseYesNo, tidyName } from '../src/import_export/import_common';
+import { type DateOrder, isoDate, parseImportDate, parseImportTime, parsePesos, parseYesNo, tidyName } from '../src/import_export/import_common';
 import { PatientColumn, exportPatientCells, matchHeaders, readPatientRow } from '../src/import_export/patient_columns';
 import { VisitColumn, exportVisitCells, matchDoctor, readVisitRow } from '../src/import_export/visit_columns';
 import { decodeTextFile } from '../src/platform/browser';
@@ -87,6 +87,32 @@ describe('values', () => {
     expect(parseImportDate('4 Mar 1990', 'month_first')).toEqual(day(1990, 3, 4));
     expect(parseImportDate('04/31/1990', 'month_first')).toBeNull();
     expect(parseImportDate('soon', 'month_first')).toBeNull();
+  });
+
+  test('dates written out, the many ways clinics write them', () => {
+    const now = new Date(2026, 11, 20);
+    const iso = (s: string) => {
+      const d = parseImportDate(s, 'month_first', now);
+      return d == null ? null : isoDate(d);
+    };
+    for (const s of ['Sept 5, 1988', 'Sept. 5 1988', 'September 5th, 1988', '5 Sep 1988', '5-Sep-88', '05-Sept-1988']) {
+      expect(iso(s)).toBe('1988-09-05');
+    }
+    expect(iso('14-Jun-74')).toBe('1974-06-14');
+    expect(iso('Feb 2, 24')).toBe('2024-02-02');
+    for (const s of ['1990', 'Juneteenth 5, 1990', 'Feb 30, 1990', 'Ma 5, 1990', 'June 1990']) expect(iso(s)).toBeNull();
+  });
+
+  test('a suffix after the given name goes last', () => {
+    expect(tidyName('Dela Cruz, Juan Jr.')).toBe('Juan Dela Cruz Jr.');
+    expect(tidyName('REYES, PEDRO III')).toBe('Pedro Reyes III');
+    expect(tidyName('Juan dela Cruz, Jr.')).toBe('Juan dela Cruz, Jr.');
+  });
+
+  test("Balance is the debt in a clinic's own file, and ignored in our export", () => {
+    expect(matchHeaders(['Name', 'Balance'])[1]).toBe(PatientColumn.openingBalance);
+    expect(matchHeaders(['Patient ID', 'Name', 'Balance'])[2]).toBeNull();
+    expect(matchHeaders(['Name', 'Opening balance', 'Balance'])).toEqual([PatientColumn.fullName, PatientColumn.openingBalance, null]);
   });
 
   test('names as clinics type them', () => {

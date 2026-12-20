@@ -183,7 +183,15 @@ export class PatientColumn implements ImportColumn {
 /// Each of [headers]' columns with the PatientColumn it most likely holds,
 /// or none.
 export function matchHeaders(headers: readonly string[]): (PatientColumn | null)[] {
-  return matchColumns(headers, PatientColumn.importable);
+  const columns = matchColumns(headers, PatientColumn.importable);
+  // "Balance" in our own export is a total the bills already explain, so it
+  // is not read back. In a clinic's own spreadsheet (no Patient ID column) it
+  // is what the patient still owes, and dropping it would lose the debt.
+  if (!columns.includes(PatientColumn.patientId) && !columns.includes(PatientColumn.openingBalance)) {
+    const i = headers.findIndex((h) => normHeader(h) === 'balance');
+    if (i >= 0) columns[i] = PatientColumn.openingBalance;
+  }
+  return columns;
 }
 
 /// Reads one row of a file whose columns are [columns] (from matchHeaders,
