@@ -36,6 +36,7 @@ export * from './models/appointment';
 export * from './models/appointment_status';
 export * from './models/attachment';
 export * from './models/audit_entry';
+export * from './models/record_view';
 export * from './models/board';
 export * from './models/clinic';
 export * from './models/clinic_page';

@@ -1,7 +1,7 @@
 import {
   type Appointment,
-  AttachmentsSection,
   AsyncView,
+  AttachmentsSection,
   ChartNoteSection,
   ContentWidth,
   DentalChartSection,
@@ -9,15 +9,16 @@ import {
   PatientNoteSection,
   PrescriptionsSection,
   PreviousVisitsSection,
-  SplitColumns,
-  VisitHeader,
-  VisitNoteSection,
   refreshAppointments,
-  useAppTheme,
+  SplitColumns,
   useAppointmentById,
+  useAppTheme,
   useClinicNav,
   useCompleteVisitSheet,
+  useLogRecordView,
   useStatusActions,
+  VisitHeader,
+  VisitNoteSection,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { View } from 'react-native';
@@ -42,6 +43,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
   const completeVisit = useCompleteVisitSheet();
   const patient = a.patient;
   const openHistory = () => nav.open(`/patients/${patient.id}`);
+  useLogRecordView(patient.id, 'visit');
 
   const header = (
     <View style={{ marginBottom: 16 }}>

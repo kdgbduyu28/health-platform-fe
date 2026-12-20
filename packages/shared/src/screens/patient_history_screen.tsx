@@ -15,7 +15,7 @@ import { sexLabel } from '../models/patient_intake';
 import { usePatientInvoices } from '../queries/billing';
 import { useCurrentClinic } from '../queries/clinic';
 import { useCanSeeClinicalNotes, usePatientById, usePatientHistory } from '../queries/clinical';
-import { useCanSeeAuditLog, useClinicChartsTeeth, useDentalChart, useIntake } from '../queries/misc';
+import { useCanSeeAuditLog, useClinicChartsTeeth, useDentalChart, useIntake, useLogRecordView } from '../queries/misc';
 import { useAppTheme, withAlpha } from '../theme/clinic_theme';
 import { AsyncView, ErrorView, Loading } from '../ui/async_view';
 import { Icon, type IconName } from '../ui/icon';
@@ -23,7 +23,7 @@ import { AppCard, Avatar, ListTile, Tabs } from '../ui/kit';
 import { BarAction, Page } from '../ui/page';
 import { daysBetween } from '../util/dates';
 import { StatusBadge } from '../widgets/appointment_bits';
-import { AuditLogView } from '../widgets/audit_log_view';
+import { AuditLogView, RecordViewsList } from '../widgets/audit_log_view';
 import { InvoiceTile } from '../widgets/billing_widgets';
 import { ChartNoteSection } from '../widgets/clinical_notes';
 import { AttachmentsSection } from '../widgets/attachments';
@@ -51,7 +51,7 @@ export function relativeDay(d: Date, now: Date = new Date()): string {
   return days < 0 ? `${text} ago` : `in ${text}`;
 }
 
-type TabKey = 'overview' | 'treatments' | 'appointments' | 'billing' | 'chart' | 'changes';
+type TabKey = 'overview' | 'treatments' | 'appointments' | 'billing' | 'chart' | 'changes' | 'views';
 
 /// One patient's record at this clinic, built for handing a patient over: a
 /// doctor who has never seen them should be able to tell, from the top of
@@ -66,6 +66,7 @@ type TabKey = 'overview' | 'treatments' | 'appointments' | 'billing' | 'chart' |
 ///   Billing       every bill, with what was paid and what is owed
 ///   Chart & form  the patient information form and the tooth chart
 ///   Changes       who changed what on this chart, and when (admins only)
+///   Viewed by     who opened this record, and when (admins only)
 ///
 /// Shared by the doctor, front desk and admin apps. What each sees follows
 /// useCanSeeClinicalNotes, which mirrors the database: clinicians get the
@@ -97,6 +98,7 @@ export function PatientHistoryScreen({
   const audited = useCanSeeAuditLog();
   const chartAsync = useDentalChart(patientId);
   const [tab, setTab] = useState<TabKey>('overview');
+  useLogRecordView(patientId, 'chart');
 
   const refresh = () => {
     for (const k of ['patient', 'patientHistory', 'chartNote', 'intake', 'dentalEntries', 'patientInvoices']) {
@@ -129,7 +131,7 @@ export function PatientHistoryScreen({
   const invoices = invoicesAsync.value ?? null;
   const doneCount = chart?.entries.filter((e) => e.status === 'done').length;
 
-  const keys: TabKey[] = ['overview', ...(dental ? (['treatments'] as const) : []), 'appointments', 'billing', 'chart', ...(audited ? (['changes'] as const) : [])];
+  const keys: TabKey[] = ['overview', ...(dental ? (['treatments'] as const) : []), 'appointments', 'billing', 'chart', ...(audited ? (['changes', 'views'] as const) : [])];
   const labels: Record<TabKey, string> = {
     overview: 'Overview',
     treatments: doneCount == null ? 'Treatments' : `Treatments (${doneCount})`,
@@ -137,6 +139,7 @@ export function PatientHistoryScreen({
     billing: invoices == null ? 'Billing' : `Billing (${invoices.length})`,
     chart: dental ? 'Chart & form' : 'Information form',
     changes: 'Changes',
+    views: 'Viewed by',
   };
   const current = keys.includes(tab) ? tab : 'overview';
   // Tabs by key, so a link on one tab can open another.
@@ -154,6 +157,7 @@ export function PatientHistoryScreen({
       </>
     ),
     changes: null,
+    views: null,
   };
 
   return (
@@ -164,12 +168,12 @@ export function PatientHistoryScreen({
       actions={<BarAction icon="refresh" label="Refresh" onPress={refresh} />}
       fab={onBook ? <FAB icon="event-available" label="Book visit" onPress={onBook} style={{ position: 'absolute', right: 16, bottom: 16 }} /> : undefined}
     >
-      {current === 'changes' ? (
+      {current === 'changes' || current === 'views' ? (
         <View style={{ flex: 1 }}>
           <Header patient={patient} visits={visits} invoices={invoices} plannedCount={chart?.plan.length ?? 0} onShowTab={showTab} />
           <TabBar keys={keys} labels={labels} value={current} onChange={setTab} />
           <View style={{ flex: 1 }}>
-            <AuditLogView patientId={patient.id} />
+            {current === 'changes' ? <AuditLogView patientId={patient.id} /> : <RecordViewsList patientId={patient.id} />}
           </View>
         </View>
       ) : (

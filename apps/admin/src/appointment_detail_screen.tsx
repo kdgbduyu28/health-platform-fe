@@ -1,8 +1,8 @@
 import {
   type Appointment,
-  AttachmentsSection,
   type AppointmentStatus,
   AsyncView,
+  AttachmentsSection,
   ChartNoteSection,
   ContentWidth,
   DentalChartSection,
@@ -13,18 +13,19 @@ import {
   PatientNoteSection,
   PrescriptionsSection,
   PreviousVisitsSection,
+  refreshAppointments,
   SplitColumns,
+  staffCanCancel,
+  useAppointmentById,
+  useAppTheme,
+  useClinicNav,
+  useCompleteVisitSheet,
+  useLogRecordView,
+  useRescheduleSheet,
+  useStatusActions,
   VisitBillSection,
   VisitHeader,
   VisitNoteSection,
-  refreshAppointments,
-  staffCanCancel,
-  useAppTheme,
-  useAppointmentById,
-  useClinicNav,
-  useCompleteVisitSheet,
-  useRescheduleSheet,
-  useStatusActions,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -50,6 +51,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
   const completeVisit = useCompleteVisitSheet();
   const reschedule = useRescheduleSheet();
   const openHistory = () => nav.open(`/patients/${a.patient.id}`);
+  useLogRecordView(a.patient.id, 'visit');
 
   const header = (
     <View style={{ marginBottom: 16 }}>

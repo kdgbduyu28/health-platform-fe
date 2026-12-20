@@ -1,12 +1,13 @@
 import { format } from 'date-fns';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
 import { ActivityIndicator, Button, Chip, Text } from 'react-native-paper';
 
 import { ContentWidth } from '../app/adaptive';
 import { type AuditArea, type AuditEntry, auditAreaMeta, auditAreas } from '../models/audit_entry';
 import { useCurrentClinicId } from '../queries/clinic';
-import { fetchAuditPage } from '../queries/misc';
+import type { RecordView } from '../models/record_view';
+import { fetchAuditPage, fetchRecordViewPage } from '../queries/misc';
 import { usePlatform } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
@@ -16,25 +17,33 @@ import { SheetScroll, useOverlay } from '../ui/overlay';
 import { Page } from '../ui/page';
 import { isSameDay, startOfDay } from '../util/dates';
 
-/// The clinic's activity log: who changed what, and when. Admins only.
+/// The clinic's activity log: who changed what, who opened whose record, and
+/// when. Admins only.
 ///
 /// A page of its own in the admin app, with a filter by area. The patient
 /// page shows the same list for one chart (AuditLogView with a `patientId`).
 export function AuditLogScreen({ onOpenPatient }: { onOpenPatient?: (patientId: string) => void }) {
-  const [area, setArea] = useState<AuditArea | null>(null);
+  const [area, setArea] = useState<AuditArea | 'views' | null>(null);
   return (
     <Page title="Activity log" scroll={false} back="/settings">
       <View style={{ width: '100%', maxWidth: ContentWidth.list + 32, alignSelf: 'center' }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
           {[null, ...auditAreas].map((a) => (
             <Chip key={a ?? 'all'} mode="outlined" selected={area === a} showSelectedCheck onPress={() => setArea(a)}>
-              {a == null ? 'Everything' : auditAreaMeta[a].label}
+              {a == null ? 'All changes' : auditAreaMeta[a].label}
             </Chip>
           ))}
+          <Chip mode="outlined" selected={area === 'views'} showSelectedCheck onPress={() => setArea('views')}>
+            Records viewed
+          </Chip>
         </ScrollView>
       </View>
       <View style={{ flex: 1 }}>
-        <AuditLogView key={area ?? 'all'} area={area} onOpenPatient={onOpenPatient} />
+        {area === 'views' ? (
+          <RecordViewsList onOpenPatient={onOpenPatient} />
+        ) : (
+          <AuditLogView key={area ?? 'all'} area={area} onOpenPatient={onOpenPatient} />
+        )}
       </View>
     </Page>
   );
@@ -59,11 +68,67 @@ export function AuditLogView({
   area?: AuditArea | null;
   onOpenPatient?: (patientId: string) => void;
 }) {
-  const { colors } = useAppTheme();
   const { supabase } = usePlatform();
-  const clinicId = useCurrentClinicId();
   const openEntry = useAuditEntrySheet();
-  const [entries, setEntries] = useState<AuditEntry[]>([]);
+  return (
+    <LogList<AuditEntry>
+      fetchPage={(clinicId, beforeId) => fetchAuditPage(supabase, { clinicId, patientId, area, beforeId })}
+      emptyText={patientId == null ? 'No changes recorded yet.' : 'No changes to this patient recorded yet.'}
+      renderEntry={(e) => (
+        <EntryTile entry={e} showPatient={patientId == null} onPress={() => openEntry(e, patientId == null ? onOpenPatient : undefined)} />
+      )}
+    />
+  );
+}
+
+/// Who opened patients' records, newest first. With [patientId], only that
+/// patient's.
+export function RecordViewsList({ patientId = null, onOpenPatient }: { patientId?: string | null; onOpenPatient?: (patientId: string) => void }) {
+  const { supabase } = usePlatform();
+  return (
+    <LogList<RecordView>
+      fetchPage={(clinicId, beforeId) => fetchRecordViewPage(supabase, { clinicId, patientId, beforeId })}
+      emptyText={patientId == null ? 'No records opened yet.' : 'Nobody has opened this record yet.'}
+      renderEntry={(v) => <ViewTile view={v} showPatient={patientId == null} onOpenPatient={onOpenPatient} />}
+    />
+  );
+}
+
+function ViewTile({ view: v, showPatient, onOpenPatient }: { view: RecordView; showPatient: boolean; onOpenPatient?: (patientId: string) => void }) {
+  const { colors } = useAppTheme();
+  const canOpen = showPatient && onOpenPatient != null && v.patientName != null;
+  return (
+    <AppCard style={{ marginBottom: 6 }}>
+      <ListTile
+        onPress={canOpen ? () => onOpenPatient(v.patientId) : undefined}
+        leading={<Icon name="visibility" color={colors.primary} />}
+        title={<Text style={{ fontWeight: '600' }}>{showPatient ? (v.patientName ?? 'Deleted chart') : v.byLine}</Text>}
+        subtitle={
+          <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+            {showPatient ? `${v.byLine} · ` : ''}
+            {v.sourceLabel} · {format(v.createdAt, 'h:mm a')}
+          </Text>
+        }
+        trailing={canOpen ? <Icon name="chevron-right" /> : undefined}
+      />
+    </AppCard>
+  );
+}
+
+/// A log as a list, newest first, grouped by day, loading older entries as it
+/// is scrolled.
+function LogList<T extends { id: number; createdAt: Date }>({
+  fetchPage,
+  emptyText,
+  renderEntry,
+}: {
+  fetchPage: (clinicId: string, beforeId: number | null) => Promise<{ entries: T[]; hasMore: boolean }>;
+  emptyText: string;
+  renderEntry: (entry: T) => ReactElement;
+}) {
+  const { colors } = useAppTheme();
+  const clinicId = useCurrentClinicId();
+  const [entries, setEntries] = useState<T[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -81,12 +146,7 @@ export function AuditLogView({
         setHasMore(true);
       }
       try {
-        const page = await fetchAuditPage(supabase, {
-          clinicId,
-          patientId,
-          area,
-          beforeId: before.length === 0 ? null : before[before.length - 1].id,
-        });
+        const page = await fetchPage(clinicId, before.length === 0 ? null : before[before.length - 1].id);
         setEntries([...before, ...page.entries]);
         setHasMore(page.hasMore);
       } catch (e) {
@@ -96,7 +156,7 @@ export function AuditLogView({
         setLoading(false);
       }
     },
-    [clinicId, supabase, patientId, area, entries],
+    [clinicId, fetchPage, entries],
   );
 
   useEffect(() => {
@@ -116,11 +176,11 @@ export function AuditLogView({
         </View>
       );
     }
-    return <Message icon="history" text={patientId == null ? 'No changes recorded yet.' : 'No changes to this patient recorded yet.'} />;
+    return <Message icon="history" text={emptyText} />;
   }
 
   // Day headers between the entries.
-  const items: (Date | AuditEntry)[] = [];
+  const items: (Date | T)[] = [];
   let day: Date | null = null;
   for (const e of entries) {
     const d = startOfDay(e.createdAt);
@@ -142,7 +202,7 @@ export function AuditLogView({
             {dayLabel(item)}
           </Text>
         ) : (
-          <EntryTile entry={item} showPatient={patientId == null} onPress={() => openEntry(item, patientId == null ? onOpenPatient : undefined)} />
+          renderEntry(item)
         )
       }
       ListFooterComponent={

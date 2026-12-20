@@ -1,15 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo } from 'react';
 
 import { calendarFeedUrl } from '../calendar/calendar_links';
 import type { CalendarRange } from '../calendar/calendar_math';
 import { SupabaseConfig } from '../config/supabase_config';
+import { logRecordView } from '../data/record_view_log';
 import type { AppNotification } from '../models/app_notification';
 import type { Appointment } from '../models/appointment';
 import { type AuditArea, AuditEntry, type AuditPage, auditAreaMeta } from '../models/audit_entry';
 import type { ImportBatch } from '../models/data_import';
 import { DentalChart, type DentalEntry } from '../models/dental_chart';
 import type { PatientIntake } from '../models/patient_intake';
+import { RecordView, type RecordViewSource } from '../models/record_view';
 import { useAppRole, useCurrentUserId, usePlatform, useRepository } from '../state/platform';
 import { type AsyncValue, fromQuery } from './async_value';
 import { useAppointmentWindowStart, useClinicAppointments } from './appointments';
@@ -206,6 +209,32 @@ export async function fetchAuditPage(
   if (error) throw error;
   const rows = (data ?? []) as Record<string, unknown>[];
   return { entries: rows.slice(0, auditPageSize).map(AuditEntry.fromJson), hasMore: rows.length > auditPageSize };
+}
+
+/// Who opened patients' records (`public.record_view_entries`), newest first,
+/// paged like fetchAuditPage. Admins only; empty for anyone else.
+export async function fetchRecordViewPage(
+  client: ReturnType<typeof usePlatform>['supabase'],
+  args: { clinicId: string; patientId?: string | null; beforeId?: number | null },
+): Promise<{ entries: RecordView[]; hasMore: boolean }> {
+  let q = client.from('record_view_entries').select().eq('clinic_id', args.clinicId);
+  if (args.patientId != null) q = q.eq('patient_id', args.patientId);
+  if (args.beforeId != null) q = q.lt('id', args.beforeId);
+  const { data, error } = await q.order('id', { ascending: false }).limit(auditPageSize + 1);
+  if (error) throw error;
+  const rows = (data ?? []) as Record<string, unknown>[];
+  return { entries: rows.slice(0, auditPageSize).map(RecordView.fromJson), hasMore: rows.length > auditPageSize };
+}
+
+/// logRecordView each time the screen comes to the front, so a chart left
+/// open behind another screen and returned to later counts again.
+export function useLogRecordView(patientId: string | null, source: RecordViewSource): void {
+  const { supabase } = usePlatform();
+  useFocusEffect(
+    useCallback(() => {
+      if (patientId != null) logRecordView(supabase, patientId, source);
+    }, [supabase, patientId, source]),
+  );
 }
 
 /// Whether the signed-in user may read the activity log here: admins only,
