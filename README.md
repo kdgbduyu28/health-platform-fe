@@ -59,4 +59,6 @@ them the defaults in `packages/shared/src/config/supabase_config.ts` apply:
 - `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`
 - `EXPO_PUBLIC_VAPID_PUBLIC_KEY`
 - `EXPO_PUBLIC_TURNSTILE_SITE_KEY` (`off` turns the sign-in check off)
+- `EXPO_PUBLIC_PATIENT_APP_URL`: where the patient app is served, for the
+  form QR code the staff apps print
 - `EXPO_PUBLIC_LEGAL_OPERATOR`, `EXPO_PUBLIC_LEGAL_EMAIL`

@@ -441,7 +441,15 @@ export class AccountRepository extends ChartRepository {
     email: string,
     password: string,
     fullName: string,
-    opts: { captchaToken?: string | null; privacyPolicyVersion?: string; termsVersion?: string } = {},
+    opts: {
+      captchaToken?: string | null;
+      privacyPolicyVersion?: string;
+      termsVersion?: string;
+      /// From submitIntakeForm: ties the form just sent to this account.
+      intakeClaim?: string;
+      /// Where the confirmation email leads, when not back to this page.
+      returnTo?: string;
+    } = {},
   ): Promise<void> {
     await auth(
       this.db.auth.signUp({
@@ -452,9 +460,10 @@ export class AccountRepository extends ChartRepository {
             full_name: fullName,
             ...(opts.privacyPolicyVersion != null ? { privacy_policy_version: opts.privacyPolicyVersion } : {}),
             ...(opts.termsVersion != null ? { terms_version: opts.termsVersion } : {}),
+            ...(opts.intakeClaim != null ? { intake_claim: opts.intakeClaim } : {}),
           },
           captchaToken: opts.captchaToken ?? undefined,
-          emailRedirectTo: signUpReturnAddress(),
+          emailRedirectTo: opts.returnTo ?? signUpReturnAddress(),
         },
       }),
     );

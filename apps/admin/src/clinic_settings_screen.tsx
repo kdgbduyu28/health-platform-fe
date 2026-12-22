@@ -10,6 +10,7 @@ import {
   type ClinicMembership,
   ClinicMark,
   ContentWidth,
+  FormQrCard,
   Icon,
   type IconName,
   ListTile,
@@ -78,6 +79,10 @@ export function ClinicSettingsScreen() {
           <View>
             <SectionTitle>Patient join code</SectionTitle>
             <JoinCodeCard clinic={clinic} />
+          </View>
+          <View>
+            <SectionTitle>Patient form QR code</SectionTitle>
+            <FormQrCard />
           </View>
           <TextMessagesSection clinic={clinic} />
           <StaffAccessSection />

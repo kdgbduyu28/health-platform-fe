@@ -66,3 +66,13 @@ export function daysBetween(a: Date, b: Date): number {
   const ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
   return Math.round((ub - ua) / 86_400_000);
 }
+
+/// How long since [from], for a wait that is watched: "just now", "12 min",
+/// "1 h 5 min".
+export function elapsedLabel(from: Date, now: Date = new Date()): string {
+  const minutes = Math.floor((now.getTime() - from.getTime()) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min`;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)} h${rest === 0 ? '' : ` ${rest} min`}`;
+}

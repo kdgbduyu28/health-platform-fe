@@ -16,6 +16,7 @@ import { AppCard, Tabs } from '../ui/kit';
 import { StatusBadge, useStatusActions } from './appointment_bits';
 import { useCompleteVisitSheet } from './complete_visit_sheet';
 import { type BoardColumn, type BoardStep, boardColumnOf, boardColumns, boardNextStep, columnMeta } from '../models/board';
+import { WaitingTime } from './waiting_time';
 
 /// Switches a screen between the list and AppointmentBoard. Remembered per
 /// app on this device.
@@ -304,9 +305,9 @@ function BoardCard({
   const readable = useReadable();
   const since =
     a.status === 'arrived' && a.arrivedAt != null
-      ? `Since ${format(a.arrivedAt, 'h:mm a')}`
+      ? { label: 'Waiting', from: a.arrivedAt }
       : a.status === 'in_consultation' && a.startedAt != null
-        ? `Since ${format(a.startedAt, 'h:mm a')}`
+        ? { label: 'In for', from: a.startedAt }
         : null;
   // Within a column the status is mostly the column itself; the badge is for
   // where it is not — waiting vs. with the doctor, or cancelled.
@@ -329,7 +330,7 @@ function BoardCard({
           Dr. {a.doctor.name}
         </Text>
       )}
-      {since != null && <Text style={{ marginTop: 2, fontSize: 12, color: readable(statusMeta[a.status].color) }}>{since}</Text>}
+      {since != null && <WaitingTime {...since} style={{ marginTop: 2, fontSize: 12, color: readable(statusMeta[a.status].color) }} />}
       {step != null && (
         <Button mode="contained-tonal" icon={step.icon} compact onPress={onAdvance} style={{ marginTop: 8, alignSelf: 'flex-start' }} labelStyle={{ fontSize: 13 }}>
           {step.label}

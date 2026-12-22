@@ -32,8 +32,16 @@ const filterLabel: Record<Filter, string> = { unpaid: 'Unpaid', drafts: 'Drafts'
 /// Ledger: gross, paid, pending, expenses and net over some days.
 ///
 /// [onOpenInvoice] is how the app opens a bill and [onOpenPrices] its price
-/// list.
-export function BillingScreen({ onOpenInvoice, onOpenPrices }: { onOpenInvoice: (id: string) => void; onOpenPrices?: () => void }) {
+/// list, [onOpenDayClose] the end-of-day summary.
+export function BillingScreen({
+  onOpenInvoice,
+  onOpenPrices,
+  onOpenDayClose,
+}: {
+  onOpenInvoice: (id: string) => void;
+  onOpenPrices?: () => void;
+  onOpenDayClose?: () => void;
+}) {
   const canBill = useCanBill().value ?? false;
   const [tab, setTab] = useState<'bills' | 'ledger'>('bills');
   return (
@@ -42,6 +50,7 @@ export function BillingScreen({ onOpenInvoice, onOpenPrices }: { onOpenInvoice: 
       scroll={false}
       actions={
         <>
+          {canBill && onOpenDayClose && <BarAction icon="point-of-sale" label="End of day" onPress={onOpenDayClose} />}
           {canBill && onOpenPrices && <BarAction icon="sell" label="Prices" onPress={onOpenPrices} />}
           <NotificationsButton />
           <AccountMenuButton />
@@ -86,7 +95,7 @@ function Bills({ canBill, onOpenInvoice }: { canBill: boolean; onOpenInvoice: (i
   /// A bill not tied to a visit — a retainer, a product. Most bills start
   /// from the visit instead.
   const newBill = async () => {
-    const patient = await overlay.showDialog<Patient>((close) => <PatientPicker close={close} />);
+    const patient = await overlay.showDialog<Patient>((close) => <PatientPicker title="Bill which patient?" close={close} />);
     if (patient == null || clinicId == null) return;
     try {
       const id = await repo.createInvoice({ clinicId, patientId: patient.id });
@@ -270,13 +279,14 @@ function Stat({ label, value, color }: { label: string; value: string; color: st
   );
 }
 
-function PatientPicker({ close }: { close: Close<Patient> }) {
+/// Someone on file, found by name or phone.
+export function PatientPicker({ title, close }: { title: string; close: Close<Patient> }) {
   const qc = useQueryClient();
   const [query, setQuery] = useState('');
   const search = usePatientSearch(query);
   return (
     <>
-      <Dialog.Title>Bill which patient?</Dialog.Title>
+      <Dialog.Title>{title}</Dialog.Title>
       <Dialog.Content style={{ height: 420 }}>
         <TextField autoFocus icon="search" placeholder="Name or phone" value={query} onChangeText={(v) => setQuery(v.trim().toLowerCase())} />
         <View style={{ height: 8 }} />

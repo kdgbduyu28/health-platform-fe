@@ -6,11 +6,12 @@ import { ActivityIndicator, Button, Text, TextInput } from 'react-native-paper';
 import { useClinicNav } from '../app/navigation';
 import { clinicHome } from '../app/paths';
 import { useRouteBrandClinic } from '../queries/clinic';
+import { useMyWaitingForms } from '../queries/desk';
 import { useCurrentUserId, usePlatform } from '../state/platform';
 import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
-import { Gap } from '../ui/kit';
+import { Gap, Notice } from '../ui/kit';
 import { Page } from '../ui/page';
 
 /// Where a patient attaches their account to a clinic, using the code the
@@ -30,6 +31,7 @@ export function JoinClinicScreen({ close }: { close?: () => void }) {
   // Reached from a clinic's page, the screen is about that clinic.
   const brand = useRouteBrandClinic();
   const clinic = isGate ? brand : null;
+  const waiting = useMyWaitingForms();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +76,12 @@ export function JoinClinicScreen({ close }: { close?: () => void }) {
       <Text style={{ textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 20 }}>
         Enter the code your clinic gave you. Once you have joined, you can book and see your appointments there.
       </Text>
+      {isGate &&
+        waiting.map((f) => (
+          <Notice key={`${f.clinicName}-${f.submittedAt.getTime()}`} icon="assignment-turned-in" tone="primary" style={{ marginTop: 16 }}>
+            {`${f.clinicName} has your form. It opens here once the front desk has added you, so there is no code to enter.`}
+          </Notice>
+        ))}
       <Gap size={28} />
       <CodeInput value={code} onChange={setCode} onSubmit={submit} placeholder="CLINIC CODE" autoFocus />
       {error != null && <Text style={{ marginTop: 12, textAlign: 'center', color: colors.error }}>{error}</Text>}

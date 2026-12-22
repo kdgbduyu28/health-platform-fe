@@ -116,11 +116,13 @@ function bill(v: Invoice): string {
   if (v.discountAmount > 0) {
     out += footRow('Subtotal', formatPeso(v.subtotal));
     out += footRow(`Discount${v.discountReason == null ? '' : ` (${v.discountReason})`}`, `−${formatPeso(v.discountAmount)}`);
+    if (v.discountIdNumber?.trim()) out += footRow('Senior citizen / PWD ID no.', v.discountIdNumber.trim());
   }
   out += footRow('Total', formatPeso(v.total), true);
   for (const p of v.activePayments) {
     const ref = p.reference == null || p.reference.trim() === '' ? '' : ` · ref ${p.reference.trim()}`;
-    out += footRow(`Paid ${date(p.receivedAt)} · ${paymentMethodMeta[p.method].label}${ref}`, `−${formatPeso(p.amount)}`);
+    const receipt = p.receiptNumber?.trim() ? ` · OR no. ${p.receiptNumber.trim()}` : '';
+    out += footRow(`Paid ${date(p.receivedAt)} · ${paymentMethodMeta[p.method].label}${ref}${receipt}`, `−${formatPeso(p.amount)}`);
   }
   if (v.activePayments.length > 0 || v.balance > 0) {
     out += footRow('Balance', formatPeso(v.balance > 0 ? v.balance : 0), true);

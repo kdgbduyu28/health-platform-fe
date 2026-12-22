@@ -49,6 +49,9 @@ export class AppNotification {
         return 'receipt-long';
       case 'prescription_written':
         return 'medication';
+      case 'form_received':
+      case 'form_accepted':
+        return 'assignment-ind';
       case 'recall_due':
         return 'event-repeat';
       case 'estimate_sent':
@@ -94,6 +97,7 @@ export function notificationTopicsFor(app: AppRole): NotificationTopic[] {
         t('invoice_issued', 'Bills', 'When a new bill is ready'),
         t('prescription_written', 'Prescriptions', 'When your doctor writes you one'),
         t('estimate_sent', 'Treatment estimates', 'When the clinic sends you a quote'),
+        t('form_accepted', 'Form accepted', 'When the clinic has added you from your form'),
         t('recall_due', 'Check-up reminders', 'When it is time to book your next check-up'),
       ];
     case 'assistant':
@@ -102,6 +106,7 @@ export function notificationTopicsFor(app: AppRole): NotificationTopic[] {
         t('booking_requested', 'Booking requests', 'A patient asks for a visit'),
         t('visit_moved', 'Reschedule requests', 'A patient asks to move a visit'),
         t('visit_cancelled', 'Cancellations', 'A patient cancels a visit'),
+        t('form_received', 'Patient forms', 'A form is sent from your QR code'),
         t('estimate_decided', 'Estimate answers', 'A patient accepts or declines an estimate'),
       ];
     case 'doctor':

@@ -117,23 +117,23 @@ describe('taking a payment', () => {
     const fake = fakeSupabase(() => ({ data: null, error: null }));
     const repo = new HealthRepository(fake.client);
     const v = bill();
-    await repo.recordPayment({ invoiceId: v.id, clinicId: v.clinicId, amount: 500, method: 'gcash', reference: '  GC-123 ' });
+    await repo.recordPayment({ invoiceId: v.id, clinicId: v.clinicId, amount: 500, method: 'gcash', reference: '  GC-123 ', receiptNumber: ' 0042 ' });
     await repo.recordPayment({ invoiceId: v.id, clinicId: v.clinicId, amount: 100, method: 'cash', reference: null });
     expect(fake.inserts('payments')).toEqual([
-      { invoice_id: 'inv-1', clinic_id: 'c1', amount: 500, method: 'gcash', reference: 'GC-123' },
-      { invoice_id: 'inv-1', clinic_id: 'c1', amount: 100, method: 'cash', reference: null },
+      { invoice_id: 'inv-1', clinic_id: 'c1', amount: 500, method: 'gcash', reference: 'GC-123', receipt_number: '0042' },
+      { invoice_id: 'inv-1', clinic_id: 'c1', amount: 100, method: 'cash', reference: null, receipt_number: null },
     ]);
   });
 
-  test('removing a discount clears its reason', async () => {
+  test('removing a discount clears its reason and ID number', async () => {
     const fake = fakeSupabase(() => ({ data: null, error: null }));
     const repo = new HealthRepository(fake.client);
-    await repo.setInvoiceDiscount('inv-1', { amount: 500, reason: ' Senior citizen ' });
-    await repo.setInvoiceDiscount('inv-1', { amount: 0, reason: 'Senior citizen' });
+    await repo.setInvoiceDiscount('inv-1', { amount: 500, reason: ' Senior citizen ', idNumber: ' OSCA 1234 ' });
+    await repo.setInvoiceDiscount('inv-1', { amount: 0, reason: 'Senior citizen', idNumber: 'OSCA 1234' });
     const updates = fake.queries.filter((q) => q.table === 'invoices').map((q) => q.calls.find((c) => c.method === 'update')?.args[0]);
     expect(updates).toEqual([
-      { discount_amount: 500, discount_reason: 'Senior citizen' },
-      { discount_amount: 0, discount_reason: null },
+      { discount_amount: 500, discount_reason: 'Senior citizen', discount_id_number: 'OSCA 1234' },
+      { discount_amount: 0, discount_reason: null, discount_id_number: null },
     ]);
     expect(fake.eqs('invoices', 'id')).toEqual(['inv-1', 'inv-1']);
   });

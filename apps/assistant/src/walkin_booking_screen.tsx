@@ -14,6 +14,7 @@ import {
   TextField,
   Wrap,
   describeError,
+  duplicateReasonText,
   invalidatePatientLists,
   startOfDay,
   useAppTheme,
@@ -25,6 +26,7 @@ import {
   useOverlay,
   usePatientById,
   usePatientSearch,
+  usePossibleDuplicates,
   useServices,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
@@ -394,29 +396,25 @@ function NewPatient({
   onUse: (p: Patient) => void;
 }) {
   const { colors } = useAppTheme();
-  // Once a full number is typed, look it up: a "new" walk-in is often
-  // already on file.
-  const typed = phone.trim();
-  const longEnough = typed.replace(/\D/g, '').length >= 7;
-  const search = usePatientSearch(typed, longEnough);
-  const sameNumber = longEnough ? (search.value ?? []).filter((p) => p.hasPhone(typed)) : [];
+  // Looked up as it is typed: a "new" walk-in is often already on file.
+  const matches = usePossibleDuplicates({ fullName: name, phone });
   const on = colors.onTertiaryContainer;
   return (
     <View>
       <TextField label="Full Name" value={name} onChangeText={onName} icon="person-outline" autoCapitalize="words" error={errors.name} />
       <View style={{ height: 12 }} />
       <TextField label="Phone Number" value={phone} onChangeText={onPhone} icon="phone" keyboardType="phone-pad" error={errors.phone} />
-      {sameNumber.length > 0 && (
+      {matches.length > 0 && (
         <View style={{ marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: colors.tertiaryContainer }}>
-          <Text style={{ fontWeight: '600', color: on }}>Already on file with this number</Text>
-          {sameNumber.map((p) => (
+          <Text style={{ fontWeight: '600', color: on }}>This may be someone on file</Text>
+          {matches.map((m) => (
             <ListTile
-              key={p.id}
+              key={m.patient.id}
               paddingHorizontal={0}
-              title={<Text style={{ color: on }}>{p.name}</Text>}
-              subtitle={<Text style={{ color: on }}>{p.phone}</Text>}
+              title={<Text style={{ color: on }}>{m.patient.name}</Text>}
+              subtitle={<Text style={{ color: on }}>{[duplicateReasonText(m), m.patient.phone].filter(Boolean).join(' · ')}</Text>}
               trailing={
-                <Button mode="contained-tonal" onPress={() => onUse(p)}>
+                <Button mode="contained-tonal" onPress={() => onUse(m.patient)}>
                   Use
                 </Button>
               }

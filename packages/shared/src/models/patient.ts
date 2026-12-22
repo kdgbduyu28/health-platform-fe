@@ -58,6 +58,9 @@ export class Patient {
     /// The clinic's own record number for the chart ("A-0042"), when it keeps
     /// one: the paper folder's, or the old system's. Set by an import.
     readonly chartNumber: string | null = null,
+    /// Put away: out of the list and the pickers until someone restores the
+    /// chart or books them again.
+    readonly archivedAt: Date | null = null,
   ) {}
 
   /// Nullable person columns become empty strings, because the UI treats them
@@ -87,6 +90,7 @@ export class Patient {
       person.emergency_contact_phone ?? null,
       hasIntake,
       json.chart_number ?? null,
+      parseTimeOrNull(json.archived_at),
     );
   }
 
@@ -118,8 +122,8 @@ export class Patient {
 
 /// A remark on a chart in the patient list. The rules live in the database
 /// (`public.search_patients`); these are only their names.
-export type PatientFlag = 'recall' | 'balance' | 'no_contact' | 'attention' | 'pedia' | 'adult';
-export const patientFlags: readonly PatientFlag[] = ['recall', 'balance', 'no_contact', 'attention', 'pedia', 'adult'];
+export type PatientFlag = 'recall' | 'balance' | 'no_contact' | 'attention' | 'pedia' | 'adult' | 'archived';
+export const patientFlags: readonly PatientFlag[] = ['recall', 'balance', 'no_contact', 'attention', 'pedia', 'adult', 'archived'];
 export const patientFlagMeta: Record<PatientFlag, { label: string; icon: IconName }> = {
   recall: { label: 'For recall', icon: 'event-repeat' },
   balance: { label: 'With balance', icon: 'account-balance-wallet' },
@@ -127,6 +131,8 @@ export const patientFlagMeta: Record<PatientFlag, { label: string; icon: IconNam
   attention: { label: 'Needs attention', icon: 'priority-high' },
   pedia: { label: 'Pedia', icon: 'child-care' },
   adult: { label: 'Adult', icon: 'person-outline' },
+  /// Unlike the rest, a list of its own: archived charts show only here.
+  archived: { label: 'Archived', icon: 'archive' },
 };
 
 /// Age groups describe the patient; the rest ask someone to act.

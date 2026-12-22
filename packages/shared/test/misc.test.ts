@@ -87,13 +87,15 @@ describe('PatientPage.fromJson', () => {
 
 describe('patientRemarks mirrors search_patients', () => {
   const now = new Date(2026, 8, 23, 10);
-  const remarks = (opts: { patient?: Patient; visits?: Appointment[]; invoices?: Invoice[]; planned?: number; recallMonths?: number } = {}) =>
+  type Opts = { patient?: Patient; visits?: Appointment[]; invoices?: Invoice[]; planned?: number; recallMonths?: number; serviceMonths?: [string, number][] };
+  const remarks = (opts: Opts = {}) =>
     patientRemarks({
       patient: opts.patient ?? patient,
       visits: opts.visits ?? [],
       invoices: opts.invoices ?? [],
       plannedCount: opts.planned ?? 0,
       recallMonths: opts.recallMonths ?? 6,
+      serviceRecallMonths: new Map(opts.serviceMonths),
       now,
     });
 
@@ -103,6 +105,24 @@ describe('patientRemarks mirrors search_patients', () => {
     expect(remarks({ visits: [old], recallMonths: 12 }).flags.has('recall')).toBe(false);
     const booked = visit('b', new Date(2026, 9, 1), 'confirmed');
     expect(remarks({ visits: [old, booked] }).flags.has('recall')).toBe(false);
+  });
+
+  test('a service with its own recall interval counts from the last time they had it', () => {
+    const at = (id: string, d: Date, serviceId: string) =>
+      new Appointment(id, 'c1', patient, visit(id, d, 'completed').doctor, d, 'Service', 'completed', null, null, serviceId);
+    const cleaning = at('a', new Date(2026, 5, 1), 'cleaning');
+    const filling = at('b', new Date(2026, 8, 1), 'filling');
+    // A filling this month does not push back the cleaning that is due.
+    expect(remarks({ visits: [cleaning, filling], serviceMonths: [['cleaning', 3]] }).flags.has('recall')).toBe(true);
+    expect(remarks({ visits: [cleaning, filling], serviceMonths: [['cleaning', 6]] }).flags.has('recall')).toBe(false);
+    // The clinic's interval gives way to the service's.
+    expect(remarks({ visits: [cleaning], recallMonths: 1, serviceMonths: [['cleaning', 12]] }).flags.has('recall')).toBe(false);
+  });
+
+  test('an archived patient is never for recall', () => {
+    const away = Patient.fromJson({ id: 'chart-9', person_id: 'p9', clinic_id: 'c1', archived_at: '2026-09-01T00:00:00Z', person: { full_name: 'Al', phone: '0917' } });
+    const r = remarks({ patient: away, visits: [visit('a', new Date(2025, 0, 1), 'completed')] });
+    expect(r.flags).toEqual(new Set(['archived']));
   });
 
   test('an issued bill with money left is a balance; a draft is not', () => {

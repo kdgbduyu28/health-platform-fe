@@ -117,7 +117,7 @@ export function useClinicReport(range: BillingRange): AsyncValue<ClinicReport | 
 /// refetches.
 export function invalidateBilling(qc: QueryClient): Promise<void> {
   return Promise.all(
-    ['ledgerSummary', 'ledgerEntries', 'clinicReport', 'invoices', 'invoice', 'appointmentInvoice', 'patientInvoices', 'billingSummary'].map(
+    ['ledgerSummary', 'ledgerEntries', 'clinicReport', 'invoices', 'invoice', 'appointmentInvoice', 'patientInvoices', 'billingSummary', 'dayClose'].map(
       (k) => qc.invalidateQueries({ queryKey: [k] }),
     ),
   ).then(() => undefined);

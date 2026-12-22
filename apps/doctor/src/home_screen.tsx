@@ -31,6 +31,7 @@ import {
   useMyDoctorToday,
   useReadable,
   useStatusActions,
+  WaitingTime,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -220,7 +221,7 @@ function DoctorApptCard({
             <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>{a.service}</Text>
             {!showTime && <Text style={{ fontSize: 12, color: colors.primary }}>{format(a.dateTime, 'EEE, MMM d')}</Text>}
             {a.status === 'arrived' && a.arrivedAt != null && (
-              <Text style={{ fontSize: 12, color: statusColor }}>Arrived {format(a.arrivedAt, 'h:mm a')}</Text>
+              <WaitingTime label="Waiting" from={a.arrivedAt} style={{ fontSize: 12, color: statusColor }} />
             )}
             {action != null && <View style={{ marginTop: 8, alignItems: 'flex-start' }}>{action}</View>}
           </View>

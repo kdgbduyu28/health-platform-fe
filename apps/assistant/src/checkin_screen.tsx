@@ -35,6 +35,7 @@ import {
   useStatusActions,
   useTodayAppointments,
   withAlpha,
+  WaitingTime,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -207,9 +208,9 @@ function CheckInCard({ appointment: a }: { appointment: Appointment }) {
 
   const since =
     a.status === 'arrived' && a.arrivedAt != null
-      ? `Waiting since ${format(a.arrivedAt, 'h:mm a')}`
+      ? { label: 'Waiting', from: a.arrivedAt }
       : a.status === 'in_consultation' && a.startedAt != null
-        ? `With the doctor since ${format(a.startedAt, 'h:mm a')}`
+        ? { label: 'With the doctor', from: a.startedAt }
         : null;
 
   const primary = (icon: IconName, label: string, onPress: () => void) => (
@@ -271,7 +272,7 @@ function CheckInCard({ appointment: a }: { appointment: Appointment }) {
         </Text>
       </View>
       {since != null && (
-        <Text style={{ marginTop: 8, color: readable(statusMeta[a.status].color), fontSize: 13, fontWeight: '600' }}>{since}</Text>
+        <WaitingTime {...since} style={{ marginTop: 8, color: readable(statusMeta[a.status].color), fontSize: 13, fontWeight: '600' }} />
       )}
       {buttons.length > 0 && (
         <Wrap align="center" style={{ marginTop: 12 }}>

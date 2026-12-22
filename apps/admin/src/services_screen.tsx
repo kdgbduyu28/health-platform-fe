@@ -54,7 +54,7 @@ export function ServicesScreen() {
                     onPress={() => void edit(s)}
                     leading={<Icon name="medical-services" color={s.isActive ? colors.primary : colors.outline} />}
                     title={<Text style={{ fontWeight: '600', color: s.isActive ? undefined : colors.outline }}>{s.name}</Text>}
-                    subtitle={[`${s.durationMinutes} min`, s.priceLabel ?? 'No price set'].join(' · ')}
+                    subtitle={[`${s.durationMinutes} min`, s.priceLabel ?? 'No price set', ...(s.recallMonths != null ? [`back after ${recallLabel(s.recallMonths)}`] : [])].join(' · ')}
                     trailing={s.isActive ? <Icon name="edit" /> : <Tag label="Retired" />}
                   />
                 </AppCard>
@@ -66,6 +66,10 @@ export function ServicesScreen() {
     </Page>
   );
 }
+
+/// 0 stands for "the clinic's usual", since a field needs a value.
+const recallChoices = [0, 1, 2, 3, 4, 6, 9, 12, 18, 24, 36];
+const recallLabel = (m: number) => (m === 0 ? "The clinic's usual interval" : m === 1 ? '1 month' : `${m} months`);
 
 const durations = [10, 15, 20, 30, 45, 60, 75, 90, 120, 150, 180, 240];
 
@@ -82,6 +86,7 @@ function ServiceEditor({ service, close }: { service: Service | null; close: (sa
   const [name, setName] = useState(service?.name ?? '');
   const [price, setPrice] = useState(() => priceText(service?.price));
   const [minutes, setMinutes] = useState(service?.durationMinutes ?? 30);
+  const [recall, setRecall] = useState(service?.recallMonths ?? 0);
   const [active, setActive] = useState(service?.isActive ?? true);
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; price?: string }>({});
   const [busy, setBusy] = useState(false);
@@ -102,9 +107,9 @@ function ServiceEditor({ service, close }: { service: Service | null; close: (sa
     setError(null);
     try {
       if (service == null) {
-        await repo.addService({ clinicId: clinicId!, name: name.trim(), durationMinutes: minutes, price: parsed });
+        await repo.addService({ clinicId: clinicId!, name: name.trim(), durationMinutes: minutes, price: parsed, recallMonths: recall === 0 ? null : recall });
       } else {
-        await repo.updateService(service.id, { name: name.trim(), duration_minutes: minutes, price: parsed, is_active: active });
+        await repo.updateService(service.id, { name: name.trim(), duration_minutes: minutes, price: parsed, is_active: active, recall_months: recall === 0 ? null : recall });
       }
       close(true);
     } catch (e) {
@@ -141,6 +146,14 @@ function ServiceEditor({ service, close }: { service: Service | null; close: (sa
         value={price}
         onChangeText={setPrice}
         error={fieldErrors.price}
+      />
+      <SelectField
+        style={{ marginTop: 12 }}
+        label="Due back after"
+        helperText="When patients who had this appear on the recall list."
+        value={recall}
+        options={[...new Set([...recallChoices, recall])].sort((a, b) => a - b).map((m) => ({ value: m, label: recallLabel(m) }))}
+        onChange={setRecall}
       />
       {!isNew && (
         <View style={{ marginTop: 12 }}>

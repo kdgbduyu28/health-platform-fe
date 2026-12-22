@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 import type { Doctor } from '../models/doctor';
+import type { Patient } from '../models/patient';
 import type { Service } from '../models/service';
 import { useAppointmentActions, useClinicAppointments } from '../queries/appointments';
 import { invalidatePatientLists, useDoctors, useServices, useTimeOff } from '../queries/catalog';
@@ -24,17 +25,30 @@ import { checkBooking } from './booking_check';
 /// For a patient on file, or someone new registered with the booking. Staff
 /// bookings go in confirmed. Clashes show as they are picked; the database
 /// has the last word (a doctor or a patient in two places at once).
-export function useQuickBookSheet(): (start: Date, doctor?: Doctor | null) => Promise<boolean> {
+/// [patient] fills in who it is for.
+export function useQuickBookSheet(): (start: Date, doctor?: Doctor | null, patient?: Patient | null) => Promise<boolean> {
   const overlay = useOverlay();
-  return async (start, doctor) => {
-    const booked = await overlay.showSheet<string>((close) => <QuickBookSheet start={start} doctor={doctor ?? null} close={close} />);
+  return async (start, doctor, patient) => {
+    const booked = await overlay.showSheet<string>((close) => (
+      <QuickBookSheet start={start} doctor={doctor ?? null} patient={patient ?? null} close={close} />
+    ));
     if (booked == null) return false;
     overlay.snack(booked);
     return true;
   };
 }
 
-function QuickBookSheet({ start, doctor: given, close }: { start: Date; doctor: Doctor | null; close: Close<string> }) {
+function QuickBookSheet({
+  start,
+  doctor: given,
+  patient: givenPatient,
+  close,
+}: {
+  start: Date;
+  doctor: Doctor | null;
+  patient: Patient | null;
+  close: Close<string>;
+}) {
   const { colors } = useAppTheme();
   const qc = useQueryClient();
   const actions = useAppointmentActions();
@@ -45,7 +59,7 @@ function QuickBookSheet({ start, doctor: given, close }: { start: Date; doctor: 
   const timeOff = useTimeOff().value ?? [];
   const pickDate = useDatePicker();
   const pickTime = useTimePicker();
-  const [chosen, setChosen] = useState<ChosenPatient>(noPatientChosen);
+  const [chosen, setChosen] = useState<ChosenPatient>({ ...noPatientChosen, patient: givenPatient });
   const [day, setDay] = useState(() => startOfDay(start));
   const [time, setTime] = useState(() => format(start, 'HH:mm'));
   const [doctorId, setDoctorId] = useState<string | null>(given?.id ?? null);

@@ -67,7 +67,7 @@ export function trimOrNull(s: string | null | undefined): string | null {
 
 /// What every part of the repository shares: the Supabase client, the
 /// shapes PostgREST embeds, and the signed-in account. The parts extend one
-/// another in a chain (core → records → money → chart → account) and
+/// another in a chain (core → records → money → chart → account → desk) and
 /// HealthRepository is the last; split by area only to keep files readable.
 export class RepositoryBase {
   constructor(
@@ -92,7 +92,7 @@ export class RepositoryBase {
     'appointment:appointments(service_name, scheduled_at, ' +
     'doctor:doctors(full_name))';
 
-  protected static readonly historySelect = `${RepositoryBase.appointmentSelect}, visit_note:visit_notes(*)`;
+  protected static readonly historySelect = `${RepositoryBase.appointmentSelect}, visit_note:visit_notes(*, addenda:visit_note_addenda(*))`;
 
   /// The Supabase client underneath, for the few reads that are not worth a
   /// method here (the calendar feed token, the activity log).

@@ -121,7 +121,7 @@ export function InvoiceScreen({ invoiceId }: { invoiceId: string }) {
             )}
             {v.payments.length > 0 && (
               <View style={{ marginBottom: 12 }}>
-                <Payments invoice={v} canVoid={isAdmin} actions={actions} />
+                <Payments invoice={v} canBill={canBill} canVoid={isAdmin} actions={actions} />
               </View>
             )}
             <View style={{ height: 8 }} />
@@ -255,6 +255,7 @@ function Totals({ invoice: v, editing, actions }: { invoice: Invoice; editing: b
       <View style={{ height: 4 }} />
       {row('Subtotal', formatPeso(v.subtotal))}
       {v.discountAmount > 0 && row(`Discount${v.discountReason == null ? '' : ` (${v.discountReason})`}`, `−${formatPeso(v.discountAmount)}`)}
+      {v.discountAmount > 0 && v.discountIdNumber != null && row('Senior / PWD ID no.', v.discountIdNumber)}
       <Divider style={{ marginVertical: 8 }} />
       {row('Total', formatPeso(v.total), { bold: true })}
       {v.amountPaid > 0 && row('Paid', formatPeso(v.amountPaid))}
@@ -263,20 +264,23 @@ function Totals({ invoice: v, editing, actions }: { invoice: Invoice; editing: b
   );
 }
 
-function Payments({ invoice, canVoid, actions }: { invoice: Invoice; canVoid: boolean; actions: InvoiceActions }) {
+/// Pressing a payment writes down its official receipt number.
+function Payments({ invoice, canBill, canVoid, actions }: { invoice: Invoice; canBill: boolean; canVoid: boolean; actions: InvoiceActions }) {
   const { colors } = useAppTheme();
   return (
     <Card title="Payments">
       {invoice.payments.map((p) => {
+        const receipt = p.receiptNumber != null ? ` · OR ${p.receiptNumber}` : canBill ? ' · Add receipt no.' : '';
         const strike = p.isVoid ? ('line-through' as const) : ('none' as const);
         return (
           <ListTile
             key={p.id}
             dense
             paddingHorizontal={0}
+            onPress={canBill && !p.isVoid ? () => void actions.editReceipt(p) : undefined}
             leading={<Icon name={paymentMethodMeta[p.method].icon} color={p.isVoid ? colors.outline : colors.primary} />}
             title={<Text style={{ textDecorationLine: strike }}>{`${paymentMethodMeta[p.method].label}${p.reference == null ? '' : ` · ${p.reference}`}`}</Text>}
-            subtitle={p.isVoid ? `Void: ${p.voidReason ?? ''}` : format(p.receivedAt, 'MMM d, y · h:mm a')}
+            subtitle={p.isVoid ? `Void: ${p.voidReason ?? ''}` : `${format(p.receivedAt, 'MMM d, y · h:mm a')}${receipt}`}
             trailing={
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={{ fontWeight: '600', textDecorationLine: strike, color: p.isVoid ? colors.outline : undefined }}>{formatPeso(p.amount)}</Text>
@@ -316,7 +320,7 @@ function useInvoiceActions(invoice: Invoice | null) {
     }
   };
 
-  const askText = (opts: { title: string; initial?: string | null; hint?: string; action?: string; lines?: number; allowEmpty?: boolean }) =>
+  const askText = (opts: { title: string; initial?: string | null; hint?: string; action?: string; lines?: number; allowEmpty?: boolean; maxLength?: number }) =>
     overlay.showDialog<string>((close) => <TextDialog {...opts} close={close} />);
 
   return {
@@ -333,7 +337,7 @@ function useInvoiceActions(invoice: Invoice | null) {
     removeLine: (item: InvoiceItem) => run(() => repo.deleteInvoiceItem(item.id)),
     editDiscount: async () => {
       if (invoice == null) return;
-      const result = await overlay.showDialog<{ amount: number; reason: string }>((close) => <DiscountDialog invoice={invoice} close={close} />);
+      const result = await overlay.showDialog<DiscountDraft>((close) => <DiscountDialog invoice={invoice} close={close} />);
       if (result == null) return;
       await run(() => repo.setInvoiceDiscount(invoice.id, result));
     },
@@ -377,6 +381,17 @@ function useInvoiceActions(invoice: Invoice | null) {
         paymentOutcomeMessage(result.amount, invoice.balance),
       );
     },
+    editReceipt: async (p: Payment) => {
+      const text = await askText({
+        title: 'Official receipt number',
+        initial: p.receiptNumber,
+        hint: 'From the BIR receipt you gave the patient',
+        allowEmpty: true,
+        maxLength: 40,
+      });
+      if (text == null || text === (p.receiptNumber ?? '')) return;
+      await run(() => repo.setPaymentReceipt(p.id, text));
+    },
     voidPayment: async (p: Payment) => {
       const reason = await overlay.showDialog<string>((close) => (
         <ReasonDialog
@@ -413,6 +428,7 @@ function TextDialog({
   action = 'Save',
   lines = 1,
   allowEmpty = false,
+  maxLength,
   close,
 }: {
   title: string;
@@ -421,6 +437,7 @@ function TextDialog({
   action?: string;
   lines?: number;
   allowEmpty?: boolean;
+  maxLength?: number;
   close: Close<string>;
 }) {
   const [text, setText] = useState(initial ?? '');
@@ -429,7 +446,7 @@ function TextDialog({
     <>
       <Dialog.Title>{title}</Dialog.Title>
       <Dialog.Content>
-        <TextField autoFocus multiline={lines > 1} minLines={lines} placeholder={hint} value={text} onChangeText={setText} />
+        <TextField autoFocus multiline={lines > 1} minLines={lines} placeholder={hint} value={text} onChangeText={setText} maxLength={maxLength} />
       </Dialog.Content>
       <Dialog.Actions>
         <Button onPress={() => close()}>Cancel</Button>
@@ -499,9 +516,12 @@ function LineDialog({ item, services, close }: { item: InvoiceItem | null; servi
   );
 }
 
-function DiscountDialog({ invoice, close }: { invoice: Invoice; close: Close<{ amount: number; reason: string }> }) {
+type DiscountDraft = { amount: number; reason: string; idNumber: string };
+
+function DiscountDialog({ invoice, close }: { invoice: Invoice; close: Close<DiscountDraft> }) {
   const [amount, setAmount] = useState(invoice.discountAmount > 0 ? invoice.discountAmount.toFixed(2) : '');
   const [reason, setReason] = useState(invoice.discountReason ?? '');
+  const [idNumber, setIdNumber] = useState(invoice.discountIdNumber ?? '');
   const parsed = discountFromInput(amount);
   const valid = isValidDiscount(parsed, invoice.subtotal);
   const twentyPercent = (why: string) => {
@@ -529,10 +549,17 @@ function DiscountDialog({ invoice, close }: { invoice: Invoice; close: Close<{ a
           onChangeText={(t) => setAmount(amountInput(t))}
         />
         <TextField label="Reason (shown on the bill)" value={reason} onChangeText={setReason} />
+        <TextField
+          label="Senior citizen or PWD ID no."
+          helperText="From their card. Kept with the bill for your records."
+          value={idNumber}
+          onChangeText={setIdNumber}
+          maxLength={60}
+        />
       </Dialog.Content>
       <Dialog.Actions>
         <Button onPress={() => close()}>Cancel</Button>
-        <Button mode="contained" disabled={!valid} onPress={() => close({ amount: parsed!, reason: reason.trim() })}>
+        <Button mode="contained" disabled={!valid} onPress={() => close({ amount: parsed!, reason: reason.trim(), idNumber: idNumber.trim() })}>
           Save
         </Button>
       </Dialog.Actions>
@@ -540,12 +567,13 @@ function DiscountDialog({ invoice, close }: { invoice: Invoice; close: Close<{ a
   );
 }
 
-type PaymentDraft = { amount: number; method: PaymentMethod; reference: string | null };
+type PaymentDraft = { amount: number; method: PaymentMethod; reference: string | null; receiptNumber: string | null };
 
 function PaymentDialog({ balance, close }: { balance: number; close: Close<PaymentDraft> }) {
   const { colors } = useAppTheme();
   const [amount, setAmount] = useState(balance.toFixed(2));
   const [reference, setReference] = useState('');
+  const [receipt, setReceipt] = useState('');
   const [method, setMethod] = useState<PaymentMethod>('cash');
   const [allMethods, setAllMethods] = useState(false);
   const parsed = parseAmount(amount);
@@ -567,6 +595,7 @@ function PaymentDialog({ balance, close }: { balance: number; close: Close<Payme
             onChangeText={(t) => setAmount(amountInput(t))}
           />
           {wantsReference(method) && <TextField label={referenceLabel} value={reference} onChangeText={setReference} />}
+          <TextField label="Official receipt no. (optional)" value={receipt} onChangeText={setReceipt} maxLength={40} />
         </ScrollView>
       </Dialog.ScrollArea>
       <Dialog.Actions>
@@ -574,7 +603,7 @@ function PaymentDialog({ balance, close }: { balance: number; close: Close<Payme
         <Button
           mode="contained"
           disabled={!valid}
-          onPress={() => close({ amount: parsed!, method, reference: wantsReference(method) ? reference.trim() : null })}
+          onPress={() => close({ amount: parsed!, method, reference: wantsReference(method) ? reference.trim() : null, receiptNumber: receipt.trim() })}
         >
           Record
         </Button>

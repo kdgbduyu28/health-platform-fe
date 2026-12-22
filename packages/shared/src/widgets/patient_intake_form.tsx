@@ -20,6 +20,7 @@ import {
   sexLabel,
   sexes,
 } from '../models/patient_intake';
+import { type SignaturePoint, signaturePath } from '../models/signature';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { TextField, useDatePicker } from '../ui/fields';
@@ -27,6 +28,7 @@ import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Gap } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
 import { formatDay } from '../util/dates';
+import { SignaturePad } from './signature_pad';
 
 /// Who is holding the device, which decides the wording: "your birthday" for
 /// the patient, "the patient's birthday" for the front desk.
@@ -164,6 +166,9 @@ export function PatientIntakeForm({
   const [nursing, setNursing] = useState<boolean | null>(intake?.nursing ?? null);
   const [birthControl, setBirthControl] = useState<boolean | null>(intake?.birthControl ?? null);
   const [consent, setConsent] = useState(false);
+  const [strokes, setStrokes] = useState<SignaturePoint[][]>([]);
+  /// A finger is on the signature pad: the page must not scroll under it.
+  const [drawing, setDrawing] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<ErrorKey, string | null>>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -273,6 +278,7 @@ export function PatientIntakeForm({
             }
           : {}),
         signed_name: t.signedName.trim(),
+        signature: signaturePath(strokes),
         consent,
       },
     };
@@ -619,14 +625,19 @@ export function PatientIntakeForm({
               : "Patient's full name (signature)",
           { required: true, capitalize: 'words' },
         )}
+        <SignaturePad label="Sign with a finger (optional)" strokes={strokes} onChange={setStrokes} onDrawing={setDrawing} />
       </>
     );
   };
 
   return (
     <View style={{ flex: 1 }}>
-      <ProgressBar progress={(index + 1) / steps.length} style={{ height: 4 }} />
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: 24, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      {/* In a box of its own: on the web a ProgressBar grows to its parent's
+          height, which here is the whole form's. */}
+      <View style={{ height: 4 }}>
+        <ProgressBar progress={(index + 1) / steps.length} style={{ height: 4 }} />
+      </View>
+      <ScrollView ref={scroll} scrollEnabled={!drawing} style={{ flex: 1 }} contentContainerStyle={{ padding: 24, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center' }}>
           <Text variant="labelLarge" style={{ color: colors.primary }}>
             Step {index + 1} of {steps.length}

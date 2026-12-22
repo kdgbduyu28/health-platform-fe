@@ -267,7 +267,9 @@ export class CoreRepository extends RepositoryBase {
 
   /// The consultation note on one appointment. Clinicians only.
   async fetchVisitNote(appointmentId: string): Promise<ClinicalNote | null> {
-    const row = await must(this.db.from('visit_notes').select().eq('appointment_id', appointmentId).maybeSingle());
+    const row = await must(
+      this.db.from('visit_notes').select('*, addenda:visit_note_addenda(*)').eq('appointment_id', appointmentId).maybeSingle(),
+    );
     return ClinicalNote.fromNullableJson(row);
   }
 

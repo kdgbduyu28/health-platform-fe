@@ -14,13 +14,14 @@ export function guardianRelationshipFromWire(wire: string | null | undefined): G
 }
 
 /// Who typed the form in.
-export type IntakeSource = 'patient_app' | 'front_desk_tablet' | 'staff' | 'import';
+export type IntakeSource = 'patient_app' | 'front_desk_tablet' | 'staff' | 'import' | 'qr_form';
 /// Completes "Filled in …".
 export const intakeSourceDescription: Record<IntakeSource, string> = {
   patient_app: 'by the patient, in the app',
   front_desk_tablet: 'by the patient, on the front desk tablet',
   staff: 'by the front desk',
   import: 'from an imported file',
+  qr_form: "by the patient, on the clinic's form page",
 };
 export function intakeSourceFromWire(wire: string): IntakeSource {
   return wire in intakeSourceDescription ? (wire as IntakeSource) : 'staff';
@@ -172,6 +173,8 @@ export class PatientIntake {
     readonly signedName: string,
     readonly source: IntakeSource,
     readonly updatedAt: Date,
+    /// Drawn with a finger, as an SVG path; see models/signature.
+    readonly signature: string | null = null,
   ) {}
 
   get hasAllergies(): boolean {
@@ -215,6 +218,7 @@ export class PatientIntake {
       json.signed_name,
       intakeSourceFromWire(json.source),
       parseTime(json.updated_at),
+      json.signature ?? null,
     );
   }
 }

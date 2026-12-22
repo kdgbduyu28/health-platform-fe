@@ -277,6 +277,21 @@ describe('while data is loading', () => {
   });
 });
 
+describe('the form behind the QR code', () => {
+  const at = '/dtouchdental/form/ABCDEFGHJKMN';
+  test('opens for anyone in the patient app, signed in or not', () => {
+    expect(land(at, { app: 'patient' })).toBe(at);
+    expect(land(at, { app: 'patient', signedIn: true })).toBe(at);
+    expect(land(at, { app: 'patient', signedIn: true, visible: [dtouch], charts: [chartAt('dt', false)] })).toBe(at);
+  });
+  test('is not a page of the staff apps', () => {
+    expect(land(at, { app: 'admin' })).toBe(`/dtouchdental/sign-in?next=${encodeURIComponent(at)}`);
+  });
+  test('an unknown clinic is still not found', () => {
+    expect(land('/nowhere/form/ABCDEFGHJKMN', { app: 'patient' })).toBe('/not-found');
+  });
+});
+
 describe('paths', () => {
   test('each app lands on its own home tab', () => {
     expect(clinicHome('dtouchdental', 'patient')).toBe('/dtouchdental/home');

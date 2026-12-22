@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { ActivityIndicator, Button, ProgressBar, Text } from 'react-native-paper';
 
 import type { Appointment } from '../models/appointment';
+import type { ClinicalNote } from '../models/clinical_note';
 import type { Patient } from '../models/patient';
 import { useAppointmentActions } from '../queries/appointments';
 import { type AsyncValue, asyncData, mapAsync } from '../queries/async_value';
@@ -14,6 +15,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
 import { Icon, type IconName } from '../ui/icon';
+import { useOverlay } from '../ui/overlay';
 
 /// The chart's standing medical note. Clinicians only; renders nothing for
 /// anyone else.
@@ -44,12 +46,37 @@ export function ChartNoteSection({ patient }: { patient: Patient }) {
 }
 
 /// The consultation note on one appointment. Clinicians only.
+///
+/// Once signed it is locked, for good and for everyone. What is learned later
+/// goes under it as an addendum, dated and named.
 export function VisitNoteSection({ appointment }: { appointment: Appointment }) {
   const allowed = useCanSeeClinicalNotes().value ?? false;
   const note = useVisitNote(appointment.id);
   const repo = useRepository();
   const qc = useQueryClient();
+  const overlay = useOverlay();
   if (!allowed) return null;
+  const current = note.value ?? null;
+  const signed = current?.isSigned ?? false;
+  const refresh = () =>
+    Promise.all([qc.invalidateQueries({ queryKey: ['visitNote'] }), qc.invalidateQueries({ queryKey: ['patientHistory'] })]);
+
+  const sign = async () => {
+    const ok = await overlay.confirm({
+      title: 'Sign this note?',
+      message: 'It is locked under your name and can never be edited again, by anyone. You can still add to it.',
+      confirmLabel: 'Sign and lock',
+    });
+    if (!ok) return;
+    try {
+      await repo.signVisitNote(appointment.id);
+      overlay.snack('Note signed');
+    } catch (e) {
+      overlay.snack(describeError(e));
+    } finally {
+      await refresh();
+    }
+  };
   return (
     <View style={{ marginBottom: 12 }}>
       <NoteCard
@@ -59,16 +86,104 @@ export function VisitNoteSection({ appointment }: { appointment: Appointment }) 
         hint="Findings, treatment, follow-up…"
         emptyText="No consultation notes yet."
         value={mapAsync(note, (n) => n?.body ?? null)}
-        updatedAt={note.value?.updatedAt ?? null}
+        updatedAt={signed ? null : (current?.updatedAt ?? null)}
         onRetry={() => void qc.invalidateQueries({ queryKey: ['visitNote'] })}
-        onSave={async (body) => {
-          await repo.saveVisitNote({ appointmentId: appointment.id, clinicId: appointment.clinicId, body });
-          await Promise.all([
-            qc.invalidateQueries({ queryKey: ['visitNote'] }),
-            qc.invalidateQueries({ queryKey: ['patientHistory'] }),
-          ]);
-        }}
+        onSave={
+          signed
+            ? undefined
+            : async (body) => {
+                await repo.saveVisitNote({ appointmentId: appointment.id, clinicId: appointment.clinicId, body });
+                await refresh();
+              }
+        }
+        footer={
+          current == null || current.body.trim() === '' ? undefined : signed ? (
+            <SignedFooter
+              note={current}
+              onAdd={async (body) => {
+                await repo.addNoteAddendum({ appointmentId: appointment.id, clinicId: appointment.clinicId, body });
+                await refresh();
+              }}
+            />
+          ) : (
+            <Button compact icon="lock-outline" onPress={() => void sign()} style={{ marginTop: 8, alignSelf: 'flex-start' }}>
+              Sign and lock
+            </Button>
+          )
+        }
       />
+    </View>
+  );
+}
+
+/// Under a signed note: who signed it, what was added since, and a way to add
+/// more.
+function SignedFooter({ note, onAdd }: { note: ClinicalNote; onAdd: (body: string) => Promise<void> }) {
+  const { colors } = useAppTheme();
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const add = async () => {
+    if (busy || draft.trim() === '') return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onAdd(draft.trim());
+      setAdding(false);
+      setDraft('');
+    } catch (e) {
+      setError(describeError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={{ marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Icon name="lock" size={14} color={colors.primary} />
+        <Text style={{ flex: 1, fontSize: 12, color: colors.primary }}>
+          Signed{note.signedByName == null ? '' : ` by ${note.signedByName}`}, {format(note.signedAt!, 'MMM d, y · h:mm a')}
+        </Text>
+      </View>
+      {note.addenda.map((a) => (
+        <View key={a.id} style={{ marginTop: 10, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: colors.outlineVariant }}>
+          <Text selectable>{a.body}</Text>
+          <Text style={{ marginTop: 2, fontSize: 11, color: colors.outline }}>
+            Added{a.authorName == null ? '' : ` by ${a.authorName}`}, {format(a.createdAt, 'MMM d, y · h:mm a')}
+          </Text>
+        </View>
+      ))}
+      {adding ? (
+        <View style={{ marginTop: 12 }}>
+          <TextField
+            autoFocus
+            multiline
+            minLines={2}
+            label="Add to this note"
+            helperText="Saved with your name and the time. It cannot be edited or removed."
+            autoCapitalize="sentences"
+            maxLength={10000}
+            value={draft}
+            onChangeText={setDraft}
+          />
+          {error != null && <Text style={{ marginTop: 8, color: colors.error, fontSize: 13 }}>{error}</Text>}
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
+            <Button disabled={busy} onPress={() => setAdding(false)}>
+              Cancel
+            </Button>
+            <Button mode="contained" disabled={busy || draft.trim() === ''} onPress={() => void add()}>
+              {busy ? <ActivityIndicator size={18} /> : 'Add'}
+            </Button>
+          </View>
+        </View>
+      ) : (
+        <Button compact icon="add" onPress={() => setAdding(true)} style={{ marginTop: 8, alignSelf: 'flex-start' }}>
+          Add to this note
+        </Button>
+      )}
     </View>
   );
 }
@@ -109,6 +224,7 @@ export function NoteCard({
   updatedAt,
   onSave,
   onRetry,
+  footer,
 }: {
   title: string;
   icon: IconName;
@@ -122,6 +238,8 @@ export function NoteCard({
   /// makes the card read-only.
   onSave?: (body: string) => Promise<void>;
   onRetry?: () => void;
+  /// Under the text, while it is not being edited.
+  footer?: ReactNode;
 }) {
   const { colors } = useAppTheme();
   const [editing, setEditing] = useState(false);
@@ -192,6 +310,7 @@ export function NoteCard({
           {hasText && updatedAt != null && (
             <Text style={{ marginTop: 6, fontSize: 11, color: colors.outline }}>Updated {format(updatedAt, 'MMM d, y')}</Text>
           )}
+          {footer}
         </>
       )}
     </View>

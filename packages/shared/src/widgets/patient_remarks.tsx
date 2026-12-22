@@ -19,6 +19,7 @@ const remarkBase: Record<PatientFlag, string> = {
   attention: '#D32F2F',
   pedia: '#009688',
   adult: '#616161',
+  archived: '#795548',
 };
 
 /// A remark's colour, readable on the card behind it in either theme.

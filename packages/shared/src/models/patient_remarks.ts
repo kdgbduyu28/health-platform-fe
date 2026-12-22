@@ -1,3 +1,5 @@
+import { addMonths } from 'date-fns';
+
 import type { Appointment } from './appointment';
 import type { Invoice } from './invoice';
 import { type AttentionReason, type Patient, type PatientFlag } from './patient';
@@ -11,15 +13,12 @@ export function patientRemarks(args: {
   invoices: Invoice[];
   plannedCount: number;
   recallMonths: number;
+  /// Services with a recall interval of their own, by id.
+  serviceRecallMonths?: ReadonlyMap<string, number>;
   now?: Date;
 }): { flags: Set<PatientFlag>; attention: Set<AttentionReason> } {
   const at = args.now ?? new Date();
   const t = at.getTime();
-  const completed = args.visits
-    .filter((a) => a.status === 'completed')
-    .map((a) => a.dateTime.getTime())
-    .sort((a, b) => a - b);
-  const lastVisit = completed.length === 0 ? null : completed[completed.length - 1];
   const hasNext = args.visits.some((a) => a.dateTime.getTime() > t && a.status !== 'cancelled' && a.status !== 'no_show');
   const over = args.visits
     .filter((a) => a.dateTime.getTime() <= t && (a.status === 'completed' || a.status === 'no_show'))
@@ -33,14 +32,30 @@ export function patientRemarks(args: {
   const thirtyDaysAgo = t - 30 * 86_400_000;
   if (owed.some((v) => (v.issuedAt ?? v.createdAt).getTime() < thirtyDaysAgo)) attention.add('overdue_balance');
 
-  // Dart's DateTime(y, m - n, d) rolls over the same way JavaScript's does.
-  const recallBefore = new Date(at.getFullYear(), at.getMonth() - args.recallMonths, at.getDate(), at.getHours(), at.getMinutes());
+  // Due back at the soonest of: each service with its own interval, from the
+  // last time they had it; and the clinic's interval from their last visit,
+  // unless that visit's service has its own.
+  const months = (a: Appointment) => (a.serviceId == null ? undefined : args.serviceRecallMonths?.get(a.serviceId));
+  const due: number[] = [];
+  const counted = new Set<string>();
+  const done = args.visits.filter((a) => a.status === 'completed').sort((a, b) => b.dateTime.getTime() - a.dateTime.getTime());
+  done.forEach((a, i) => {
+    const own = months(a);
+    if (own == null) {
+      if (i === 0) due.push(addMonths(a.dateTime, args.recallMonths).getTime());
+    } else if (!counted.has(a.serviceId!)) {
+      counted.add(a.serviceId!);
+      due.push(addMonths(a.dateTime, own).getTime());
+    }
+  });
 
   const flags = new Set<PatientFlag>();
-  if (lastVisit != null && lastVisit < recallBefore.getTime() && !hasNext) flags.add('recall');
+  const archived = args.patient.archivedAt != null;
+  if (due.some((d) => d < t) && !hasNext && !archived) flags.add('recall');
   if (owed.length > 0) flags.add('balance');
   if (args.patient.phone.trim() === '' && args.patient.email.trim() === '') flags.add('no_contact');
   if (attention.size > 0) flags.add('attention');
   if (age != null) flags.add(age < 18 ? 'pedia' : 'adult');
+  if (archived) flags.add('archived');
   return { flags, attention };
 }

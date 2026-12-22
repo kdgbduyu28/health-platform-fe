@@ -6,7 +6,7 @@ import { Appbar, Button, Text } from 'react-native-paper';
 import { useClinicNav } from '../app/navigation';
 import { isStaffRole, registersPatients } from '../models/app_role';
 import type { Patient } from '../models/patient';
-import { guardianRelationshipLabel, intakeSourceDescription, sexLabel } from '../models/patient_intake';
+import { type PatientIntake, guardianRelationshipLabel, intakeSourceDescription, sexLabel } from '../models/patient_intake';
 import { combineAsync } from '../queries/async_value';
 import { invalidatePatientLists, useMyPatient } from '../queries/catalog';
 import { useCurrentClinic, useRefreshAccess, useRouteClinicSlug } from '../queries/clinic';
@@ -20,7 +20,9 @@ import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Avatar, Gap, ListTile, Notice, Wrap } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
 import { Page } from '../ui/page';
+import { DuplicateDialog } from '../widgets/possible_duplicates';
 import { PatientIntakeForm } from '../widgets/patient_intake_form';
+import { SignatureImage } from '../widgets/signature_pad';
 import { PaperChartScreen } from './paper_chart_screen';
 import { useStaffPin } from './staff_pin';
 
@@ -130,6 +132,7 @@ export function StaffIntakeScreen({ patient, close }: { patient?: Patient | null
   const { repo } = usePlatform();
   const qc = useQueryClient();
   const startKiosk = useStartKiosk();
+  const overlay = useOverlay();
   const existing = patient ?? null;
   const intake = useIntake(existing?.id ?? '');
 
@@ -175,6 +178,21 @@ export function StaffIntakeScreen({ patient, close }: { patient?: Patient | null
         onSubmit={async (form) => {
           let id: string;
           if (existing == null) {
+            // Asked every time, with what was finally typed: a hint beside a
+            // field is easy to scroll past.
+            const matches = await repo.findPossibleDuplicates(clinic!.id, {
+              fullName: String(form.person.full_name ?? ''),
+              phone: String(form.person.phone ?? ''),
+              dateOfBirth: form.person.date_of_birth as string | null,
+            });
+            if (matches.length > 0) {
+              const answer = await overlay.showDialog<Patient | 'new'>((done) => <DuplicateDialog matches={matches} close={done} />);
+              if (answer == null) return;
+              if (answer !== 'new') {
+                close(answer.id);
+                return;
+              }
+            }
             id = await repo.registerPatient({ clinicId: clinic!.id, form, source: 'staff' });
           } else {
             await repo.savePatientIntake({ patientId: existing.id, form, source: 'staff' });
@@ -429,54 +447,10 @@ export function IntakeSection({ patient }: { patient: Patient }) {
               </View>
             );
           }
-          const female = patient.sex === 'female';
-          const flags = [
-            ...(female && intake.pregnant === true ? ['Pregnant'] : []),
-            ...(female && intake.nursing === true ? ['Breastfeeding'] : []),
-            ...(female && intake.birthControl === true ? ['On birth control pills'] : []),
-          ];
-          const g = intake.guardian;
           return (
             <View>
               <SectionTitle />
-              <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
-                Filled in {intakeSourceDescription[intake.source]} · {format(intake.updatedAt, 'MMM d, y')}
-              </Text>
-              {g != null && (
-                <View style={{ marginTop: 8 }}>
-                  <Line
-                    label="Filled in by"
-                    value={[`${g.name} (${guardianRelationshipLabel[g.relationship]})`, g.phone, ...(g.email != null ? [g.email] : [])].join(' · ')}
-                  />
-                </View>
-              )}
-              <Gap size={12} />
-              {intake.hasAllergies ? (
-                <View style={{ flexDirection: 'row', gap: 8, padding: 12, marginBottom: 8, borderRadius: 12, backgroundColor: colors.errorContainer }}>
-                  <Icon name="warning-amber" color={colors.onErrorContainer} />
-                  <Text style={{ flex: 1, color: colors.onErrorContainer, fontWeight: '600' }}>
-                    Allergic to {intake.allergyLabels.join(', ')}
-                  </Text>
-                </View>
-              ) : (
-                <Line label="Allergies" value="None reported" />
-              )}
-              <Line label="Medicines" value={intake.takesMedications ? intake.medications ?? 'Yes' : 'None'} />
-              <Line label="Conditions" value={intake.conditionLabels.length === 0 ? 'None reported' : intake.conditionLabels.join(', ')} />
-              {intake.underTreatment && <Line label="Under treatment" value={intake.treatmentDetails ?? 'Yes'} />}
-              {flags.length > 0 && <Line label="Also" value={flags.join(' · ')} />}
-              {intake.physicianName != null && <Line label="Physician" value={intake.physicianName} />}
-              {intake.lastDentalVisit != null && <Line label="Last dental visit" value={intake.lastDentalVisit} />}
-              {intake.reasonForVisit != null && <Line label="Reason for visit" value={intake.reasonForVisit} />}
-              {(patient.emergencyContactName != null || patient.emergencyContactPhone != null) && (
-                <Line
-                  label="Emergency contact"
-                  value={[patient.emergencyContactName, patient.emergencyContactPhone].filter((s): s is string => s != null).join(' · ')}
-                />
-              )}
-              {patient.address != null && <Line label="Address" value={patient.address} />}
-              {patient.sex != null && <Line label="Sex" value={sexLabel[patient.sex]} />}
-              {patient.occupation != null && <Line label="Occupation" value={patient.occupation} />}
+              <IntakeAnswers patient={patient} intake={intake} />
               <Gap size={12} />
               {actions}
             </View>
@@ -484,6 +458,71 @@ export function IntakeSection({ patient }: { patient: Patient }) {
         }}
       </AsyncView>
     </AppCard>
+  );
+}
+
+/// Every answer on an information form, for staff to read. [showIdentity] adds
+/// who it is about, where no chart around it says so.
+export function IntakeAnswers({ patient, intake, showIdentity = false }: { patient: Patient; intake: PatientIntake; showIdentity?: boolean }) {
+  const { colors } = useAppTheme();
+  const female = patient.sex === 'female';
+  const flags = [
+    ...(female && intake.pregnant === true ? ['Pregnant'] : []),
+    ...(female && intake.nursing === true ? ['Breastfeeding'] : []),
+    ...(female && intake.birthControl === true ? ['On birth control pills'] : []),
+  ];
+  const g = intake.guardian;
+  return (
+    <View>
+      <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
+        Filled in {intakeSourceDescription[intake.source]} · {format(intake.updatedAt, 'MMM d, y')}
+      </Text>
+      {g != null && (
+        <View style={{ marginTop: 8 }}>
+          <Line
+            label="Filled in by"
+            value={[`${g.name} (${guardianRelationshipLabel[g.relationship]})`, g.phone, ...(g.email != null ? [g.email] : [])].join(' · ')}
+          />
+        </View>
+      )}
+      <Gap size={12} />
+      {showIdentity && (
+        <>
+          <Line label="Name" value={patient.name} />
+          {patient.dateOfBirth != null && <Line label="Birthday" value={`${format(patient.dateOfBirth, 'MMMM d, y')} (age ${patient.age})`} />}
+          <Line label="Mobile" value={patient.phone} />
+          {patient.email !== '' && <Line label="Email" value={patient.email} />}
+        </>
+      )}
+      {intake.hasAllergies ? (
+        <View style={{ flexDirection: 'row', gap: 8, padding: 12, marginBottom: 8, borderRadius: 12, backgroundColor: colors.errorContainer }}>
+          <Icon name="warning-amber" color={colors.onErrorContainer} />
+          <Text style={{ flex: 1, color: colors.onErrorContainer, fontWeight: '600' }}>
+            Allergic to {intake.allergyLabels.join(', ')}
+          </Text>
+        </View>
+      ) : (
+        <Line label="Allergies" value="None reported" />
+      )}
+      <Line label="Medicines" value={intake.takesMedications ? intake.medications ?? 'Yes' : 'None'} />
+      <Line label="Conditions" value={intake.conditionLabels.length === 0 ? 'None reported' : intake.conditionLabels.join(', ')} />
+      {intake.underTreatment && <Line label="Under treatment" value={intake.treatmentDetails ?? 'Yes'} />}
+      {flags.length > 0 && <Line label="Also" value={flags.join(' · ')} />}
+      {intake.physicianName != null && <Line label="Physician" value={intake.physicianName} />}
+      {intake.lastDentalVisit != null && <Line label="Last dental visit" value={intake.lastDentalVisit} />}
+      {intake.reasonForVisit != null && <Line label="Reason for visit" value={intake.reasonForVisit} />}
+      {(patient.emergencyContactName != null || patient.emergencyContactPhone != null) && (
+        <Line
+          label="Emergency contact"
+          value={[patient.emergencyContactName, patient.emergencyContactPhone].filter((s): s is string => s != null).join(' · ')}
+        />
+      )}
+      {patient.address != null && <Line label="Address" value={patient.address} />}
+      {patient.sex != null && <Line label="Sex" value={sexLabel[patient.sex]} />}
+      {patient.occupation != null && <Line label="Occupation" value={patient.occupation} />}
+      <Line label="Signed" value={`${intake.signedName}, ${format(intake.consentAt, 'MMM d, y')}`} />
+      {intake.signature != null && <SignatureImage path={intake.signature} />}
+    </View>
   );
 }
 

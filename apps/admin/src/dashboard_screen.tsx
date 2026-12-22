@@ -84,6 +84,9 @@ export function DashboardScreen() {
         <Text variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
           Today&apos;s Overview
         </Text>
+        <Button icon="point-of-sale" onPress={() => nav.push('/day-close')}>
+          End of day
+        </Button>
         <Button icon="insights" onPress={() => nav.push('/reports')}>
           Reports
         </Button>

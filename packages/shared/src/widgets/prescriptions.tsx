@@ -22,6 +22,7 @@ import { TextField } from '../ui/fields';
 import { Icon } from '../ui/icon';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 import { ReasonDialog } from './ledger_view';
+import { AllergyLine } from './medical_alerts';
 
 /// Opens the print dialog on one prescription, to print or save as a PDF.
 export function usePrintPrescription(): (patient: Patient, rx: Prescription) => void {
@@ -118,6 +119,7 @@ function PrescriptionsCard({
           </Button>
         )}
       </View>
+      <AllergyLine patientId={patient.id} />
       {me != null && (me.prcLicenseNo == null || me.prcLicenseNo.trim() === '') && (
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
           <Text style={{ flex: 1, fontSize: 12, color: colors.outline }}>Your PRC licence number is not on your prescriptions yet.</Text>
@@ -251,6 +253,7 @@ function WritePrescriptionSheet({
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>
         For {patient.name} · Dr. {doctor.name}
       </Text>
+      <AllergyLine patientId={patient.id} />
       {drafts.map((d, n) => (
         <View key={n} style={{ marginTop: 16, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.outlineVariant, gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>

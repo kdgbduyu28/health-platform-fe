@@ -41,6 +41,10 @@ export const SupabaseConfig = {
   turnstileSiteKey: turnstileKey(process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY),
 };
 
+/// Where the patient app is served, for the QR code the staff apps print:
+/// they run at addresses of their own. No slash at the end.
+export const patientAppUrl = (process.env.EXPO_PUBLIC_PATIENT_APP_URL || 'https://rowphpatient.pages.dev').replace(/\/+$/, '');
+
 function turnstileKey(value: string | undefined): string {
   if (value === 'off') return '';
   return value || '0x4AAAAAAFKL31aTz1AJa7Ad';

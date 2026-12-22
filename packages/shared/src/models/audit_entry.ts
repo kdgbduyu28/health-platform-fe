@@ -11,7 +11,7 @@ export const auditAreas: readonly AuditArea[] = ['patients', 'visits', 'billing'
 export const auditAreaMeta: Record<AuditArea, { label: string; tables: readonly string[] }> = {
   patients: {
     label: 'Patients',
-    tables: ['patients', 'persons', 'patient_intakes', 'chart_notes', 'visit_notes', 'dental_chart_entries', 'prescriptions', 'chart_attachments'],
+    tables: ['patients', 'persons', 'patient_intakes', 'chart_notes', 'visit_notes', 'visit_note_addenda', 'dental_chart_entries', 'prescriptions', 'chart_attachments'],
   },
   visits: { label: 'Visits', tables: ['appointments'] },
   billing: { label: 'Billing', tables: ['invoices', 'invoice_items', 'payments', 'expenses', 'treatment_estimates', 'estimate_items'] },
@@ -36,6 +36,7 @@ const recordLabels: Record<string, string> = {
   patient_intakes: 'Patient form',
   chart_notes: 'Medical note',
   visit_notes: 'Visit note',
+  visit_note_addenda: 'Note addendum',
   dental_chart_entries: 'Tooth chart',
   prescriptions: 'Prescription',
   chart_attachments: 'X-ray or photo',
@@ -245,6 +246,12 @@ const fieldLabels: Record<string, string> = {
   void_reason: 'Void reason',
   shared_with_patient: 'Shared with patient',
   taken_on: 'Taken on',
+  archived_at: 'Archived',
+  signed_at: 'Signed',
+  signed_by_name: 'Signed by',
+  author_name: 'Written by',
+  discount_id_number: 'Senior / PWD ID no.',
+  receipt_number: 'Receipt no.',
 };
 
 /// "date_of_birth" → "Date of birth", with the few that read better by hand.
@@ -279,6 +286,10 @@ const freeText = new Set([
   'treatment_details',
   'name',
   'label',
+  'signed_by_name',
+  'author_name',
+  'discount_id_number',
+  'receipt_number',
 ]);
 
 /// A stored value as a person would write it. Null for nothing to show.

@@ -5,6 +5,7 @@ import {
   ChartNoteSection,
   ContentWidth,
   DentalChartSection,
+  MedicalAlerts,
   Page,
   PatientNoteSection,
   PrescriptionsSection,
@@ -81,6 +82,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
       </View>
     </View>
   );
+  const alerts = <MedicalAlerts patientId={patient.id} onFillIn={openHistory} />;
   // Full width under the two columns on a wide screen, so the teeth are
   // big enough to tap on a tablet.
   const chart = <DentalChartSection key="chart" patient={patient} appointment={a} />;
@@ -143,6 +145,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
         <>
           {header}
           {patientCard}
+          {alerts}
           {clinical.slice(0, 2)}
           {chart}
           {clinical.slice(2)}
@@ -157,6 +160,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
           {header}
           {actions}
           <View style={{ height: 16 }} />
+          {alerts}
           {patientCard}
         </>
       }

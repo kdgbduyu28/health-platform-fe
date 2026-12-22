@@ -53,7 +53,7 @@ export function useAppointments(): AsyncValue<Appointment[]> {
 /// read one by one, older pages, a chart's history, calendar pages.
 export async function refreshAppointments(qc: QueryClient): Promise<void> {
   await Promise.all(
-    ['appointments', 'appointment', 'pastAppointments', 'patientHistory', 'calendarRange'].map((k) =>
+    ['appointments', 'appointment', 'pastAppointments', 'patientHistory', 'calendarRange', 'dayClose', 'recallList'].map((k) =>
       qc.invalidateQueries({ queryKey: [k] }),
     ),
   );

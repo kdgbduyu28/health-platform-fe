@@ -21,6 +21,8 @@ import { clinicHome, reservedSlugs, safeNext } from './paths';
 ///   /:clinic/no-access     admin app: signed in, but not an admin here
 ///   /:clinic/intake        patient app: the information form; until it is
 ///                          filled in, every page at the clinic leads here
+///   /:clinic/form/:code    patient app: the information form behind the
+///                          clinic's QR code, for anyone, signed in or not
 ///   /:clinic/kiosk         staff apps: the tablet handed to a patient;
 ///                          while one is on, EVERY page leads here
 ///   /:clinic/…             the app's own pages
@@ -126,12 +128,16 @@ export function decideRedirect(input: RedirectInput): RedirectDecision {
     // Booking without an account, at a clinic that allows it (the page
     // itself says so when it does not).
     if (sub === 'guest-book' && app === 'patient') return stay();
+    // The clinic's QR code: the code in the address is what lets them in.
+    if (sub === 'form' && app === 'patient') return stay();
     if (sub == null && input.hasLanding) return stay();
     return go(`/${slug}/sign-in?next=${encodeURIComponent(path + input.search)}`);
   }
 
   // ── Signed in ──
   const home = clinicHome(slug, app);
+  // A form is open to anyone with its address, a patient here or not yet.
+  if (sub === 'form' && app === 'patient') return stay(isMember ? slug : undefined);
   // Signed in, they book the ordinary way.
   if (sub === 'guest-book') return go(`/${slug}/book`);
   if (sub === 'sign-in') {

@@ -9,6 +9,7 @@ import {
   DoctorAvatar,
   Icon,
   type IconName,
+  MedicalAlerts,
   Page,
   PatientNoteSection,
   PrescriptionsSection,
@@ -73,6 +74,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
       {a.patient.age != null && <Row2 icon="cake" label="Age" value={`${a.patient.age} years old`} />}
     </Section>
   );
+  const alerts = <MedicalAlerts patientId={a.patient.id} onFillIn={openHistory} />;
   const doctor = (
     <Section title="Doctor">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -169,6 +171,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
         <>
           {header}
           {patient}
+          {alerts}
           {doctor}
           {clinical.slice(0, 2)}
           {chart}
@@ -183,6 +186,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
         <>
           {header}
           {actions != null && <View style={{ marginBottom: 16 }}>{actions}</View>}
+          {alerts}
           {patient}
           {doctor}
           {bill}

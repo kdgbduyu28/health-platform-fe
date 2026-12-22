@@ -6,20 +6,23 @@ import { Button, FAB, Text } from 'react-native-paper';
 
 import { CardColumns, ContentWidth, SplitColumns } from '../app/adaptive';
 import type { Appointment } from '../models/appointment';
+import { isStaffRole } from '../models/app_role';
 import { holdsTime, isOpenStatus } from '../models/appointment_status';
 import type { DentalEntry, DentalEntryStatus } from '../models/dental_chart';
 import { formatPeso } from '../models/money';
 import type { Patient } from '../models/patient';
-import type { PatientIntake } from '../models/patient_intake';
 import { sexLabel } from '../models/patient_intake';
 import { usePatientInvoices } from '../queries/billing';
+import { invalidatePatientLists, useServices } from '../queries/catalog';
 import { useCurrentClinic } from '../queries/clinic';
 import { useCanSeeClinicalNotes, usePatientById, usePatientHistory } from '../queries/clinical';
-import { useCanSeeAuditLog, useClinicChartsTeeth, useDentalChart, useIntake, useLogRecordView } from '../queries/misc';
-import { useAppTheme, withAlpha } from '../theme/clinic_theme';
-import { AsyncView, ErrorView, Loading } from '../ui/async_view';
+import { useCanSeeAuditLog, useClinicChartsTeeth, useDentalChart, useLogRecordView } from '../queries/misc';
+import { useAppRole, useRepository } from '../state/platform';
+import { useAppTheme } from '../theme/clinic_theme';
+import { AsyncView, ErrorView, Loading, describeError } from '../ui/async_view';
 import { Icon, type IconName } from '../ui/icon';
-import { AppCard, Avatar, ListTile, Tabs } from '../ui/kit';
+import { AppCard, Avatar, ListTile, MenuButton, Notice, Tabs } from '../ui/kit';
+import { useOverlay } from '../ui/overlay';
 import { BarAction, Page } from '../ui/page';
 import { daysBetween } from '../util/dates';
 import { StatusBadge } from '../widgets/appointment_bits';
@@ -27,6 +30,7 @@ import { AuditLogView, RecordViewsList } from '../widgets/audit_log_view';
 import { InvoiceTile } from '../widgets/billing_widgets';
 import { ChartNoteSection } from '../widgets/clinical_notes';
 import { AttachmentsSection } from '../widgets/attachments';
+import { MedicalAlerts } from '../widgets/medical_alerts';
 import { EstimatesSection } from '../widgets/estimates';
 import { PrescriptionsSection } from '../widgets/prescriptions';
 import { DentalChartSection, DentalEntryTile, VisitDentalLine, useToothNumbering } from '../widgets/dental_chart';
@@ -98,12 +102,37 @@ export function PatientHistoryScreen({
   const audited = useCanSeeAuditLog();
   const chartAsync = useDentalChart(patientId);
   const [tab, setTab] = useState<TabKey>('overview');
+  const repo = useRepository();
+  const overlay = useOverlay();
+  const isStaff = isStaffRole(useAppRole());
   useLogRecordView(patientId, 'chart');
 
   const refresh = () => {
     for (const k of ['patient', 'patientHistory', 'chartNote', 'intake', 'dentalEntries', 'patientInvoices']) {
       void qc.invalidateQueries({ queryKey: [k] });
     }
+  };
+
+  const setArchived = async (p: Patient, archived: boolean) => {
+    try {
+      await repo.setPatientArchived(p.id, archived);
+      overlay.snack(archived ? `${p.name} archived` : `${p.name} is back on the patient list`);
+    } catch (e) {
+      overlay.snack(describeError(e));
+    } finally {
+      void qc.invalidateQueries({ queryKey: ['patient'] });
+      void qc.invalidateQueries({ queryKey: ['recallList'] });
+      invalidatePatientLists(qc);
+    }
+  };
+  const archive = async (p: Patient) => {
+    const ok = await overlay.confirm({
+      title: `Archive ${p.name}?`,
+      message:
+        'The chart leaves the patient list, searches and recall. Nothing is deleted: find it under “Archived”, and restore it any time. Booking them again restores it too.',
+      confirmLabel: 'Archive',
+    });
+    if (ok) await setArchived(p, true);
   };
 
   if (!patientAsync.hasValue) {
@@ -145,6 +174,17 @@ export function PatientHistoryScreen({
   // Tabs by key, so a link on one tab can open another.
   const showTab = (k: string) => keys.includes(k as TabKey) && setTab(k as TabKey);
 
+  const archivedNotice = patient.archivedAt != null && (
+    <Notice
+      icon="archive"
+      tone="warning"
+      style={{ marginHorizontal: 16, marginTop: 8 }}
+      action={isStaff ? <Button onPress={() => void setArchived(patient, false)}>Restore</Button> : undefined}
+    >
+      {`Archived ${date(patient.archivedAt)}. Not on the patient list.`}
+    </Notice>
+  );
+
   const body: Record<TabKey, ReactNode> = {
     overview: <OverviewTab patient={patient} onOpenAppointment={onOpenAppointment} onShowTab={showTab} />,
     treatments: <TreatmentsTab patient={patient} onOpenAppointment={onOpenAppointment} />,
@@ -165,9 +205,17 @@ export function PatientHistoryScreen({
       title={patient.name}
       back="/patients"
       scroll={false}
-      actions={<BarAction icon="refresh" label="Refresh" onPress={refresh} />}
+      actions={
+        <>
+          <BarAction icon="refresh" label="Refresh" onPress={refresh} />
+          {isStaff && patient.archivedAt == null && (
+            <MenuButton items={[{ label: 'Archive patient', icon: 'archive', onPress: () => void archive(patient) }]} />
+          )}
+        </>
+      }
       fab={onBook ? <FAB icon="event-available" label="Book visit" onPress={onBook} style={{ position: 'absolute', right: 16, bottom: 16 }} /> : undefined}
     >
+      {archivedNotice}
       {current === 'changes' || current === 'views' ? (
         <View style={{ flex: 1 }}>
           <Header patient={patient} visits={visits} invoices={invoices} plannedCount={chart?.plan.length ?? 0} onShowTab={showTab} />
@@ -217,7 +265,8 @@ function Header({
 }) {
   const { colors } = useAppTheme();
   const recallMonths = useCurrentClinic().value?.recallMonths ?? 6;
-  const remarks = visits == null || invoices == null ? null : patientRemarks({ patient, visits, invoices, plannedCount, recallMonths });
+  const serviceRecallMonths = new Map((useServices().value ?? []).flatMap((s) => (s.recallMonths == null ? [] : [[s.id, s.recallMonths] as const])));
+  const remarks = visits == null || invoices == null ? null : patientRemarks({ patient, visits, invoices, plannedCount, recallMonths, serviceRecallMonths });
   const dob = patient.dateOfBirth;
   const details: [IconName, string][] = [
     ...(patient.chartNumber != null ? [['folder', `Chart no. ${patient.chartNumber}`] as [IconName, string]] : []),
@@ -386,7 +435,7 @@ function OverviewTab({
             }
             end={
               <>
-                <MedicalAlerts patientId={patient.id} onShowTab={onShowTab} />
+                <MedicalAlerts patientId={patient.id} onFillIn={() => onShowTab('chart')} />
                 <ChartNoteSection patient={patient} />
                 <PrescriptionsSection patient={patient} />
                 <AttachmentsSection patient={patient} />
@@ -397,7 +446,7 @@ function OverviewTab({
             // On a phone: what to watch out for before the history.
             narrow={
               <>
-                <MedicalAlerts patientId={patient.id} onShowTab={onShowTab} />
+                <MedicalAlerts patientId={patient.id} onFillIn={() => onShowTab('chart')} />
                 <SectionTitle text="Last visit" />
                 {lastCard}
                 <TreatmentPlan patient={patient} upcoming={upcoming} />
@@ -457,7 +506,7 @@ function LastVisitCard({ appointment: a, showClinical, onPress }: { appointment:
       {a.status === 'no_show' && <Text style={{ marginTop: 8, color: colors.error }}>The patient did not come to this visit.</Text>}
       {showClinical && (
         <View style={{ marginTop: 12 }}>
-          <LabeledText icon="assignment" label="Consultation note" text={a.visitNote?.body ?? null} empty="No consultation note written." />
+          <LabeledText icon="assignment" label="Consultation note" text={a.visitNote?.fullText ?? null} empty="No consultation note written." />
         </View>
       )}
       {a.patientNote != null && (
@@ -519,69 +568,6 @@ function TreatmentPlan({ patient, upcoming }: { patient: Patient; upcoming: Appo
           ))}
         </AppCard>
       )}
-    </View>
-  );
-}
-
-function alertLines(i: PatientIntake): [string, string][] {
-  // The labels already end with the "other" answer, so it appears once.
-  const allergies = i.allergyLabels.map((l) => l.trim()).filter((l) => l !== '').join(', ');
-  const conditions = i.conditionLabels.map((l) => l.trim()).filter((l) => l !== '').join(', ');
-  return [
-    ...(allergies !== '' ? [['Allergies', allergies] as [string, string]] : []),
-    ...(conditions !== '' ? [['Conditions', conditions] as [string, string]] : []),
-    ...(i.takesMedications ? [['Medicines', i.medications?.trim() ? i.medications.trim() : 'Yes, not listed'] as [string, string]] : []),
-    ...(i.underTreatment ? [['Under treatment', i.treatmentDetails?.trim() ? i.treatmentDetails.trim() : 'Yes'] as [string, string]] : []),
-    ...(i.pregnant === true ? [['Pregnant', 'Yes'] as [string, string]] : []),
-    ...(i.nursing === true ? [['Nursing', 'Yes'] as [string, string]] : []),
-  ];
-}
-
-/// Allergies, conditions, medicines and the like from the information form,
-/// on top because they change what anyone may do.
-function MedicalAlerts({ patientId, onShowTab }: { patientId: string; onShowTab: (tab: string) => void }) {
-  const { colors } = useAppTheme();
-  const intakeAsync = useIntake(patientId);
-  const intake = intakeAsync.value;
-  if (intakeAsync.isLoading && intake == null) return null;
-  if (intake == null) {
-    return (
-      <AppCard style={{ marginBottom: 12 }}>
-        <ListTile
-          leading={<Icon name="assignment-late" color={colors.outline} />}
-          title="No information form on file"
-          subtitle="Allergies and conditions are unknown."
-          trailing={<Button onPress={() => onShowTab('chart')}>Fill in</Button>}
-        />
-      </AppCard>
-    );
-  }
-  const lines = alertLines(intake);
-  const alert = lines.length > 0;
-  const color = alert ? colors.error : colors.primary;
-  return (
-    <View
-      style={{
-        marginBottom: 12,
-        padding: 16,
-        borderRadius: 16,
-        backgroundColor: alert ? withAlpha(colors.errorContainer, 90 / 255) : colors.surfaceContainerLow,
-        borderWidth: 1,
-        borderColor: withAlpha(color, (alert ? 90 : 40) / 255),
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Icon name={alert ? 'medical-information' : 'verified-user'} size={18} color={color} />
-        <Text style={{ flex: 1, fontWeight: '700', color }}>{alert ? 'Medical alerts' : 'No medical alerts'}</Text>
-        <Text style={{ fontSize: 11, color: colors.onSurfaceVariant }}>Form {date(intake.updatedAt)}</Text>
-      </View>
-      {lines.map(([label, text]) => (
-        <Text key={label} style={{ marginTop: 8 }}>
-          <Text style={{ fontWeight: '700' }}>{label}: </Text>
-          {text}
-        </Text>
-      ))}
-      {!alert && <Text style={{ marginTop: 6, color: colors.onSurfaceVariant }}>No allergies, conditions or medicines declared.</Text>}
     </View>
   );
 }
@@ -712,7 +698,7 @@ function TreatmentVisit({
           {entries.map((e) => (
             <DentalEntryTile key={e.id} entry={e} numbering={numbering} />
           ))}
-          {showClinical && note != null && <NoteLine icon="assignment" text={note.body} />}
+          {showClinical && note != null && <NoteLine icon="assignment" text={note.fullText} />}
         </AppCard>
       </View>
     </View>
@@ -927,7 +913,7 @@ export function VisitTile({ appointment: a, showClinical = false, onPress }: { a
           <Text style={{ marginTop: 2, fontSize: 13, color: colors.onSurfaceVariant }}>
             Dr. {a.doctor.name} · {format(a.dateTime, 'h:mm a')}
           </Text>
-          {showClinical && a.visitNote != null && <NoteLine icon="assignment" text={a.visitNote.body} />}
+          {showClinical && a.visitNote != null && <NoteLine icon="assignment" text={a.visitNote.fullText} />}
           {a.patientNote != null && <NoteLine icon="chat-bubble-outline" text={a.patientNote} />}
           <VisitDentalLine patientId={a.patient.id} appointmentId={a.id} />
         </View>

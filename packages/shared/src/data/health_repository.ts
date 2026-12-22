@@ -1,4 +1,4 @@
-import { AccountRepository } from './repo_account';
+import { DeskRepository } from './repo_desk';
 
 export { DatabaseError, signUpReturnAddress } from './repository_base';
 
@@ -9,4 +9,4 @@ export { DatabaseError, signUpReturnAddress } from './repository_base';
 /// user: their own charts, the clinics they belong to, and nothing of any
 /// other tenant. The clinic filters that do appear below only pick ONE clinic
 /// out of several a user legitimately belongs to.
-export class HealthRepository extends AccountRepository {}
+export class HealthRepository extends DeskRepository {}

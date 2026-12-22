@@ -105,6 +105,8 @@ export class Payment {
     readonly reference: string | null = null,
     readonly voidedAt: Date | null = null,
     readonly voidReason: string | null = null,
+    /// The BIR official receipt handed over for it, written down by the desk.
+    readonly receiptNumber: string | null = null,
   ) {}
 
   get isVoid(): boolean {
@@ -120,6 +122,7 @@ export class Payment {
       json.reference ?? null,
       parseTimeOrNull(json.voided_at),
       json.void_reason ?? null,
+      json.receipt_number ?? null,
     );
   }
 }
@@ -156,6 +159,8 @@ export class Invoice {
     readonly visitAt: Date | null = null,
     /// The visit's doctor's full name, when fetched embedded.
     readonly visitDoctor: string | null = null,
+    /// The senior citizen or PWD ID the discount was given on.
+    readonly discountIdNumber: string | null = null,
   ) {}
 
   get balance(): number {
@@ -222,6 +227,7 @@ export class Invoice {
       visit?.service_name ?? null,
       parseTimeOrNull(visit?.scheduled_at),
       doctor?.full_name ?? null,
+      json.discount_id_number ?? null,
     );
   }
 }

@@ -36,13 +36,20 @@ export class MoneyRepository extends RecordsRepository {
     return run(this.db.from('doctors').update(changes).eq('id', doctorId));
   }
 
-  addService(args: { clinicId: string; name: string; durationMinutes: number; price?: number | null }): Promise<void> {
+  addService(args: {
+    clinicId: string;
+    name: string;
+    durationMinutes: number;
+    price?: number | null;
+    recallMonths?: number | null;
+  }): Promise<void> {
     return run(
       this.db.from('services').insert({
         clinic_id: args.clinicId,
         name: args.name,
         duration_minutes: args.durationMinutes,
         price: args.price ?? null,
+        recall_months: args.recallMonths ?? null,
       }),
     );
   }
@@ -189,14 +196,16 @@ export class MoneyRepository extends RecordsRepository {
     return run(this.db.from('invoice_items').delete().eq('id', itemId));
   }
 
-  /// The discount on a draft. Zero clears it.
-  setInvoiceDiscount(invoiceId: string, args: { amount: number; reason?: string | null }): Promise<void> {
+  /// The discount on a draft, with the senior citizen or PWD ID it was given
+  /// on. Zero clears it.
+  setInvoiceDiscount(invoiceId: string, args: { amount: number; reason?: string | null; idNumber?: string | null }): Promise<void> {
     return run(
       this.db
         .from('invoices')
         .update({
           discount_amount: args.amount,
           discount_reason: args.amount === 0 ? null : trimOrNull(args.reason),
+          discount_id_number: args.amount === 0 ? null : trimOrNull(args.idNumber),
         })
         .eq('id', invoiceId),
     );
@@ -226,6 +235,7 @@ export class MoneyRepository extends RecordsRepository {
     amount: number;
     method: PaymentMethod;
     reference?: string | null;
+    receiptNumber?: string | null;
   }): Promise<void> {
     return run(
       this.db.from('payments').insert({
@@ -234,8 +244,15 @@ export class MoneyRepository extends RecordsRepository {
         amount: args.amount,
         method: args.method,
         reference: trimOrNull(args.reference),
+        receipt_number: trimOrNull(args.receiptNumber),
       }),
     );
+  }
+
+  /// Writes down, corrects or clears the official receipt given for a
+  /// payment. The only thing about one that can change.
+  setPaymentReceipt(paymentId: string, number: string | null): Promise<void> {
+    return run(this.db.rpc('set_payment_receipt', { p_payment_id: paymentId, p_number: trimOrNull(number) }));
   }
 
   /// Admins only.

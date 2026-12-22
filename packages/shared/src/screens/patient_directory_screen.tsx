@@ -18,12 +18,13 @@ import {
 } from '../models/patient';
 import { type PatientTableQuery, defaultPatientTableQuery, usePatientTable } from '../queries/catalog';
 import { useCurrentClinicId } from '../queries/clinic';
+import { useWaitingForms } from '../queries/desk';
 import { useAppRole, useRepository } from '../state/platform';
 import { useAppTheme, withAlpha } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { SelectField, TextField } from '../ui/fields';
 import { Icon } from '../ui/icon';
-import { AppCard, Avatar, MenuButton } from '../ui/kit';
+import { AppCard, Avatar, MenuButton, Notice } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
 import { BarAction, Page } from '../ui/page';
 import { ClinicTitle } from '../widgets/chrome';
@@ -62,15 +63,21 @@ const tableFullWidth = 1100;
 /// patient page. [canRecordVisits] adds "Manually add visit", for a visit
 /// that happened but was never logged. Every staff app gets "Add patient";
 /// [onOpenData] opens the import and export of patients as CSV, which only
-/// the front desk and admin apps pass.
+/// the front desk and admin apps pass, like [onOpenRecall], the list of who
+/// to call back, and [onOpenForms], the forms patients sent from the clinic's
+/// QR code.
 export function PatientDirectoryScreen({
   onOpenPatient,
   canRecordVisits = false,
   onOpenData,
+  onOpenRecall,
+  onOpenForms,
 }: {
   onOpenPatient: (patient: Patient) => void;
   canRecordVisits?: boolean;
   onOpenData?: () => void;
+  onOpenRecall?: () => void;
+  onOpenForms?: () => void;
 }) {
   const { colors } = useAppTheme();
   const qc = useQueryClient();
@@ -89,6 +96,7 @@ export function PatientDirectoryScreen({
   if (pageAsync.value) shown.current = pageAsync.value;
   const page = pageAsync.value ?? shown.current;
   const canRegister = registersPatients(app);
+  const waiting = useWaitingForms(onOpenForms != null).value?.length ?? 0;
   const searching = q.search.trim() !== '';
   // With the table, "Add patient" sits in the app bar; below that it is a
   // round button sharing the bottom row with the pager.
@@ -172,6 +180,8 @@ export function PatientDirectoryScreen({
           {(app === 'assistant' || app === 'admin') && q.filters.has('recall') && (
             <BarAction icon="event-repeat" label="Remind for recall" onPress={() => void remindRecall()} />
           )}
+          {onOpenRecall && <BarAction icon="phone-callback" label="Recall list" onPress={onOpenRecall} />}
+          {onOpenForms && <BarAction icon="qr-code-2" label="Patient forms" onPress={onOpenForms} />}
           {canRegister && onOpenData && <BarAction icon="import-export" label="Import / export" onPress={onOpenData} />}
           <BarAction icon="refresh" label="Refresh" onPress={() => void qc.invalidateQueries({ queryKey: ['patientTable'] })} />
           {canRegister && wide && (
@@ -185,6 +195,16 @@ export function PatientDirectoryScreen({
     >
       <View style={{ flex: 1 }} onLayout={onLayout}>
         <View style={{ width: '100%', maxWidth: ContentWidth.wide + 32, alignSelf: 'center' }}>
+          {waiting > 0 && (
+            <Notice
+              icon="assignment-ind"
+              tone="primary"
+              style={{ marginHorizontal: 16, marginTop: 12 }}
+              action={<Button onPress={onOpenForms}>Review</Button>}
+            >
+              {waiting === 1 ? '1 patient form is waiting for you.' : `${waiting} patient forms are waiting for you.`}
+            </Notice>
+          )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 }}>
             <TextField
               style={{ flex: 1 }}
