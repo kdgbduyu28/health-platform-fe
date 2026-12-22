@@ -1,8 +1,9 @@
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import type { Query, QueryClient } from '@tanstack/react-query';
-import { persistQueryClient, removeOldestQuery } from '@tanstack/react-query-persist-client';
+import { type PersistedClient, persistQueryClient, removeOldestQuery } from '@tanstack/react-query-persist-client';
 
 import type { AppRole } from '../models/app_role';
+import { decodeOffline, encodeOffline } from './offline_codec';
 
 /// Keeps what the signed-in user last loaded in this browser, so a clinic
 /// whose internet drops still sees today's schedule, its patients and their
@@ -27,7 +28,7 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /// Bumped when the shape of cached data changes, so an old copy is never
 /// read back into newer code.
-const BUSTER = 'v1';
+const BUSTER = 'v2';
 
 export function createOfflineCache(queryClient: QueryClient, app: AppRole, storage = browserStorage()): OfflineCache {
   const prefix = `hp-offline:${app}:`;
@@ -57,7 +58,14 @@ export function createOfflineCache(queryClient: QueryClient, app: AppRole, stora
       }
       const key = `${prefix}${uid}`;
       removeAllExcept(key);
-      const persister = createSyncStoragePersister({ storage, key, throttleTime: 2000, retry: removeOldestQuery });
+      const persister = createSyncStoragePersister({
+        storage,
+        key,
+        throttleTime: 2000,
+        retry: removeOldestQuery,
+        serialize: writeClient,
+        deserialize: (text) => decodeOffline(JSON.parse(text)) as PersistedClient,
+      });
       const [unsubscribe] = persistQueryClient({
         queryClient,
         persister,
@@ -68,6 +76,19 @@ export function createOfflineCache(queryClient: QueryClient, app: AppRole, stora
       stop = unsubscribe;
     },
   };
+}
+
+/// One entry that cannot be written is left out; the rest are still kept.
+function writeClient(client: PersistedClient): string {
+  const queries = client.clientState.queries.flatMap((q) => {
+    try {
+      return [encodeOffline(q)];
+    } catch (e) {
+      console.warn('Not kept offline:', q.queryKey[0], e);
+      return [];
+    }
+  });
+  return JSON.stringify({ ...client, clientState: { mutations: [], queries } });
 }
 
 /// The queries worth reading while offline. Anything not named here stays

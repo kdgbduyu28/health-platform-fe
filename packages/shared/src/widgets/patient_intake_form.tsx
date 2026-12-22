@@ -625,7 +625,11 @@ export function PatientIntakeForm({
 
   return (
     <View style={{ flex: 1 }}>
-      <ProgressBar progress={(index + 1) / steps.length} style={{ height: 4 }} />
+      {/* In a box of its own: on the web a ProgressBar grows to its parent's
+          height, which here is the whole form's. */}
+      <View style={{ height: 4 }}>
+        <ProgressBar progress={(index + 1) / steps.length} style={{ height: 4 }} />
+      </View>
       <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: 24, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center' }}>
           <Text variant="labelLarge" style={{ color: colors.primary }}>
