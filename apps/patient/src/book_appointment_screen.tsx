@@ -172,12 +172,12 @@ function StepIndicator({ step }: { step: number }) {
               {done ? (
                 <Icon name="check" size={14} color={colors.onPrimary} />
               ) : (
-                <Text style={{ fontSize: 12, fontWeight: '700', color: active ? colors.onPrimary : colors.outline }}>{i + 1}</Text>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: active ? colors.onPrimary : colors.onSurfaceVariant }}>{i + 1}</Text>
               )}
             </View>
             <Text
               numberOfLines={1}
-              style={{ flexShrink: 1, fontSize: 11, fontWeight: active ? '700' : '400', color: active ? colors.primary : colors.outline }}
+              style={{ flexShrink: 1, fontSize: 11, fontWeight: active ? '700' : '400', color: active ? colors.primary : colors.onSurfaceVariant }}
             >
               {label}
             </Text>

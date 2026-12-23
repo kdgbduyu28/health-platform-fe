@@ -258,7 +258,7 @@ function LoadingCover() {
   const { colors } = useAppTheme();
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }]}>
-      <ActivityIndicator />
+      <ActivityIndicator accessibilityLabel="Loading" />
     </View>
   );
 }

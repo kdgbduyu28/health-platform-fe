@@ -56,6 +56,7 @@ export function SignaturePad({
         )}
       </View>
       <View
+        accessibilityRole="image"
         accessibilityLabel={label}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         onStartShouldSetResponder={() => true}
