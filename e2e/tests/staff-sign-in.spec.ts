@@ -79,6 +79,16 @@ test.describe('idle lock', () => {
     await expect(page.getByText('Enter your 4-digit staff PIN to carry on.')).toBeVisible();
     await expectAccessible(page);
 
+    // Covered is not enough: the keyboard must not reach the records beneath either.
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab');
+      const escaped = await page.evaluate(() => {
+        const focused = document.activeElement;
+        return focused != null && focused !== document.body && focused.closest('[aria-modal="true"]') == null;
+      });
+      expect(escaped, `Tab ${i + 1} left the lock screen`).toBe(false);
+    }
+
     await typePin(page, '0000');
     await expect(page.getByText('Wrong PIN')).toBeVisible();
     await expect(locked(page)).toBeVisible();
