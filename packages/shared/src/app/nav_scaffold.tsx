@@ -241,7 +241,12 @@ function RailHeader({ extended }: { extended: boolean }) {
     <View style={{ paddingTop: 8, paddingBottom: 16 }}>
       {canSwitch ? (
         <Tooltip title="Switch clinic">
-          <Pressable onPress={switcher} accessibilityRole="button" accessibilityLabel="Switch clinic" style={{ borderRadius: 12 }}>
+          <Pressable
+            onPress={switcher}
+            accessibilityRole="button"
+            accessibilityLabel={clinic == null ? 'Switch clinic' : `${clinic.name}, switch clinic`}
+            style={{ borderRadius: 12 }}
+          >
             {header}
           </Pressable>
         </Tooltip>
