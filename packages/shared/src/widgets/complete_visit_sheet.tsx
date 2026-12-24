@@ -113,6 +113,7 @@ function CompleteVisitSheet({ appointment: a, close }: { appointment: Appointmen
               key={s.id}
               dense
               paddingHorizontal={0}
+              holdsControl
               onPress={() => change(s, on ? 0 : 1)}
               leading={<Checkbox.Android accessibilityLabel={s.name} aria-checked={on} status={on ? 'checked' : 'unchecked'} onPress={() => change(s, on ? 0 : 1)} />}
               title={s.name}

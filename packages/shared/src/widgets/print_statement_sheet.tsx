@@ -85,6 +85,7 @@ function PrintStatementSheet({
           <ListTile
             dense
             paddingHorizontal={0}
+            holdsControl
             onPress={() => setPicked(allPicked ? new Set() : new Set(bills.map((v) => v.id)))}
             leading={
               <Checkbox.Android
@@ -102,6 +103,7 @@ function PrintStatementSheet({
               key={v.id}
               dense
               paddingHorizontal={0}
+              holdsControl
               onPress={() => toggle(v.id)}
               leading={
                 <Checkbox.Android

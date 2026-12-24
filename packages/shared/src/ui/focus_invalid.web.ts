@@ -11,7 +11,7 @@ export function focusFirstInvalid(): void {
     // An open dialog's own form, not the page's beneath it.
     const dialogs = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]')).filter((d) => !d.closest('[inert]'));
     const form = dialogs.at(-1) ?? document;
-    for (const wrong of form.querySelectorAll<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')) {
+    for (const wrong of Array.from(form.querySelectorAll<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]'))) {
       // Drawn at all: pages further back in the stack are still in the document.
       if (wrong.getClientRects().length === 0) continue;
       const field = wrong.dataset.invalid === 'true' ? wrong.querySelector<HTMLElement>('button, [role="checkbox"]') : wrong;

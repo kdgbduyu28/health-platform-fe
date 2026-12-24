@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 import { Divider, IconButton, Menu, Text, TouchableRipple, Tooltip } from 'react-native-paper';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -81,6 +81,7 @@ export function ListTile({
   dense = false,
   selected = false,
   pressed,
+  holdsControl = false,
   disabled = false,
   paddingHorizontal = 16,
   style,
@@ -97,6 +98,11 @@ export function ListTile({
   /// For a row that is one of several to choose from: whether it is the one
   /// chosen, for screen readers. Leave out for a row that opens something.
   pressed?: boolean;
+  /// For a row with its own switch or checkbox, which pressing the row flips.
+  /// On the web that control has the name, the state and the keyboard, and
+  /// the row only widens what can be clicked: a button around another
+  /// control is two stops for one thing, and hides the inner one.
+  holdsControl?: boolean;
   disabled?: boolean;
   paddingHorizontal?: number;
   style?: StyleProp<ViewStyle>;
@@ -141,12 +147,14 @@ export function ListTile({
     </View>
   );
   if (onPress == null && onLongPress == null) return content;
+  const quiet = holdsControl && Platform.OS === 'web';
   return (
     <TouchableRipple
       onPress={onPress}
       onLongPress={onLongPress}
       disabled={disabled}
-      accessibilityRole="button"
+      accessibilityRole={quiet ? undefined : 'button'}
+      tabIndex={quiet ? -1 : undefined}
       accessibilityState={pressed == null ? undefined : { selected: pressed, disabled }}
       // The web drops the line above.
       aria-pressed={pressed}

@@ -217,6 +217,7 @@ function NotificationsCard() {
           return (
             <ListTile
               key={t.kind}
+              holdsControl
               title={t.label}
               subtitle={t.description}
               onPress={mutes.hasValue ? () => void toggle(t.kind, !on) : undefined}
@@ -265,6 +266,7 @@ function PushTile() {
   return (
     <View>
       <ListTile
+        holdsControl
         leading={<Icon name={s === 'on' ? 'notifications-active' : 'notifications-off'} color={colors.primary} />}
         title="Push notifications"
         subtitle={subtitle[s ?? 'checking']}
