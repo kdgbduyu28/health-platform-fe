@@ -8,21 +8,21 @@
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@material/material-color-utilities": "^0.4.0",
-    "@supabase/supabase-js": "^2.117.2",
-    "@tanstack/query-sync-storage-persister": "^5.104.1",
-    "@tanstack/react-query": "^5.104.1",
-    "@tanstack/react-query-persist-client": "^5.104.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "@tanstack/query-sync-storage-persister": "^5.108.9",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query-persist-client": "^5.108.9",
     "date-fns": "^4.4.0",
     "expo-asset": "~57.0.18",
     "expo-status-bar": "~57.0.1",
-    "react-native-paper": "^5.15.3",
-    "react-native-svg": "15.15.4",
+    "react-native-paper": "^5.15.5",
+    "react-native-svg": "15.16.2",
     "toqr": "^0.1.1"
   },
   "peerDependencies": {
     "expo-router": "*",
-    "react": "*",
-    "react-native": "*",
-    "react-native-safe-area-context": "*"
+    "react": "^19.3.1",
+    "react-native": "^0.89.1",
+    "react-native-safe-area-context": "^5.11.1"
   }
 }
