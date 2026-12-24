@@ -272,7 +272,7 @@ function PushTile() {
       />
       {loading && <ProgressBar indeterminate style={{ height: 2 }} />}
       {shownError != null && (
-        <Text style={{ paddingLeft: 72, paddingRight: 16, paddingBottom: 12, color: colors.error, fontSize: 12 }}>{describeError(shownError)}</Text>
+        <Text role="alert" style={{ paddingLeft: 72, paddingRight: 16, paddingBottom: 12, color: colors.error, fontSize: 12 }}>{describeError(shownError)}</Text>
       )}
     </View>
   );

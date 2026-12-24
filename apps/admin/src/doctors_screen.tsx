@@ -26,6 +26,7 @@ import {
   useTimePicker,
   workingHoursOf,
   ChoiceChip,
+  focusFirstInvalid,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -132,7 +133,10 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
       specialty: specialty.trim() === '' ? 'Enter a specialty' : undefined,
     };
     setFieldErrors(errs);
-    if (errs.name != null || errs.specialty != null) return;
+    if (errs.name != null || errs.specialty != null) {
+      focusFirstInvalid();
+      return;
+    }
     if (weekdays.size === 0 && active) {
       setError('Pick at least one working day.');
       return;
@@ -261,7 +265,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
           />
         </View>
       )}
-      {error != null && <Text style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
     </EditorDialog>
   );
 }

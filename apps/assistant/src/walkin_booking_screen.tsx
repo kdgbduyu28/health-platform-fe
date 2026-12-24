@@ -30,6 +30,7 @@ import {
   useServices,
   ChoiceChip,
   Segmented,
+  focusFirstInvalid,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -100,7 +101,10 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
         phone: phone.trim() === '' ? 'Phone is required' : undefined,
       };
       setErrors(e);
-      if (e.name != null || e.phone != null) return;
+      if (e.name != null || e.phone != null) {
+        focusFirstInvalid();
+        return;
+      }
     }
     const patient = isNew ? null : selected;
     if (service == null || doctor == null || slot == null) return;

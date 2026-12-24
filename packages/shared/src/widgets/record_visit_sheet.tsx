@@ -284,7 +284,7 @@ function RecordVisitSheet({ patient: given, close }: { patient: Patient | null; 
           onChangeText={setOtherService}
         />
       )}
-      {error != null && <Text style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
       <Button mode="contained" disabled={!canSave} onPress={save} style={{ marginTop: 20 }} contentStyle={{ height: 52 }}>
         {busy ? <ActivityIndicator size={20} /> : 'Add visit'}
       </Button>

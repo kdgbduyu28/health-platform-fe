@@ -265,7 +265,7 @@ function UploadDialog({ patient, appointment, file, close }: { patient: Patient;
         <TextField label="Caption (optional)" placeholder="Periapical, tooth 36" value={caption} onChangeText={setCaption} maxLength={500} />
         <DateField label="Taken on" value={takenOn} onChange={setTakenOn} max={new Date()} />
         <SharedSwitch value={shared} onChange={setShared} />
-        {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
       </Dialog.Content>
       <Dialog.Actions>
         <Button disabled={busy} onPress={() => close(false)}>
@@ -309,7 +309,7 @@ function EditDialog({ attachment: a, close }: { attachment: ChartAttachment; clo
         <TextField label="Caption" value={caption} onChangeText={setCaption} maxLength={500} />
         <DateField label="Taken on" value={takenOn} onChange={setTakenOn} max={new Date()} />
         <SharedSwitch value={shared} onChange={setShared} />
-        {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
       </Dialog.Content>
       <Dialog.Actions>
         <Button onPress={() => close(false)}>Cancel</Button>

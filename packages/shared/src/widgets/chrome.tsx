@@ -206,7 +206,7 @@ function ChangePasswordDialog({ close }: { close: Close<boolean> }) {
           error={form.errors.confirm}
           onSubmit={save}
         />
-        {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
       </Dialog.Content>
       <Dialog.Actions>
         <Button disabled={busy} onPress={() => close(false)}>
@@ -400,7 +400,7 @@ export function PushSettingsCard() {
         {action}
       </View>
       {shownError != null && (
-        <Text style={{ marginTop: 6, marginLeft: 30, color: colors.error, fontSize: 12 }}>{describeError(shownError)}</Text>
+        <Text role="alert" style={{ marginTop: 6, marginLeft: 30, color: colors.error, fontSize: 12 }}>{describeError(shownError)}</Text>
       )}
     </View>
   );

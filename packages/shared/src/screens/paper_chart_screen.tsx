@@ -248,7 +248,7 @@ export function PaperChartScreen({ close }: { close: Close<string> }) {
       </AppCard>
 
       {errors.length > 0 && (
-        <View style={{ marginTop: 12 }}>
+        <View role="alert" style={{ marginTop: 12 }}>
           {errors.map((e) => (
             <Text key={e} style={{ color: colors.error }}>
               {e}

@@ -158,7 +158,7 @@ function RescheduleSheet({ appointment: a, staff, close }: { appointment: Appoin
           </AsyncView>
         </View>
       )}
-      {error != null && <Text style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
       <Button mode="contained" disabled={slot == null || busy} onPress={save} style={{ marginTop: 20 }} contentStyle={{ height: 52 }}>
         {busy ? <ActivityIndicator size={20} /> : slot == null ? 'Pick a new time' : `Move to ${format(slot, visitTimeFormat)}`}
       </Button>

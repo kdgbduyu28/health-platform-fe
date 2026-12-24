@@ -26,6 +26,7 @@ import {
 } from '@health/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 /// What is kept of a form once it is sent: enough to thank the patient and
@@ -242,9 +243,11 @@ function CreateAccount({ sent, claim, slug, onCreated }: { sent: Sent; claim: st
         }}
       />
       {error != null && (
-        <Notice icon="error-outline" tone="error" style={{ marginTop: 16 }}>
-          {error}
-        </Notice>
+        <View role="alert">
+          <Notice icon="error-outline" tone="error" style={{ marginTop: 16 }}>
+            {error}
+          </Notice>
+        </View>
       )}
       <HumanCheck controller={check} action="sign-up" alwaysVisible />
       <Button mode="contained" disabled={busy} onPress={() => void submit()} style={{ marginTop: 16 }} contentStyle={{ height: 52 }}>

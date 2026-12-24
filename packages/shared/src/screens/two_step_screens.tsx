@@ -13,6 +13,7 @@ import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { focusFirstInvalid } from '../ui/focus_invalid';
 import { Icon } from '../ui/icon';
 import { AppCard, Gap, ListTile } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -35,6 +36,7 @@ export function TwoStepChallengeScreen() {
     const clean = cleanTotpCode(code);
     if (clean == null) {
       setError('Enter the 6-digit code your authenticator app shows now.');
+      focusFirstInvalid();
       return;
     }
     setBusy(true);
@@ -45,6 +47,7 @@ export function TwoStepChallengeScreen() {
     } catch (e) {
       setError(describeError(e));
       setCode('');
+      focusFirstInvalid();
     } finally {
       setBusy(false);
     }
@@ -246,6 +249,7 @@ export function AddAuthenticatorPage({ close, required = false }: { close: Close
     const clean = cleanTotpCode(code);
     if (clean == null) {
       setError('Enter the 6-digit code the app shows now.');
+      focusFirstInvalid();
       return;
     }
     setBusy(true);
@@ -256,6 +260,7 @@ export function AddAuthenticatorPage({ close, required = false }: { close: Close
     } catch (e) {
       setError(describeError(e));
       setCode('');
+      focusFirstInvalid();
     } finally {
       setBusy(false);
     }

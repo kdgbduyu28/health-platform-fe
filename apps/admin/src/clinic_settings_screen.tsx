@@ -37,6 +37,7 @@ import {
   useStaff,
   useTimeOff,
   Segmented,
+  focusFirstInvalid,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
@@ -182,7 +183,10 @@ function EditDetailsDialog({ clinic, close }: { clinic: Clinic; close: (changes?
       logo: url === '' || url.startsWith('https://') || url.startsWith(Brand.bundledAssetScheme) ? undefined : 'Use an https:// link',
     };
     setErrors(errs);
-    if (errs.name != null || errs.color != null || errs.logo != null) return;
+    if (errs.name != null || errs.color != null || errs.logo != null) {
+      focusFirstInvalid();
+      return;
+    }
     close({
       name: name.trim(),
       seed_color: preview,
@@ -485,6 +489,7 @@ function InviteDialog({
           onPress={() => {
             if (!email.includes('@')) {
               setError('Enter a valid email');
+              focusFirstInvalid();
               return;
             }
             close({ email: email.trim(), role, branchLocked: role === 'admin' && branchLocked });

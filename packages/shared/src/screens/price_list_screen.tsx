@@ -112,7 +112,7 @@ function PriceDialog({ service, close }: { service: Service; close: Close<boolea
           onChangeText={(t) => setPrice(amountInput(t))}
           onSubmit={() => valid && !busy && void save()}
         />
-        {error != null && <Text style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
       </Dialog.Content>
       <Dialog.Actions>
         <Button disabled={busy} onPress={() => close(false)}>

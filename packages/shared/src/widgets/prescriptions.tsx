@@ -313,7 +313,7 @@ function WritePrescriptionSheet({
       <Text style={{ marginTop: 8, fontSize: 12, color: colors.outline }}>
         A prescription cannot be edited once written. To correct one, void it and write a new one.
       </Text>
-      {error != null && <Text style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
         <Button onPress={() => close()}>Cancel</Button>
         <Button mode="contained" disabled={busy || (tried && !valid)} onPress={() => void save()}>
@@ -360,7 +360,7 @@ export function LicenceDialog({ doctor, close }: { doctor: Doctor; close: Close<
         <TextField label="PRC licence no." value={prc} onChangeText={setPrc} maxLength={40} />
         <TextField label="PTR no." value={ptr} onChangeText={setPtr} maxLength={40} />
         <TextField label="S2 licence no. (dangerous drugs)" value={s2} onChangeText={setS2} maxLength={40} />
-        {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
       </Dialog.Content>
       <Dialog.Actions>
         <Button onPress={() => close()}>Cancel</Button>

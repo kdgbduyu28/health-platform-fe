@@ -19,6 +19,7 @@ import {
   useRepository,
   useStaffInvites,
   Segmented,
+  focusFirstInvalid,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -303,6 +304,7 @@ function ApproveDoctorDialog({
           onPress={() => {
             if (doctorId == null && specialty.trim() === '') {
               setError('Enter their specialty');
+              focusFirstInvalid();
               return;
             }
             close(doctorId == null ? { doctorId: null, specialty: specialty.trim() } : { doctorId, specialty: null });

@@ -278,7 +278,7 @@ function PinPad({
           />
         ))}
       </View>
-      <View style={{ height: 36, justifyContent: 'center' }}>
+      <View aria-live="polite" style={{ height: 36, justifyContent: 'center' }}>
         {busy ? (
           <ActivityIndicator size={18} />
         ) : (

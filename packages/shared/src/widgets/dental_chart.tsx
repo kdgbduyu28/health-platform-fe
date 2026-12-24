@@ -750,7 +750,7 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
         autoCapitalize="sentences"
         placeholder="Detail, e.g. composite, shade A2 (staff only)"
       />
-      {error != null && <Text style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
         <Button mode="outlined" style={{ flex: 1 }} disabled={busy} onPress={onDone}>
           Cancel

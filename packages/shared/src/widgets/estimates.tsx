@@ -302,7 +302,7 @@ function EstimateEditor({ patient, estimate, close }: { patient: Patient; estima
           Add a line
         </Button>
         <TextField label="Notes for the patient (optional)" value={notes} onChangeText={setNotes} multiline maxLength={2000} autoCapitalize="sentences" />
-        {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
         <Text style={{ fontSize: 12, color: colors.outline }}>Once sent, an estimate cannot be changed: void it and write another.</Text>
       </View>
     </Page>

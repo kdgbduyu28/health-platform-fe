@@ -166,7 +166,7 @@ function CompleteVisitSheet({ appointment: a, close }: { appointment: Appointmen
           {picker}
         </AsyncView>
       )}
-      {error != null && <Text style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
       <Button
         mode="contained"
         icon={busy ? undefined : 'task-alt'}

@@ -188,7 +188,7 @@ export function PasswordResetScreen({ initialEmail = '', close }: { initialEmail
           )}
         </>
       )}
-      {error != null && <Text style={{ marginTop: 16, textAlign: 'center', color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 16, textAlign: 'center', color: colors.error }}>{error}</Text>}
       {notice != null && <Text style={{ marginTop: 16, textAlign: 'center', color: colors.primary }}>{notice}</Text>}
       {/* Guards sending a code, which is also what "Send a new code" does, so
           it stays until the code is used. Out of sight on the second step

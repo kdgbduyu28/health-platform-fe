@@ -380,7 +380,7 @@ function ExpenseDialog({ clinicId, close }: { clinicId: string; close: Close<boo
           >
             Spent on {format(day, 'EEE, MMM d, y')}
           </Button>
-          {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+          {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
         </ScrollView>
       </Dialog.ScrollArea>
       <Dialog.Actions>

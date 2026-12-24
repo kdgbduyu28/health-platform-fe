@@ -155,7 +155,11 @@ function QuickBookSheet({
       <PatientChooser value={chosen} onChange={setChosen} />
       {check?.blocking.map((b) => <NoticeLine key={b} text={b} icon="block" color={colors.error} />)}
       {check?.warnings.map((w) => <NoticeLine key={w} text={w} icon="info-outline" color={colors.tertiary} />)}
-      {error != null && <NoticeLine text={error} icon="error-outline" color={colors.error} />}
+      {error != null && (
+        <View role="alert">
+          <NoticeLine text={error} icon="error-outline" color={colors.error} />
+        </View>
+      )}
       <Button mode="contained" disabled={!canSave} onPress={save} style={{ marginTop: 20 }} contentStyle={{ height: 52 }}>
         {busy ? <ActivityIndicator size={20} /> : 'Book'}
       </Button>
