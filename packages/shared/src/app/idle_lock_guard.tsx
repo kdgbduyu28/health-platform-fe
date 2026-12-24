@@ -132,6 +132,10 @@ function IdleLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
     <View
       ref={screen}
       accessibilityViewIsModal
+      // The web ignores the line above, so say it in ARIA as well.
+      role="dialog"
+      aria-modal
+      aria-label="Locked"
       style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>
