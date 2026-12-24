@@ -16,6 +16,8 @@ export const ids = {
   chart: '00000000-0000-4000-8000-000000000007',
   factor: '00000000-0000-4000-8000-000000000008',
   guestVisit: '00000000-0000-4000-8000-000000000009',
+  doctorUser: '00000000-0000-4000-8000-000000000010',
+  adminUser: '00000000-0000-4000-8000-000000000011',
 };
 
 export const clinic = {
@@ -71,6 +73,21 @@ export const frontDesk: Account = {
   id: ids.staffUser,
   email: 'frontdesk@example.test',
   fullName: 'Desk Example',
+  twoStep: false,
+};
+
+/// The account behind the sample [doctor].
+export const doctorAccount: Account = {
+  id: ids.doctorUser,
+  email: 'doctor@example.test',
+  fullName: 'Testa Sample',
+  twoStep: false,
+};
+
+export const admin: Account = {
+  id: ids.adminUser,
+  email: 'admin@example.test',
+  fullName: 'Addie Example',
   twoStep: false,
 };
 
