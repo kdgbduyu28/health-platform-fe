@@ -63,6 +63,14 @@ test('a dialog takes the keyboard, points at mistakes, and gives the keyboard ba
   await expect(field).toBeFocused();
   await expectAccessible(page);
 
+  // A stray Escape does not lose what was typed, wherever the focus is by then.
+  await field.fill('abc');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await expect(field).toHaveValue('abc');
+
+  await field.fill('');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(opener).toBeFocused();

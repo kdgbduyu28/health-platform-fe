@@ -11,6 +11,8 @@ export type Modal = {
   openers: Element[];
   /// What had the focus last inside the box.
   last: HTMLElement | null;
+  /// The fields someone typed in, also those of an earlier step of the box.
+  typedIn: Set<HTMLInputElement | HTMLTextAreaElement>;
   onEscape?: () => void;
 };
 
@@ -27,7 +29,7 @@ export function openersNow(): Element[] {
 
 /// Turns [box] into the topmost modal. Answers it and how to close it.
 export function openModal(box: HTMLElement, openers: Element[]): [Modal, () => void] {
-  const modal: Modal = { box, openers, last: null };
+  const modal: Modal = { box, openers, last: null, typedIn: new Set() };
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   // Paper makes the whole dialog a live region: every change in it would be
@@ -43,6 +45,7 @@ export function openModal(box: HTMLElement, openers: Element[]): [Modal, () => v
 
   if (stack.length === 0) {
     document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('input', onInput, { capture: true });
     // On the way down: React Native Web's text fields keep keys to themselves.
     document.addEventListener('keydown', onKeyDown, { capture: true });
   }
@@ -56,6 +59,7 @@ export function openModal(box: HTMLElement, openers: Element[]): [Modal, () => v
     stack.splice(stack.indexOf(modal), 1);
     if (stack.length === 0) {
       document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('input', onInput, { capture: true });
       document.removeEventListener('keydown', onKeyDown, { capture: true });
     }
     const active = document.activeElement;
@@ -102,6 +106,17 @@ function onFocusIn(e: FocusEvent) {
   back.focus({ preventScroll: true });
 }
 
+function onInput(e: Event) {
+  const top = stack.at(-1);
+  const field = e.target;
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+  if (top?.box.contains(field)) top.typedIn.add(field);
+}
+
+/// Escape is easily pressed by habit, so it never throws away typed text, such
+/// as the notes of a visit. The box's own buttons still close it.
+const holdsTypedText = (modal: Modal) => Array.from(modal.typedIn).some((f) => f.value.trim() !== '');
+
 function onKeyDown(e: KeyboardEvent) {
   const top = stack.at(-1);
   if (top == null || (e.key !== 'Escape' && e.key !== 'Tab') || e.isComposing || isLocked(top.box)) return;
@@ -115,7 +130,7 @@ function onKeyDown(e: KeyboardEvent) {
   const hasParts = active instanceof HTMLInputElement && ['date', 'time', 'datetime-local', 'month'].includes(active.type);
 
   if (e.key === 'Escape') {
-    if (e.repeat || hasPopUp || hasParts || top.onEscape == null) return;
+    if (e.repeat || hasPopUp || hasParts || top.onEscape == null || holdsTypedText(top)) return;
     e.preventDefault();
     top.onEscape();
     return;
