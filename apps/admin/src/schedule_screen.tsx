@@ -18,6 +18,7 @@ import {
   useClinicAppointments,
   useClinicNav,
   withAlpha,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -88,7 +89,7 @@ export function ScheduleScreen() {
 
       <Centered>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 }}>
-          <Text variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
+          <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
             {format(selected, 'EEEE, MMMM d')}
           </Text>
           <Text style={{ color: colors.onSurfaceVariant, fontSize: 13 }}>

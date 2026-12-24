@@ -17,6 +17,7 @@ import {
   useRepository,
   useRouteClinicSlug,
   ChoiceChip,
+  headingLevel,
 } from '@health/shared';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -79,7 +80,7 @@ export function GuestBookingScreen() {
   if (booked) {
     return (
       <Page title="Request sent" maxWidth={ContentWidth.form} onBack={() => nav.go('')}>
-        <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
           {`${service?.name} with Dr. ${doctor?.name}`}
         </Text>
         <Text style={{ marginTop: 4 }}>{slot != null ? format(slot, "EEEE, MMMM d 'at' h:mm a") : ''}</Text>
@@ -135,7 +136,7 @@ export function GuestBookingScreen() {
   };
 
   const heading = (text: string) => (
-    <Text variant="titleMedium" style={{ marginTop: 20, marginBottom: 8, fontWeight: '700' }}>
+    <Text {...headingLevel(2)} variant="titleMedium" style={{ marginTop: 20, marginBottom: 8, fontWeight: '700' }}>
       {text}
     </Text>
   );

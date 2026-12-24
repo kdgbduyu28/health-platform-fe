@@ -27,6 +27,7 @@ import {
   workingHoursOf,
   ChoiceChip,
   focusFirstInvalid,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -185,7 +186,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
           edit, or adds them from a visit. */}
       {!isNew && (
         <>
-          <Text variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
+          <Text {...headingLevel(3)} variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
             Licence numbers
           </Text>
           <TextField label="PRC licence no." value={prc} onChangeText={setPrc} maxLength={40} />
@@ -200,7 +201,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
           </View>
         </>
       )}
-      <Text variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
+      <Text {...headingLevel(3)} variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
         Working days
       </Text>
       <Wrap spacing={6} runSpacing={6} align="flex-start">
@@ -225,7 +226,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
           );
         })}
       </Wrap>
-      <Text variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
+      <Text {...headingLevel(3)} variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
         Hours
       </Text>
       {keepIrregular && (

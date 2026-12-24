@@ -14,6 +14,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { Segmented } from '../ui/choice';
 import { SelectField, TextField, useDatePicker, useTimePicker } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { AppCard, ListTile } from '../ui/kit';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
@@ -203,7 +204,7 @@ function RecordVisitSheet({ patient: given, close }: { patient: Patient | null; 
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Manually add visit
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>

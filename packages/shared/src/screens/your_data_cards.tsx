@@ -7,6 +7,7 @@ import { useCurrentUserId, usePlatform } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { DialogTitle } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { AppCard, ListTile } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -131,7 +132,7 @@ function DeleteRequestDialog({ close }: { close: Close<boolean> }) {
   };
   return (
     <>
-      <Dialog.Title>Delete your account?</Dialog.Title>
+      <DialogTitle>Delete your account?</DialogTitle>
       <Dialog.Content>
         <Text style={{ lineHeight: 20 }}>
           This sends a request to every clinic that has your records. They will close your account and delete what they can.

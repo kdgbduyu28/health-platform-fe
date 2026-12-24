@@ -14,6 +14,7 @@ import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { ErrorView, describeError } from '../ui/async_view';
 import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Gap } from '../ui/kit';
 import { PoliciesBox } from './sign_in_screen';
 
@@ -102,7 +103,7 @@ function AgreeScreen({ userId }: { userId: string }) {
         <View style={{ alignItems: 'center' }}>
           <ClinicMark clinic={clinic} size={72} />
         </View>
-        <Text variant="headlineSmall" style={{ marginTop: 24, textAlign: 'center', fontWeight: '700' }}>
+        <Text {...headingLevel(1)} variant="headlineSmall" style={{ marginTop: 24, textAlign: 'center', fontWeight: '700' }}>
           One more step
         </Text>
         <Text style={{ marginTop: 12, textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 20 }}>

@@ -12,6 +12,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { ChoiceChip } from '../ui/choice';
 import { SelectField, useDatePicker, useTimePicker } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 import { addDays, isoWeekday, startOfDay } from '../util/dates';
 import { visitTimeFormat } from './appointment_bits';
@@ -96,7 +97,7 @@ function RescheduleSheet({ appointment: a, staff, close }: { appointment: Appoin
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Move this visit
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>

@@ -22,6 +22,7 @@ import { describeError } from '../ui/async_view';
 import { FieldMessage, fieldAria } from '../ui/field_message';
 import { TextField, useForm } from '../ui/fields';
 import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { Gap, ListTile } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -336,7 +337,7 @@ function DemoLoginsSheet({ logins, close }: { logins: DemoLogin[]; close: Close<
   return (
     <View style={{ paddingBottom: 16 }}>
       <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-        <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
           Demo logins
         </Text>
         <Text style={{ marginTop: 4, fontSize: 13, color: colors.onSurfaceVariant }}>
@@ -363,7 +364,7 @@ function Header({ appName, clinic }: { appName: string; clinic: Clinic | null })
     <View style={{ alignItems: 'center' }}>
       <ClinicMark clinic={clinic} size={72} />
       <Gap size={16} />
-      <Text variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
+      <Text {...headingLevel(1)} variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
         {clinic == null ? 'Sign in to your clinic' : `Sign in to ${clinic.name}`}
       </Text>
       <Gap size={8} />

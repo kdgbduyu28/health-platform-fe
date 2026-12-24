@@ -41,6 +41,7 @@ import { useAppTheme, useReadable, withAlpha } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { ChoiceChip, Segmented } from '../ui/choice';
 import { TextField } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { Avatar, ListTile, MenuButton } from '../ui/kit';
 import { SheetScroll, useOverlay } from '../ui/overlay';
@@ -559,7 +560,7 @@ function ToothSheet({ patient, tooth, appointment = null }: { patient: Patient; 
           <Text style={{ fontWeight: '700', fontSize: 16, color: colors.onPrimaryContainer }}>{toothLabel(numbering, tooth)}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+          <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
             {toothName(tooth)}
           </Text>
           <Text style={{ color: colors.onSurfaceVariant }}>{describeTooth(state)}</Text>
@@ -572,7 +573,7 @@ function ToothSheet({ patient, tooth, appointment = null }: { patient: Patient; 
         </Button>
       )}
       {adding && <EntryForm patient={patient} tooth={tooth} appointment={appointment} onDone={() => setAdding(false)} />}
-      <Text variant="titleSmall" style={{ marginTop: 16 }}>
+      <Text {...headingLevel(3)} variant="titleSmall" style={{ marginTop: 16 }}>
         History
       </Text>
       {history.length === 0 ? (
@@ -847,7 +848,7 @@ export function MyDentalChartScreen({ patient }: { patient: Patient }) {
               </View>
               {tooth != null && (
                 <View style={{ marginTop: 16 }}>
-                  <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+                  <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
                     {toothName(tooth.tooth)}
                   </Text>
                   {tooth.isEmpty ? (
@@ -859,7 +860,7 @@ export function MyDentalChartScreen({ patient }: { patient: Patient }) {
               )}
               {chart.plan.length > 0 && (
                 <View style={{ marginTop: 16 }}>
-                  <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+                  <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
                     Recommended treatment
                   </Text>
                   <Text style={{ color: colors.onSurfaceVariant, fontSize: 13 }}>What your dentist has planned. Ask the clinic to book it.</Text>

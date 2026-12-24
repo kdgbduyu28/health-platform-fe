@@ -25,6 +25,7 @@ import {
   useOverlay,
   useServices,
   ChoiceChip,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -87,7 +88,15 @@ export function BookAppointmentScreen() {
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
       <Appbar.Header statusBarHeight={0} mode="small" style={{ backgroundColor: colors.surface }}>
         <Appbar.BackAction onPress={() => (step === 0 ? nav.back('/home') : setStep(step - 1))} />
-        <Appbar.Content title="Book Appointment" />
+        <Appbar.Content
+          title={
+            (
+              <Text {...headingLevel(1)} variant="titleLarge" numberOfLines={1}>
+                Book Appointment
+              </Text>
+            ) as never
+          }
+        />
       </Appbar.Header>
       <StepIndicator step={step} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>
@@ -192,7 +201,7 @@ function StepIndicator({ step }: { step: number }) {
 
 function StepTitle({ children }: { children: string }) {
   return (
-    <Text variant="titleLarge" style={{ fontWeight: '700', marginBottom: 16 }}>
+    <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700', marginBottom: 16 }}>
       {children}
     </Text>
   );
@@ -317,7 +326,7 @@ function Slots({
   const slots = useAvailableSlots({ doctorId: doctor.id, day: date, serviceId: service?.id ?? null, ignore: null });
   return (
     <View>
-      <Text variant="titleMedium" style={{ marginTop: 20, marginBottom: 12 }}>
+      <Text {...headingLevel(3)} variant="titleMedium" style={{ marginTop: 20, marginBottom: 12 }}>
         Available times
       </Text>
       <AsyncView value={slots} padded onRetry={() => void qc.invalidateQueries({ queryKey: ['slots'] })}>

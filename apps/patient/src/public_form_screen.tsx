@@ -23,6 +23,7 @@ import {
   useMyProfile,
   useRepository,
   useRouteClinicSlug,
+  headingLevel,
 } from '@health/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -121,7 +122,7 @@ function Thanks({ sent, slug, clinicName }: { sent: Sent; slug: string; clinicNa
   const [created, setCreated] = useState(false);
   return (
     <Page title={clinicName} back={false} maxWidth={ContentWidth.form}>
-      <Text variant="headlineSmall" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="headlineSmall" style={{ fontWeight: '700' }}>
         Form sent. Thank you!
       </Text>
       <Text style={{ marginTop: 8, lineHeight: 20 }}>
@@ -195,7 +196,7 @@ function CreateAccount({ sent, claim, slug, onCreated }: { sent: Sent; claim: st
 
   return (
     <>
-      <Text variant="titleMedium" style={{ marginTop: 32, fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleMedium" style={{ marginTop: 32, fontWeight: '700' }}>
         Want an account?
       </Text>
       <Text style={{ marginTop: 4, marginBottom: 16, lineHeight: 20, color: colors.onSurfaceVariant }}>

@@ -27,6 +27,7 @@ import { ChoiceChip } from '../ui/choice';
 import { FieldMessage, fieldAria, groupAria } from '../ui/field_message';
 import { TextField, useDatePicker } from '../ui/fields';
 import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Gap } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
@@ -652,7 +653,7 @@ export function PatientIntakeForm({
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
             <Icon name={stepMeta[step].icon} color={colors.primary} />
-            <Text variant="headlineSmall" style={{ flex: 1, fontWeight: '700' }}>
+            <Text {...headingLevel(2)} variant="headlineSmall" style={{ flex: 1, fontWeight: '700' }}>
               {title}
             </Text>
           </View>
@@ -701,7 +702,7 @@ export function consentText(clinic: string, holding: boolean, byGuardian: boolea
 
 function SectionLabel({ text }: { text: string }) {
   return (
-    <Text variant="titleMedium" style={{ fontWeight: '600', marginBottom: 8 }}>
+    <Text {...headingLevel(3)} variant="titleMedium" style={{ fontWeight: '600', marginBottom: 8 }}>
       {text}
     </Text>
   );

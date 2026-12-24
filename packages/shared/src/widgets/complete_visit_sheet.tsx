@@ -14,6 +14,7 @@ import { useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { ListTile } from '../ui/kit';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 
@@ -149,7 +150,7 @@ function CompleteVisitSheet({ appointment: a, close }: { appointment: Appointmen
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         {correcting ? 'Services done' : 'Mark visit done'}
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>

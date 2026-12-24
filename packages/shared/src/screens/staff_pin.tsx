@@ -6,6 +6,7 @@ import { ActivityIndicator, Button, Dialog, Text } from 'react-native-paper';
 import { useCurrentUserId, usePlatform } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { DialogTitle } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { type Close, useOverlay } from '../ui/overlay';
 
@@ -77,7 +78,7 @@ function VerifyPinDialog({ close, allowSignOut }: { close: Close<boolean>; allow
 
   return (
     <>
-      <Dialog.Title style={{ textAlign: 'center' }}>Staff PIN</Dialog.Title>
+      <DialogTitle style={{ textAlign: 'center' }}>Staff PIN</DialogTitle>
       <Dialog.Content>
         <PinPad pin={pin} busy={busy} caption="Enter your 4-digit staff PIN." error={error} onChanged={onChanged} />
       </Dialog.Content>
@@ -189,7 +190,7 @@ function SetPinDialog({ close }: { close: Close<boolean> }) {
 
   return (
     <>
-      <Dialog.Title style={{ textAlign: 'center' }}>{first == null ? 'Set a staff PIN' : 'Confirm your PIN'}</Dialog.Title>
+      <DialogTitle style={{ textAlign: 'center' }}>{first == null ? 'Set a staff PIN' : 'Confirm your PIN'}</DialogTitle>
       <Dialog.Content>
         <PinPad
           pin={pin}

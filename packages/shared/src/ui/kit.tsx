@@ -4,6 +4,7 @@ import { Divider, IconButton, Menu, Text, TouchableRipple, Tooltip } from 'react
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { useAppTheme, withAlpha } from '../theme/clinic_theme';
+import { headingLevel } from './heading';
 import { Icon, type IconName } from './icon';
 
 /// Empty space between two siblings: a fixed-size View.
@@ -194,7 +195,7 @@ export function Avatar({
 export function SectionHeader({ children, trailing, style }: { children: ReactNode; trailing?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 8 }, style]}>
-      <Text variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
         {children}
       </Text>
       {trailing}

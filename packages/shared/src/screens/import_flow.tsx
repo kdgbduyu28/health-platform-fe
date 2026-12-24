@@ -18,6 +18,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { Segmented } from '../ui/choice';
 import { SelectField } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, MenuButton } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -419,7 +420,7 @@ function ColumnsStep(p: {
 
   return (
     <View>
-      <Text variant="titleMedium">
+      <Text {...headingLevel(2)} variant="titleMedium">
         {importKindMeta[spec.kind].label} · {p.fileName}
       </Text>
       <Text>
@@ -553,7 +554,7 @@ function DoctorsCard({
   const { colors } = useAppTheme();
   return (
     <AppCard padding={16}>
-      <Text variant="titleSmall">Doctors in this file</Text>
+      <Text {...headingLevel(2)} variant="titleSmall">Doctors in this file</Text>
       <Text variant="bodySmall" style={{ marginTop: 4, color: colors.onSurfaceVariant }}>
         {canAdd
           ? 'Match each to the roster. Someone who has left can be added as a former doctor: kept for their visits, never booked.'
@@ -632,7 +633,7 @@ function ReviewStep({
       {dupes.length > 0 && (
         <View style={{ marginTop: 24 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text variant="titleMedium" style={{ flex: 1 }}>
+            <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1 }}>
               Look like patients already here
             </Text>
             <MenuButton
@@ -653,7 +654,7 @@ function ReviewStep({
       {problems.length > 0 && (
         <View style={{ marginTop: 24 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text variant="titleMedium" style={{ flex: 1 }}>
+            <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1 }}>
               Problems (not imported)
             </Text>
             <Button icon="download" onPress={() => onDownload(problems)}>
@@ -721,7 +722,7 @@ function DoneStep({
       {failed.length > 0 && (
         <View style={{ marginTop: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text variant="titleMedium" style={{ flex: 1 }}>
+            <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1 }}>
               Not imported
             </Text>
             <Button icon="download" onPress={() => onDownload(failed)}>

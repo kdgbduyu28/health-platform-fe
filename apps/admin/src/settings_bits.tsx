@@ -1,3 +1,4 @@
+import { headingLevel } from '@health/shared';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
@@ -7,7 +8,7 @@ import { Text } from 'react-native-paper';
 export function SectionTitle({ children, action }: { children: string; action?: ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8, minHeight: 40 }}>
-      <Text variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
         {children}
       </Text>
       {action}

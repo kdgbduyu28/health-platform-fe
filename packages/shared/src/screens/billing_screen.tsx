@@ -16,6 +16,7 @@ import { useAppTheme, useReadable, withAlpha } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { ChoiceChip } from '../ui/choice';
 import { TextField } from '../ui/fields';
+import { DialogTitle } from '../ui/heading';
 import { ListTile, Tabs } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
 import { BarAction, Page } from '../ui/page';
@@ -287,7 +288,7 @@ export function PatientPicker({ title, close }: { title: string; close: Close<Pa
   const search = usePatientSearch(query);
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       <Dialog.Content style={{ height: 420 }}>
         <TextField autoFocus icon="search" placeholder="Name or phone" value={query} onChangeText={(v) => setQuery(v.trim().toLowerCase())} />
         <View style={{ height: 8 }} />

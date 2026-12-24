@@ -13,6 +13,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { fieldAria } from '../ui/field_message';
 import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Gap, Notice } from '../ui/kit';
 import { Page } from '../ui/page';
 
@@ -73,7 +74,7 @@ export function JoinClinicScreen({ close }: { close?: () => void }) {
         <ClinicMark clinic={clinic} size={72} />
       </View>
       <Gap size={24} />
-      <Text variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
+      <Text {...headingLevel(isGate ? 1 : 2)} variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
         {clinic != null ? `Join ${clinic.name}` : isGate ? 'Join your clinic' : 'Add another clinic'}
       </Text>
       <Gap size={8} />

@@ -1,4 +1,4 @@
-import { useAppTheme } from '@health/shared';
+import { useAppTheme, DialogTitle } from '@health/shared';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { ActivityIndicator, Button, Dialog, Switch, Text } from 'react-native-paper';
@@ -65,7 +65,7 @@ export function EditorDialog({
   const { height } = useWindowDimensions();
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       <Dialog.ScrollArea style={{ paddingHorizontal: 0 }}>
         <ScrollView style={{ maxHeight: height * 0.6 }} contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 8 }}>
           <View style={{ maxWidth: width, width: '100%' }}>{children}</View>

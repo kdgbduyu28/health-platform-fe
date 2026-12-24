@@ -31,6 +31,8 @@ import {
   ChoiceChip,
   Segmented,
   focusFirstInvalid,
+  DialogTitle,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -128,7 +130,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
       await overlay.showDialog<void>(
         (close) => (
           <>
-            <Dialog.Title>Booked!</Dialog.Title>
+            <DialogTitle>Booked!</DialogTitle>
             <Dialog.Content>
               <Text>
                 {who} is booked for {service.name} at {format(slot, 'h:mm a')} with Dr. {doctor.name}.
@@ -287,7 +289,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
 
 function Heading({ children, top = 0 }: { children: ReactNode; top?: number }) {
   return (
-    <Text variant="titleMedium" style={{ fontWeight: '700', marginTop: top, marginBottom: 12 }}>
+    <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700', marginTop: top, marginBottom: 12 }}>
       {children}
     </Text>
   );

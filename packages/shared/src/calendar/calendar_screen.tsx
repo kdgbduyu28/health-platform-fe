@@ -16,6 +16,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { ErrorView } from '../ui/async_view';
 import { ChoiceChip, Segmented } from '../ui/choice';
 import { useDatePicker } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { MenuButton } from '../ui/kit';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
@@ -323,7 +324,7 @@ function VisitSheet({ appointment: a, canOpenPatient, close }: { appointment: Ap
   return (
     <SheetScroll padding={20}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text variant="titleLarge" style={{ flex: 1, fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleLarge" style={{ flex: 1, fontWeight: '700' }}>
           {a.patient.name}
         </Text>
         <StatusBadge status={a.status} />

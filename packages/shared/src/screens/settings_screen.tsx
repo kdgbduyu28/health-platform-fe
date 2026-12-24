@@ -22,6 +22,7 @@ import { preferences, textSizeMeta, textSizes, type TextSize, type ThemeMode, us
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { Segmented } from '../ui/choice';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Avatar, ListTile } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
@@ -97,7 +98,7 @@ function SectionTitle({ title, note }: { title: string; note?: string }) {
   const { colors } = useAppTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingHorizontal: 4, paddingTop: 24, paddingBottom: 8 }}>
-      <Text variant="titleSmall" style={{ color: colors.primary, fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleSmall" style={{ color: colors.primary, fontWeight: '700' }}>
         {title}
       </Text>
       {note != null && (

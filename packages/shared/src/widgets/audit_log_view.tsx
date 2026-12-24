@@ -12,6 +12,7 @@ import { usePlatform } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { ChoiceChip } from '../ui/choice';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, ListTile } from '../ui/kit';
 import { SheetScroll, useOverlay } from '../ui/overlay';
@@ -305,7 +306,7 @@ function AuditEntrySheet({ entry: e, onOpenPatient, close }: { entry: AuditEntry
   const patientId = e.patientId;
   return (
     <SheetScroll padding={24}>
-      <Text variant="titleLarge" style={{ fontWeight: '600' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '600' }}>
         {e.headline}
       </Text>
       {e.patientName != null && (

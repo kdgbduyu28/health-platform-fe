@@ -24,6 +24,7 @@ import { useAppTheme, withAlpha } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { ChoiceChip } from '../ui/choice';
 import { SelectField, TextField } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { AppCard, Avatar, MenuButton, Notice } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
@@ -163,15 +164,15 @@ export function PatientDirectoryScreen({
       scroll={false}
       title={
         railShowsClinic ? (
-          <Text variant="titleLarge" style={{ fontWeight: '600' }}>
+          <Text {...headingLevel(1)} variant="titleLarge" style={{ fontWeight: '600' }}>
             Patients
           </Text>
         ) : (
           <View>
-            <Text variant="labelMedium" style={{ color: colors.onSurfaceVariant }}>
+            <Text {...headingLevel(1)} variant="labelMedium" style={{ color: colors.onSurfaceVariant }}>
               Patients
             </Text>
-            <ClinicTitle markSize={20} />
+            <ClinicTitle markSize={20} isHeading={false} />
           </View>
         )
       }

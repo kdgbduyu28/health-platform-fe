@@ -20,6 +20,7 @@ import {
   useStaffInvites,
   Segmented,
   focusFirstInvalid,
+  DialogTitle,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -197,7 +198,7 @@ function NewCodeDialog({ close }: { close: (v?: { role: AppRole; label: string }
   const [label, setLabel] = useState('');
   return (
     <>
-      <Dialog.Title>New staff code</Dialog.Title>
+      <DialogTitle>New staff code</DialogTitle>
       <Dialog.Content>
         <Segmented
           label="Role"
@@ -227,7 +228,7 @@ function CodeIssuedDialog({ invite, onCopy, close }: { invite: StaffInvite; onCo
   const who = invite.label ?? `the new ${role.toLowerCase()}`;
   return (
     <>
-      <Dialog.Title>Staff code ready</Dialog.Title>
+      <DialogTitle>Staff code ready</DialogTitle>
       <Dialog.Content>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text selectable variant="headlineMedium" style={{ flex: 1, fontWeight: '700', letterSpacing: 6, color: colors.primary }}>
@@ -284,7 +285,7 @@ function ApproveDoctorDialog({
 
   return (
     <>
-      <Dialog.Title>Approve {request.applicant}</Dialog.Title>
+      <DialogTitle>Approve {request.applicant}</DialogTitle>
       <Dialog.ScrollArea style={{ paddingHorizontal: 24 }}>
         <Text style={{ marginTop: 8, color: colors.onSurfaceVariant, lineHeight: 20 }}>
           Which roster entry is theirs? Patients book against the roster, so an entry the clinic already has keeps its appointments and schedule.

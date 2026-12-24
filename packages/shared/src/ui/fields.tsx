@@ -7,6 +7,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { formatDay, parseDay } from '../util/dates';
 import { FieldMessage, fieldAria } from './field_message';
 import { focusFirstInvalid } from './focus_invalid';
+import { DialogTitle } from './heading';
 import { Icon, type IconName } from './icon';
 import { useOverlay } from './overlay';
 
@@ -254,7 +255,7 @@ function ChoiceDialog({
   const list = useRef<ScrollView | null>(null);
   return (
     <>
-      {title != null && <Dialog.Title>{title}</Dialog.Title>}
+      {title != null && <DialogTitle>{title}</DialogTitle>}
       <Dialog.ScrollArea style={{ maxHeight: 420, paddingHorizontal: 0 }}>
         <ScrollView
           ref={list}
@@ -587,7 +588,7 @@ function MonthGridDialog({
 
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       <Dialog.Content>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text variant="titleMedium" style={{ flex: 1 }}>
@@ -729,7 +730,7 @@ function PickerDialog({
   }, []);
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       <Dialog.Content>
         {createElement('input', {
           ref,

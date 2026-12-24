@@ -10,6 +10,7 @@ import { useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { DialogTitle } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { AppCard, ListTile } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -100,7 +101,7 @@ function PriceDialog({ service, close }: { service: Service; close: Close<boolea
 
   return (
     <>
-      <Dialog.Title>{service.name}</Dialog.Title>
+      <DialogTitle>{service.name}</DialogTitle>
       <Dialog.Content>
         <TextField
           label="Price"

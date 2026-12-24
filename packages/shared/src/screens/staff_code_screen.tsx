@@ -12,6 +12,7 @@ import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Gap, ListTile } from '../ui/kit';
 import { Page } from '../ui/page';
@@ -89,7 +90,7 @@ export function StaffCodeScreen({ close }: { close?: () => void }) {
         <ClinicMark clinic={isGate ? brand : null} size={72} />
       </View>
       <Gap size={24} />
-      <Text variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
+      <Text {...headingLevel(isGate ? 1 : 2)} variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
         {isGate ? 'Join your clinic' : 'Join another clinic'}
       </Text>
       <Gap size={8} />
@@ -108,7 +109,7 @@ export function StaffCodeScreen({ close }: { close?: () => void }) {
       {requests.length > 0 && (
         <>
           <Gap size={32} />
-          <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+          <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
             Your requests
           </Text>
           <Gap size={8} />

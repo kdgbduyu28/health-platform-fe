@@ -13,6 +13,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { ChoiceChip } from '../ui/choice';
 import { TextField } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { AppCard, Gap, Notice, Wrap } from '../ui/kit';
 import type { Close } from '../ui/overlay';
 import { Page } from '../ui/page';
@@ -223,7 +224,7 @@ export function PaperChartScreen({ close }: { close: Close<string> }) {
       </AppCard>
       <Gap size={12} />
       <AppCard padding={16}>
-        <Text variant="titleSmall" style={{ fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleSmall" style={{ fontWeight: '700' }}>
           Last visit (optional)
         </Text>
         <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant, marginBottom: 8 }}>

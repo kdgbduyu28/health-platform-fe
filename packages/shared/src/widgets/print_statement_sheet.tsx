@@ -11,6 +11,7 @@ import { printHtml } from '../platform/browser';
 import { useCurrentClinic } from '../queries/clinic';
 import { clinicImageUrl } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
+import { headingLevel } from '../ui/heading';
 import { ListTile } from '../ui/kit';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 import { InvoiceStatusChip } from './billing_widgets';
@@ -69,7 +70,7 @@ function PrintStatementSheet({
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Print statement
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>

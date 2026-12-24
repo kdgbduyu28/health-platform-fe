@@ -19,6 +19,7 @@ import { clinicImageUrl } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { DialogTitle, headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 import { ReasonDialog } from './ledger_view';
@@ -247,7 +248,7 @@ function WritePrescriptionSheet({
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Write a prescription
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>
@@ -354,7 +355,7 @@ export function LicenceDialog({ doctor, close }: { doctor: Doctor; close: Close<
 
   return (
     <>
-      <Dialog.Title>Licence numbers</Dialog.Title>
+      <DialogTitle>Licence numbers</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         <Text style={{ color: colors.onSurfaceVariant }}>Printed under Dr. {doctor.name}&apos;s name on every prescription.</Text>
         <TextField label="PRC licence no." value={prc} onChangeText={setPrc} maxLength={40} />

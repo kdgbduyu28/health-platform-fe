@@ -13,6 +13,7 @@ import { preferences, usePreference } from '../state/preferences';
 import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { inertOutside } from './inert_outside';
+import { headingLevel } from '../ui/heading';
 
 /// Locks a staff app nobody has used for a while (see state/idle_lock), and
 /// signs it out after much longer. Wraps everything the app draws; the lock
@@ -148,7 +149,7 @@ function IdleLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>
         <View style={{ width: '100%', maxWidth: 420, alignSelf: 'center', alignItems: 'center' }}>
           <ClinicMark clinic={clinic} size={64} />
-          <Text variant="headlineSmall" style={{ marginTop: 20, fontWeight: '700', textAlign: 'center' }}>
+          <Text {...headingLevel(1)} variant="headlineSmall" style={{ marginTop: 20, fontWeight: '700', textAlign: 'center' }}>
             Locked
           </Text>
           <Text style={{ marginTop: 8, marginBottom: 24, textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 20 }}>

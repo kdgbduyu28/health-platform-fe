@@ -14,6 +14,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
 import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { AppCard, Gap, ListTile } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -63,7 +64,7 @@ export function TwoStepChallengeScreen() {
         <View style={{ alignItems: 'center' }}>
           <ClinicMark clinic={clinic} size={64} />
         </View>
-        <Text variant="headlineSmall" style={{ marginTop: 20, fontWeight: '700', textAlign: 'center' }}>
+        <Text {...headingLevel(1)} variant="headlineSmall" style={{ marginTop: 20, fontWeight: '700', textAlign: 'center' }}>
           Two-step sign-in
         </Text>
         <Text style={{ marginTop: 8, textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 20 }}>

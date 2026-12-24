@@ -23,6 +23,7 @@ import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { ChoiceChip } from '../ui/choice';
 import { DateField, TextField } from '../ui/fields';
+import { DialogTitle } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { type Close, useOverlay } from '../ui/overlay';
 import { Page } from '../ui/page';
@@ -258,7 +259,7 @@ function UploadDialog({ patient, appointment, file, close }: { patient: Patient;
 
   return (
     <>
-      <Dialog.Title>Add to {patient.name}&apos;s chart</Dialog.Title>
+      <DialogTitle>Add to {patient.name}&apos;s chart</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         <Text style={{ color: colors.onSurfaceVariant }}>{`${file.name} · ${formatBytes(file.size)}`}</Text>
         <KindChips value={kind} onChange={setKind} />
@@ -303,7 +304,7 @@ function EditDialog({ attachment: a, close }: { attachment: ChartAttachment; clo
 
   return (
     <>
-      <Dialog.Title>Edit file</Dialog.Title>
+      <DialogTitle>Edit file</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         <KindChips value={kind} onChange={setKind} />
         <TextField label="Caption" value={caption} onChangeText={setCaption} maxLength={500} />

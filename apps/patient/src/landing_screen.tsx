@@ -16,6 +16,7 @@ import {
   useIsSignedIn,
   useRepository,
   useRouteClinicSlug,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, type ReactNode } from 'react';
@@ -118,7 +119,7 @@ function Hero({ clinic }: { clinic: Clinic }) {
       }}
     >
       <ClinicMark clinic={clinic} size={88} />
-      <Text variant="headlineMedium" style={{ marginTop: 16, textAlign: 'center', fontWeight: '700', color: colors.onPrimaryContainer }}>
+      <Text {...headingLevel(1)} variant="headlineMedium" style={{ marginTop: 16, textAlign: 'center', fontWeight: '700', color: colors.onPrimaryContainer }}>
         {clinic.name}
       </Text>
       <View
@@ -219,7 +220,7 @@ function Actions() {
 
 function SectionTitle({ text, count }: { text: string; count: number }) {
   return (
-    <Text variant="titleMedium" style={{ marginTop: 32, marginBottom: 8, paddingHorizontal: 4, fontWeight: '700' }}>
+    <Text {...headingLevel(2)} variant="titleMedium" style={{ marginTop: 32, marginBottom: 8, paddingHorizontal: 4, fontWeight: '700' }}>
       {text} ({count})
     </Text>
   );

@@ -13,6 +13,7 @@ import { useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { DialogTitle } from '../ui/heading';
 import { AppCard, EmptyState, MenuButton, Tabs } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
 import { BarAction, Page } from '../ui/page';
@@ -163,7 +164,7 @@ function ContactedDialog({ name, initial, close }: { name: string; initial: stri
   const [note, setNote] = useState(initial ?? '');
   return (
     <>
-      <Dialog.Title>Contacted {name}</Dialog.Title>
+      <DialogTitle>Contacted {name}</DialogTitle>
       <Dialog.Content>
         <TextField
           autoFocus
