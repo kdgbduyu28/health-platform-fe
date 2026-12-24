@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { ActivityIndicator, Button, Checkbox, Chip, HelperText, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Button, Checkbox, HelperText, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
 
 import type { Patient } from '../models/patient';
 import {
@@ -23,10 +23,12 @@ import {
 import { type SignaturePoint, signaturePath } from '../models/signature';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
 import { TextField, useDatePicker } from '../ui/fields';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Gap } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
+import { PressedState } from '../ui/pressed_state';
 import { formatDay } from '../util/dates';
 import { SignaturePad } from './signature_pad';
 
@@ -735,19 +737,22 @@ function ChoiceField<T extends string | boolean>({
   return (
     <View>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        {options.map(([v, label]) => (
-          <Button
-            key={String(v)}
-            accessibilityLabel={value === v ? `${label}, selected` : label}
-            mode={value === v ? 'contained' : 'outlined'}
-            icon={value === v ? 'check' : undefined}
-            style={{ flex: 1 }}
-            contentStyle={{ height: 52 }}
-            onPress={() => onChange(v)}
-          >
-            {label}
-          </Button>
-        ))}
+        <PressedState pressed={options.map(([v]) => value === v)}>
+          {options.map(([v, label]) => (
+            <Button
+              key={String(v)}
+              // On the web PressedState says it; Paper's Button cannot on native.
+              accessibilityLabel={value === v && Platform.OS !== 'web' ? `${label}, selected` : label}
+              mode={value === v ? 'contained' : 'outlined'}
+              icon={value === v ? 'check' : undefined}
+              style={{ flex: 1 }}
+              contentStyle={{ height: 52 }}
+              onPress={() => onChange(v)}
+            >
+              {label}
+            </Button>
+          ))}
+        </PressedState>
       </View>
       {error ? (
         <HelperText type="error" visible>
@@ -774,7 +779,7 @@ function Chips<T extends string>({
       {options.map(([v, label]) => {
         const on = selected.has(v);
         return (
-          <Chip
+          <ChoiceChip
             key={v}
             mode="outlined"
             selected={on}
@@ -789,7 +794,7 @@ function Chips<T extends string>({
             }}
           >
             {label}
-          </Chip>
+          </ChoiceChip>
         );
       })}
     </View>

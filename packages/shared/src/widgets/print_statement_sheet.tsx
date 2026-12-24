@@ -87,6 +87,8 @@ function PrintStatementSheet({
             onPress={() => setPicked(allPicked ? new Set() : new Set(bills.map((v) => v.id)))}
             leading={
               <Checkbox.Android
+                accessibilityLabel="All visits"
+                aria-checked={allPicked ? true : chosen.length === 0 ? false : 'mixed'}
                 status={allPicked ? 'checked' : chosen.length === 0 ? 'unchecked' : 'indeterminate'}
                 onPress={() => setPicked(allPicked ? new Set() : new Set(bills.map((v) => v.id)))}
               />
@@ -100,7 +102,14 @@ function PrintStatementSheet({
               dense
               paddingHorizontal={0}
               onPress={() => toggle(v.id)}
-              leading={<Checkbox.Android status={picked.has(v.id) ? 'checked' : 'unchecked'} onPress={() => toggle(v.id)} />}
+              leading={
+                <Checkbox.Android
+                  accessibilityLabel={v.title}
+                  aria-checked={picked.has(v.id)}
+                  status={picked.has(v.id) ? 'checked' : 'unchecked'}
+                  onPress={() => toggle(v.id)}
+                />
+              }
               title={v.title}
               subtitle={[format(v.visitAt ?? v.issuedAt ?? v.createdAt, 'MMM d, y'), v.label].join(' · ')}
               trailing={

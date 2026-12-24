@@ -1,10 +1,17 @@
 import { useAppTheme } from '@health/shared';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { ActivityIndicator, Button, Dialog, Switch, Text } from 'react-native-paper';
+
+const onWeb = Platform.OS === 'web';
 
 /// A switch with a title and an explanation under it: Flutter's
 /// SwitchListTile.
+///
+/// On native the row is the switch. On the web the switch inside is a real
+/// one, so it takes the name and the keyboard, and the row only widens what
+/// can be clicked: a switch inside a switch is two stops, and the outer one
+/// could not say whether it was on.
 export function SwitchRow({
   title,
   subtitle,
@@ -22,15 +29,16 @@ export function SwitchRow({
   return (
     <Pressable
       onPress={() => !disabled && onChange(!value)}
-      accessibilityRole="switch"
+      accessibilityRole={onWeb ? undefined : 'switch'}
       accessibilityState={{ checked: value, disabled }}
+      tabIndex={onWeb ? -1 : undefined}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, opacity: disabled ? 0.5 : 1 }}
     >
       <View style={{ flex: 1 }}>
         <Text variant="bodyLarge">{title}</Text>
         {subtitle != null && <Text style={{ color: colors.onSurfaceVariant, fontSize: 13 }}>{subtitle}</Text>}
       </View>
-      <Switch value={value} onValueChange={onChange} disabled={disabled} />
+      <Switch accessibilityLabel={title} value={value} onValueChange={onChange} disabled={disabled} />
     </Pressable>
   );
 }

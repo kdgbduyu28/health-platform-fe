@@ -24,12 +24,13 @@ import {
   useMyPatient,
   useOverlay,
   useServices,
+  ChoiceChip,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { Fragment, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { ActivityIndicator, Appbar, Button, Chip, Divider, Text } from 'react-native-paper';
+import { ActivityIndicator, Appbar, Button, Divider, Text } from 'react-native-paper';
 
 const stepLabels = ['Service', 'Doctor', 'Schedule', 'Confirm'];
 
@@ -209,7 +210,7 @@ function ServiceStep({ services, selected, onSelect }: { services: Service[]; se
         {services.map((s) => {
           const on = s.id === selected?.id;
           return (
-            <Chip
+            <ChoiceChip
               key={s.id}
               mode="outlined"
               selected={on}
@@ -218,7 +219,7 @@ function ServiceStep({ services, selected, onSelect }: { services: Service[]; se
               style={on ? { backgroundColor: colors.primaryContainer } : undefined}
             >
               {[s.name, `${s.durationMinutes} min`, ...(s.priceLabel != null ? [s.priceLabel] : [])].join(' · ')}
-            </Chip>
+            </ChoiceChip>
           );
         })}
       </Wrap>
@@ -240,6 +241,7 @@ function DoctorStep({ doctors, selected, onSelect }: { doctors: Doctor[]; select
           return (
             <AppCard key={d.id} style={{ borderColor: on ? colors.primary : colors.outlineVariant, borderWidth: on ? 2 : 1 }}>
               <ListTile
+                pressed={on}
                 onPress={() => onSelect(d)}
                 leading={<DoctorAvatar doctor={d} />}
                 title={<Text style={{ fontWeight: '600' }}>Dr. {d.name}</Text>}
@@ -329,7 +331,7 @@ function Slots({
               {slots.map((s) => {
                 const on = s.getTime() === selected?.getTime();
                 return (
-                  <Chip
+                  <ChoiceChip
                     key={s.getTime()}
                     mode="outlined"
                     selected={on}
@@ -337,7 +339,7 @@ function Slots({
                     style={on ? { backgroundColor: colors.primaryContainer } : undefined}
                   >
                     {format(s, 'h:mm a')}
-                  </Chip>
+                  </ChoiceChip>
                 );
               })}
             </Wrap>

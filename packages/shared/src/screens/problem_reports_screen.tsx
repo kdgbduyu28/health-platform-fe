@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { ActivityIndicator, Button, SegmentedButtons, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 import type { ProblemReport } from '../models/security';
 import { useCurrentUserId, usePlatform } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { ErrorView } from '../ui/async_view';
+import { Segmented } from '../ui/choice';
 import { AppCard, Gap } from '../ui/kit';
 import type { Close } from '../ui/overlay';
 import { Page } from '../ui/page';
@@ -68,7 +69,8 @@ export function ProblemReportsScreen({ close }: { close: Close<void> }) {
         records.
       </Text>
       <Gap size={12} />
-      <SegmentedButtons
+      <Segmented
+        label="Period"
         value={String(days)}
         onValueChange={(v) => setDays(Number(v))}
         buttons={ranges.map((d) => ({ value: String(d), label: d === 1 ? 'Last day' : `${d} days` }))}

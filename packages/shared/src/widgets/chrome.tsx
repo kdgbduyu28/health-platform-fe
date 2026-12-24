@@ -101,6 +101,7 @@ function ClinicSwitcherSheet({ clinics, currentId, onPick }: { clinics: Clinic[]
           leading={<ClinicMark clinic={clinic} size={36} />}
           title={clinic.name}
           subtitle={clinic.typeName}
+          pressed={clinic.id === currentId}
           trailing={clinic.id === currentId ? <Icon name="check" color={colors.primary} /> : undefined}
           onPress={() => onPick(clinic)}
         />

@@ -36,11 +36,12 @@ import {
   useRoster,
   useStaff,
   useTimeOff,
+  Segmented,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Dialog, Divider, SegmentedButtons, Text } from 'react-native-paper';
+import { Button, Dialog, Divider, Text } from 'react-native-paper';
 
 import { ClinicPageTitle } from './clinic_page_title';
 import { PrivacyRequestsSection, StaffSignInSection, TextMessagesSection } from './clinic_policies_sections';
@@ -449,7 +450,8 @@ function InviteDialog({
           keyboardType="email-address"
           error={error}
         />
-        <SegmentedButtons
+        <Segmented
+          label="Role"
           style={{ marginTop: 16 }}
           value={role}
           onValueChange={(v) => setRole(v as AppRole)}

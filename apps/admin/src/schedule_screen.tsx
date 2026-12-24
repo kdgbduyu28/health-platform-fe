@@ -64,6 +64,8 @@ export function ScheduleScreen() {
                 onPress={() => setSelected(d)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
+                // The web drops the line above.
+                aria-pressed={on}
                 style={{
                   width: 56,
                   marginHorizontal: 4,

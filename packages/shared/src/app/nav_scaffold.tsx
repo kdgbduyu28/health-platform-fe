@@ -106,7 +106,7 @@ function NavigationBar({ tabs, selected, onSelect }: { tabs: readonly ClinicTab[
           <Pressable
             key={t.path}
             accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            aria-selected={on}
             accessibilityLabel={t.label}
             onPress={() => onSelect(i)}
             style={{ flex: 1, alignItems: 'center', gap: 4 }}
@@ -167,7 +167,7 @@ function NavigationRail({
             <Pressable
               key={t.path}
               accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
+              aria-selected={on}
               onPress={() => onSelect(i)}
               style={({ hovered }: { hovered?: boolean }) => ({
                 flexDirection: 'row',
@@ -191,7 +191,7 @@ function NavigationRail({
           <Pressable
             key={t.path}
             accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            aria-selected={on}
             accessibilityLabel={t.label}
             onPress={() => onSelect(i)}
             style={{ alignItems: 'center', gap: 4, marginBottom: 12, width: 80 }}

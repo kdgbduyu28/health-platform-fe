@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { ActivityIndicator, Button, Chip, SegmentedButtons, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 
 import { ContentWidth, useLayoutWidth } from '../app/adaptive';
@@ -39,6 +39,7 @@ import { useRepository } from '../state/platform';
 import { preferences, usePreference } from '../state/preferences';
 import { useAppTheme, useReadable, withAlpha } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { ChoiceChip, Segmented } from '../ui/choice';
 import { TextField } from '../ui/fields';
 import { Icon } from '../ui/icon';
 import { Avatar, ListTile, MenuButton } from '../ui/kit';
@@ -191,6 +192,9 @@ function ToothCell({
       disabled={onPress == null}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityState={{ selected }}
+      // The web drops the line above. Only the chosen tooth says so: most
+      // charts choose none, and 32 times "not pressed" helps nobody.
+      aria-pressed={onPress && selected ? true : undefined}
       accessibilityLabel={`Tooth ${label}, ${toothName(state.tooth)}. ${describeTooth(state)}`}
       style={{ width: size, alignItems: 'center', borderRadius: 6 }}
     >
@@ -683,7 +687,7 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
   const chips = (codes: DentalCode[]) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {codes.map((c) => (
-        <Chip
+        <ChoiceChip
           key={c}
           mode="outlined"
           selected={c === code}
@@ -691,7 +695,7 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
           onPress={() => pick(c)}
         >
           {dentalCodeMeta[c].label}
-        </Chip>
+        </ChoiceChip>
       ))}
     </View>
   );
@@ -709,7 +713,7 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
           <Text style={{ fontSize: 12, color: colors.outline, marginTop: 12, marginBottom: 4 }}>Surfaces</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {toothSurfaces.map((s) => (
-              <Chip
+              <ChoiceChip
                 key={s}
                 mode="outlined"
                 selected={surfaces.has(s)}
@@ -722,13 +726,14 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
                 }}
               >
                 {`${s} · ${surfaceLabelFor(s, tooth)}`}
-              </Chip>
+              </ChoiceChip>
             ))}
           </View>
         </>
       )}
       {code != null && statuses.length > 1 && (
-        <SegmentedButtons
+        <Segmented
+          label="Status"
           style={{ marginTop: 12 }}
           value={status ?? ''}
           onValueChange={(v) => setStatus(v as DentalEntryStatus)}
@@ -820,7 +825,8 @@ export function MyDentalChartScreen({ patient }: { patient: Patient }) {
                 </Text>
               )}
               <View style={{ paddingHorizontal: 8, paddingVertical: 12, borderRadius: 16, backgroundColor: colors.surfaceContainerLow, alignItems: 'center' }}>
-                <SegmentedButtons
+                <Segmented
+                  label="Teeth shown"
                   value={dentition}
                   onValueChange={(v) => {
                     setDentition(v as Dentition);

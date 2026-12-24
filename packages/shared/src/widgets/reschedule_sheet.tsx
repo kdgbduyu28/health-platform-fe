@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, Chip, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 import type { Appointment } from '../models/appointment';
 import type { Doctor } from '../models/doctor';
@@ -10,6 +10,7 @@ import { useAppointmentActions } from '../queries/appointments';
 import { useAvailableSlots, useDoctors } from '../queries/catalog';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
 import { SelectField, useDatePicker, useTimePicker } from '../ui/fields';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 import { addDays, isoWeekday, startOfDay } from '../util/dates';
@@ -141,9 +142,9 @@ function RescheduleSheet({ appointment: a, staff, close }: { appointment: Appoin
                 ) : (
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                     {list.map((s) => (
-                      <Chip key={s.getTime()} mode="outlined" selected={slot?.getTime() === s.getTime()} showSelectedCheck onPress={() => setSlot(s)}>
+                      <ChoiceChip key={s.getTime()} mode="outlined" selected={slot?.getTime() === s.getTime()} showSelectedCheck onPress={() => setSlot(s)}>
                         {format(s, 'h:mm a')}
-                      </Chip>
+                      </ChoiceChip>
                     ))}
                   </View>
                 )}

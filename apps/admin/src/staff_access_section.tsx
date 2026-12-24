@@ -18,12 +18,13 @@ import {
   useOverlay,
   useRepository,
   useStaffInvites,
+  Segmented,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Dialog, SegmentedButtons, Text } from 'react-native-paper';
+import { Button, Dialog, Text } from 'react-native-paper';
 
 import { SectionTitle } from './settings_bits';
 
@@ -197,7 +198,8 @@ function NewCodeDialog({ close }: { close: (v?: { role: AppRole; label: string }
     <>
       <Dialog.Title>New staff code</Dialog.Title>
       <Dialog.Content>
-        <SegmentedButtons
+        <Segmented
+          label="Role"
           value={role}
           onValueChange={(v) => setRole(v as AppRole)}
           buttons={[
@@ -270,6 +272,7 @@ function ApproveDoctorDialog({
         key={id ?? 'new'}
         paddingHorizontal={0}
         selected={on}
+        pressed={on}
         leading={<Icon name={on ? 'radio-button-checked' : 'radio-button-unchecked'} color={on ? colors.primary : undefined} />}
         title={title}
         subtitle={subtitle}

@@ -16,12 +16,13 @@ import {
   useDatePicker,
   useRepository,
   useRouteClinicSlug,
+  ChoiceChip,
 } from '@health/shared';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, Chip, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 /// `/:clinic/guest-book`: requesting a visit without an account, at a clinic
 /// that allows it. Pick what, who and when; give a name and mobile number;
@@ -148,7 +149,7 @@ export function GuestBookingScreen() {
       {heading('What for?')}
       <Wrap align="flex-start">
         {page.services.map((s) => (
-          <Chip
+          <ChoiceChip
             key={s.id}
             mode="outlined"
             selected={s.id === service?.id}
@@ -159,7 +160,7 @@ export function GuestBookingScreen() {
             }}
           >
             {s.name}
-          </Chip>
+          </ChoiceChip>
         ))}
       </Wrap>
 
@@ -171,7 +172,7 @@ export function GuestBookingScreen() {
       )}
       <Wrap align="flex-start">
         {page.doctors.map((d) => (
-          <Chip
+          <ChoiceChip
             key={d.id}
             mode="outlined"
             selected={d.id === doctor?.id}
@@ -183,7 +184,7 @@ export function GuestBookingScreen() {
             }}
           >
             {`Dr. ${d.name}`}
-          </Chip>
+          </ChoiceChip>
         ))}
       </Wrap>
 
@@ -222,7 +223,7 @@ export function GuestBookingScreen() {
               ) : (
                 <Wrap align="flex-start">
                   {(slots.data ?? []).map((s) => (
-                    <Chip
+                    <ChoiceChip
                       key={s.getTime()}
                       mode="outlined"
                       selected={s.getTime() === slot?.getTime()}
@@ -230,7 +231,7 @@ export function GuestBookingScreen() {
                       onPress={() => setSlot(s)}
                     >
                       {format(s, 'h:mm a')}
-                    </Chip>
+                    </ChoiceChip>
                   ))}
                 </Wrap>
               )}

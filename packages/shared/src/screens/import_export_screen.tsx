@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, SegmentedButtons, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 import { ContentWidth } from '../app/adaptive';
 import { toCsv, parseCsv } from '../import_export/csv';
@@ -15,6 +15,7 @@ import { useImportBatches } from '../queries/misc';
 import { useCurrentUserId, useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { Segmented } from '../ui/choice';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, ListTile } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
@@ -111,7 +112,8 @@ export function ImportExportScreen() {
 
   return (
     <Page title="Import & export" maxWidth={ContentWidth.form} back="/patients">
-      <SegmentedButtons
+      <Segmented
+        label="What to import or export"
         value={kind}
         onValueChange={(v) => !exporting && setKind(v as ImportKind)}
         buttons={kinds.map((k) => ({ value: k, label: importKindMeta[k].label, disabled: exporting }))}

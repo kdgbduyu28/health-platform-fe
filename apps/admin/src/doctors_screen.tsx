@@ -25,11 +25,12 @@ import {
   useRoster,
   useTimePicker,
   workingHoursOf,
+  ChoiceChip,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Chip, Text } from 'react-native-paper';
+import { Button, Text } from 'react-native-paper';
 
 import { EditorDialog, SwitchRow, Tag } from './roster_widgets';
 
@@ -203,7 +204,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
           const d = i + 1;
           const on = weekdays.has(d);
           return (
-            <Chip
+            <ChoiceChip
               key={d}
               mode="outlined"
               selected={on}
@@ -216,7 +217,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
               }}
             >
               {label}
-            </Chip>
+            </ChoiceChip>
           );
         })}
       </Wrap>

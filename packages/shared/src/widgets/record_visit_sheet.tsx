@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, ProgressBar, SegmentedButtons, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, ProgressBar, Text } from 'react-native-paper';
 
 import type { Doctor } from '../models/doctor';
 import type { Patient } from '../models/patient';
@@ -12,6 +12,7 @@ import { invalidatePatientLists, useDoctors, usePatientSearch, useServices } fro
 import { useCurrentClinicId } from '../queries/clinic';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { Segmented } from '../ui/choice';
 import { SelectField, TextField, useDatePicker, useTimePicker } from '../ui/fields';
 import { Icon } from '../ui/icon';
 import { AppCard, ListTile } from '../ui/kit';
@@ -118,7 +119,8 @@ function RecordVisitSheet({ patient: given, close }: { patient: Patient | null; 
   /// file splits their history in two.
   const patientPicker = () => {
     const header = (
-      <SegmentedButtons
+      <Segmented
+        label="Patient"
         value={isNew ? 'new' : 'file'}
         onValueChange={(v) => setIsNew(v === 'new')}
         buttons={[

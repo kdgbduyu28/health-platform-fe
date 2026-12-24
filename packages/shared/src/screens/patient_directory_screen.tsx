@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
-import { Button, Chip, FAB, IconButton, ProgressBar, Text, TextInput, Tooltip } from 'react-native-paper';
+import { Button, FAB, IconButton, ProgressBar, Text, TextInput, Tooltip } from 'react-native-paper';
 
 import { Breakpoints, ContentWidth, useLayoutWidth, useRailShowsClinic } from '../app/adaptive';
 import { registersPatients } from '../models/app_role';
@@ -22,6 +22,7 @@ import { useWaitingForms } from '../queries/desk';
 import { useAppRole, useRepository } from '../state/platform';
 import { useAppTheme, withAlpha } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
 import { SelectField, TextField } from '../ui/fields';
 import { Icon } from '../ui/icon';
 import { AppCard, Avatar, MenuButton, Notice } from '../ui/kit';
@@ -286,7 +287,7 @@ function FilterBar({
       {patientFlags.map((f) => (
         <View key={f} style={{ flexDirection: 'row', alignItems: 'center' }}>
           {f === 'pedia' && <View style={{ width: 1, height: 24, marginHorizontal: 8, backgroundColor: colors.outlineVariant }} />}
-          <Chip
+          <ChoiceChip
             compact
             mode="outlined"
             selected={selected.has(f)}
@@ -296,7 +297,7 @@ function FilterBar({
             onPress={() => onToggle(f)}
           >
             {counts.get(f) == null ? patientFlagMeta[f].label : `${patientFlagMeta[f].label}  ${counts.get(f)}`}
-          </Chip>
+          </ChoiceChip>
         </View>
       ))}
       {onClear && <Button onPress={onClear}>Clear</Button>}

@@ -113,7 +113,7 @@ function CompleteVisitSheet({ appointment: a, close }: { appointment: Appointmen
               dense
               paddingHorizontal={0}
               onPress={() => change(s, on ? 0 : 1)}
-              leading={<Checkbox.Android status={on ? 'checked' : 'unchecked'} onPress={() => change(s, on ? 0 : 1)} />}
+              leading={<Checkbox.Android accessibilityLabel={s.name} aria-checked={on} status={on ? 'checked' : 'unchecked'} onPress={() => change(s, on ? 0 : 1)} />}
               title={s.name}
               subtitle={<Text style={{ color: s.price == null ? colors.error : colors.onSurfaceVariant }}>{s.priceLabel ?? 'No price set'}</Text>}
               trailing={

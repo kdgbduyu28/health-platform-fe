@@ -275,6 +275,8 @@ function ChoiceDialog({
             return (
               <Pressable
                 key={i}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on, disabled: off }}
                 disabled={off}
                 onPress={() => onDone(i)}
                 style={{ height: choiceRow, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 24 }}
@@ -631,6 +633,9 @@ function MonthGridDialog({
                     disabled={!on}
                     onPress={() => setPicked(d)}
                     accessibilityRole="button"
+                    accessibilityState={{ selected: isPicked }}
+                    // The web drops the line above.
+                    aria-pressed={isPicked}
                     // Holds the number as drawn ("9", not "09"), so saying it to voice control works.
                     accessibilityLabel={d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
                     style={{

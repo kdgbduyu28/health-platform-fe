@@ -79,6 +79,7 @@ export function ListTile({
   onLongPress,
   dense = false,
   selected = false,
+  pressed,
   disabled = false,
   paddingHorizontal = 16,
   style,
@@ -92,6 +93,9 @@ export function ListTile({
   onLongPress?: () => void;
   dense?: boolean;
   selected?: boolean;
+  /// For a row that is one of several to choose from: whether it is the one
+  /// chosen, for screen readers. Leave out for a row that opens something.
+  pressed?: boolean;
   disabled?: boolean;
   paddingHorizontal?: number;
   style?: StyleProp<ViewStyle>;
@@ -137,7 +141,15 @@ export function ListTile({
   );
   if (onPress == null && onLongPress == null) return content;
   return (
-    <TouchableRipple onPress={onPress} onLongPress={onLongPress} disabled={disabled} accessibilityRole="button">
+    <TouchableRipple
+      onPress={onPress}
+      onLongPress={onLongPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={pressed == null ? undefined : { selected: pressed, disabled }}
+      // The web drops the line above.
+      aria-pressed={pressed}
+    >
       {content}
     </TouchableRipple>
   );
@@ -298,7 +310,7 @@ export function Tabs<T extends string>({
             key={t.value}
             onPress={() => onChange(t.value)}
             accessibilityRole="tab"
-            accessibilityState={{ selected }}
+            aria-selected={selected}
             style={({ hovered }: { hovered?: boolean }) => ({
               flex: scrollable ? undefined : 1,
               paddingHorizontal: 16,

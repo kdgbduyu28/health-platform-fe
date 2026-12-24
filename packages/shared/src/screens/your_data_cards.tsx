@@ -35,7 +35,7 @@ export function TextRemindersCard() {
         title="Text reminders"
         subtitle="A text the day before a visit, when your clinic sends them. Codes you ask for still come."
         onPress={optOut.data == null ? undefined : () => void toggle(!on)}
-        trailing={<Switch value={on} disabled={optOut.data == null} onValueChange={(v) => void toggle(v)} />}
+        trailing={<Switch accessibilityLabel="Text reminders" value={on} disabled={optOut.data == null} onValueChange={(v) => void toggle(v)} />}
       />
     </AppCard>
   );

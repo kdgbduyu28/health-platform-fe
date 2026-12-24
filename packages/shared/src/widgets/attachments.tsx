@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
-import { ActivityIndicator, Button, Chip, Dialog, ProgressBar, Switch, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Dialog, ProgressBar, Switch, Text } from 'react-native-paper';
 
 import type { Appointment } from '../models/appointment';
 import {
@@ -21,6 +21,7 @@ import { useCanSeeClinicalNotes } from '../queries/clinical';
 import { useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
 import { DateField, TextField } from '../ui/fields';
 import { Icon } from '../ui/icon';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -324,9 +325,9 @@ function KindChips({ value, onChange }: { value: AttachmentKind; onChange: (k: A
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {attachmentKinds.map((k) => (
-        <Chip key={k} mode="outlined" selected={value === k} showSelectedCheck onPress={() => onChange(k)}>
+        <ChoiceChip key={k} mode="outlined" selected={value === k} showSelectedCheck onPress={() => onChange(k)}>
           {attachmentKindMeta[k].label}
-        </Chip>
+        </ChoiceChip>
       ))}
     </View>
   );
@@ -340,7 +341,7 @@ function SharedSwitch({ value, onChange }: { value: boolean; onChange: (v: boole
         <Text>Share with the patient</Text>
         <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>They see it in their app under X-rays & photos.</Text>
       </View>
-      <Switch value={value} onValueChange={onChange} />
+      <Switch accessibilityLabel="Share with the patient" value={value} onValueChange={onChange} />
     </View>
   );
 }

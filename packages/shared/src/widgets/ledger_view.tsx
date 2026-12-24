@@ -15,6 +15,7 @@ import { useCurrentClinicRole } from '../queries/clinical';
 import { useRepository } from '../state/platform';
 import { useAppTheme, useReadable } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
 import { DateField, TextField, useDatePicker } from '../ui/fields';
 import { Icon, type IconName } from '../ui/icon';
 import { Avatar, ListTile } from '../ui/kit';
@@ -97,9 +98,9 @@ export function LedgerView({ onOpenInvoice }: { onOpenInvoice: (invoiceId: strin
     <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 96, width: '100%', maxWidth: ContentWidth.detail, alignSelf: 'center' }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {(Object.keys(periodLabel) as Period[]).map((p) => (
-          <Chip key={p} mode="outlined" selected={period === p} showSelectedCheck onPress={() => (p === 'custom' ? void pickRange() : setPeriod(p))}>
+          <ChoiceChip key={p} mode="outlined" selected={period === p} showSelectedCheck onPress={() => (p === 'custom' ? void pickRange() : setPeriod(p))}>
             {periodLabel[p]}
-          </Chip>
+          </ChoiceChip>
         ))}
       </ScrollView>
       <Text style={{ paddingVertical: 8, color: colors.onSurfaceVariant }}>{label}</Text>
@@ -359,9 +360,9 @@ function ExpenseDialog({ clinicId, close }: { clinicId: string; close: Close<boo
           <TextField label="Category" autoCapitalize="sentences" value={category} onChangeText={setCategory} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {expenseCategories.map((c) => (
-              <Chip key={c} compact mode="outlined" selected={category.trim() === c} onPress={() => setCategory(c)}>
+              <ChoiceChip key={c} compact mode="outlined" selected={category.trim() === c} onPress={() => setCategory(c)}>
                 {c}
-              </Chip>
+              </ChoiceChip>
             ))}
           </View>
           <TextField label="What for (optional)" placeholder="e.g. Gloves and masks, 5 boxes" value={description} onChangeText={setDescription} />
@@ -437,9 +438,9 @@ export function PaymentMethodChips({
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {methods.map((m) => (
-        <Chip key={m} mode="outlined" selected={m === value} icon={paymentMethodMeta[m].icon} onPress={() => onChange(m)}>
+        <ChoiceChip key={m} mode="outlined" selected={m === value} icon={paymentMethodMeta[m].icon} onPress={() => onChange(m)}>
           {paymentMethodMeta[m].label}
-        </Chip>
+        </ChoiceChip>
       ))}
       {!showAll && (
         <Chip mode="outlined" icon="expand-more" onPress={onShowAll}>

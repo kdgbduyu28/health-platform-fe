@@ -28,12 +28,14 @@ import {
   usePatientSearch,
   usePossibleDuplicates,
   useServices,
+  ChoiceChip,
+  Segmented,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { type ReactNode, useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, Chip, Dialog, ProgressBar, SegmentedButtons, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Dialog, ProgressBar, Text } from 'react-native-paper';
 
 type PatientMode = 'existing' | 'new';
 
@@ -152,7 +154,8 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
   const who = (
     <View>
       <Heading>Patient</Heading>
-      <SegmentedButtons
+      <Segmented
+        label="Patient"
         value={mode}
         onValueChange={(v) => setMode(v as PatientMode)}
         buttons={[
@@ -195,7 +198,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
         {services.map((s) => {
           const on = s.id === service?.id;
           return (
-            <Chip
+            <ChoiceChip
               key={s.id}
               mode="outlined"
               selected={on}
@@ -207,7 +210,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
               }}
             >
               {s.name}
-            </Chip>
+            </ChoiceChip>
           );
         })}
       </Wrap>
@@ -223,6 +226,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
           return (
             <AppCard key={d.id} style={{ borderColor: on ? colors.primary : colors.outlineVariant, borderWidth: on ? 2 : 1 }}>
               <ListTile
+                pressed={on}
                 onPress={() => {
                   setDoctor(d);
                   setSlot(null);
@@ -300,9 +304,9 @@ function TodaySlots({ doctor, service, selected, onSelect }: { doctor: Doctor; s
             {slots.map((s) => {
               const on = s.getTime() === selected?.getTime();
               return (
-                <Chip key={s.getTime()} mode="outlined" selected={on} style={on ? { backgroundColor: colors.primaryContainer } : undefined} onPress={() => onSelect(s)}>
+                <ChoiceChip key={s.getTime()} mode="outlined" selected={on} style={on ? { backgroundColor: colors.primaryContainer } : undefined} onPress={() => onSelect(s)}>
                   {format(s, 'h:mm a')}
-                </Chip>
+                </ChoiceChip>
               );
             })}
           </Wrap>

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { Button, IconButton, ProgressBar, SegmentedButtons, Text } from 'react-native-paper';
+import { Button, IconButton, ProgressBar, Text } from 'react-native-paper';
 
 import { ContentWidth, useLayoutWidth } from '../app/adaptive';
 import { toothNumberingLabel, type ToothNumbering } from '../models/dental_chart';
@@ -16,6 +16,7 @@ import { downloadTextFile } from '../platform/browser';
 import { useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { Segmented } from '../ui/choice';
 import { SelectField } from '../ui/fields';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, MenuButton } from '../ui/kit';
@@ -747,7 +748,7 @@ function DuplicateCard({ row, match, decision, onChange }: { row: ImportRow; mat
       <Text style={{ color: colors.onSurfaceVariant }}>
         On file: {line(match.name, match.phone, match.dateOfBirth == null ? null : format(match.dateOfBirth, 'yyyy-MM-dd'), match.chartNumber)}
       </Text>
-      <SegmentedButtons
+      <Segmented
         style={{ marginTop: 8 }}
         value={decision}
         onValueChange={(v) => onChange(v as Decision)}

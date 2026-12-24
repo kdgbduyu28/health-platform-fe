@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
-import { Button, Divider, ProgressBar, SegmentedButtons, Switch, Text } from 'react-native-paper';
+import { Button, Divider, ProgressBar, Switch, Text } from 'react-native-paper';
 
 import { ContentWidth } from '../app/adaptive';
 import { supportEmail } from '../config/support';
@@ -21,6 +21,7 @@ import { useAppRole, useCurrentUser, usePlatform } from '../state/platform';
 import { preferences, textSizeMeta, textSizes, type TextSize, type ThemeMode, usePreference } from '../state/preferences';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { Segmented } from '../ui/choice';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Avatar, ListTile } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
@@ -156,7 +157,8 @@ function AppearanceCard() {
   return (
     <AppCard padding={16}>
       <Label text="Theme" />
-      <SegmentedButtons
+      <Segmented
+        label="Theme"
         value={mode}
         onValueChange={(v) => preferences.setThemeMode(v as ThemeMode)}
         buttons={[
@@ -168,7 +170,8 @@ function AppearanceCard() {
       {mode === 'system' && <Hint text="Switches with your device's light or dark setting." />}
       <View style={{ height: 20 }} />
       <Label text="Text size" />
-      <SegmentedButtons
+      <Segmented
+        label="Text size"
         value={size}
         onValueChange={(v) => preferences.setTextSize(v as TextSize)}
         buttons={textSizes.map((s) => ({ value: s, label: textSizeMeta[s].label }))}
@@ -216,7 +219,7 @@ function NotificationsCard() {
               title={t.label}
               subtitle={t.description}
               onPress={mutes.hasValue ? () => void toggle(t.kind, !on) : undefined}
-              trailing={<Switch value={on} disabled={!mutes.hasValue} onValueChange={(v) => void toggle(t.kind, v)} />}
+              trailing={<Switch accessibilityLabel={t.label} value={on} disabled={!mutes.hasValue} onValueChange={(v) => void toggle(t.kind, v)} />}
             />
           );
         })
@@ -265,7 +268,7 @@ function PushTile() {
         title="Push notifications"
         subtitle={subtitle[s ?? 'checking']}
         onPress={canToggle ? () => void toggle(s !== 'on') : undefined}
-        trailing={<Switch value={s === 'on'} disabled={!canToggle} onValueChange={(v) => void toggle(v)} />}
+        trailing={<Switch accessibilityLabel="Push notifications" value={s === 'on'} disabled={!canToggle} onValueChange={(v) => void toggle(v)} />}
       />
       {loading && <ProgressBar indeterminate style={{ height: 2 }} />}
       {shownError != null && (
@@ -280,7 +283,8 @@ function DentalCard() {
   return (
     <AppCard padding={16}>
       <Label text="Tooth numbering" />
-      <SegmentedButtons
+      <Segmented
+        label="Tooth numbering"
         value={numbering}
         onValueChange={(v) => preferences.setToothNumbering(v as ToothNumbering)}
         buttons={(['fdi', 'universal'] as const).map((n) => ({ value: n, label: toothNumberingLabel[n] }))}
@@ -302,7 +306,8 @@ function IdleLockCard() {
   return (
     <AppCard padding={16}>
       <Label text="Lock after nobody uses it for" />
-      <SegmentedButtons
+      <Segmented
+        label="Lock after nobody uses it for"
         value={String(minutes)}
         onValueChange={(v) => preferences.setIdleLockMinutes(Number(v) as IdleLockMinutes)}
         buttons={idleLockChoices.map((m) => ({ value: String(m), label: `${m} min` }))}
