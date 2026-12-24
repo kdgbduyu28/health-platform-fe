@@ -631,7 +631,8 @@ function MonthGridDialog({
                     disabled={!on}
                     onPress={() => setPicked(d)}
                     accessibilityRole="button"
-                    accessibilityLabel={d.toDateString()}
+                    // Holds the number as drawn ("9", not "09"), so saying it to voice control works.
+                    accessibilityLabel={d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
                     style={{
                       width: 36,
                       height: 36,
