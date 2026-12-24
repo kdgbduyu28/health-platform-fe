@@ -4,6 +4,7 @@ import { Button, Dialog, Portal, Snackbar, Text } from 'react-native-paper';
 
 import { Breakpoints } from '../app/adaptive';
 import { useAppTheme } from '../theme/clinic_theme';
+import { ModalBox } from './modal_box';
 
 /// Closes the overlay it was handed to, answering [value] to whoever opened
 /// it.
@@ -137,9 +138,11 @@ export const OverlayPageContext = createContext<(() => void) | null>(null);
 function PageFrame({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const { colors } = useAppTheme();
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}>
-      <OverlayPageContext.Provider value={onClose}>{children}</OverlayPageContext.Provider>
-    </View>
+    <ModalBox>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}>
+        <OverlayPageContext.Provider value={onClose}>{children}</OverlayPageContext.Provider>
+      </View>
+    </ModalBox>
   );
 }
 
@@ -148,15 +151,17 @@ function PageFrame({ children, onClose }: { children: ReactNode; onClose: () => 
 function DialogFrame({ children, dismissible, onDismiss }: { children: ReactNode; dismissible: boolean; onDismiss: () => void }) {
   const { width } = useWindowDimensions();
   return (
-    <Dialog
-      visible
-      dismissable={dismissible}
-      dismissableBackButton={dismissible}
-      onDismiss={onDismiss}
-      style={{ maxWidth: Math.min(560, width - 32), width: '100%', alignSelf: 'center' }}
-    >
-      {children}
-    </Dialog>
+    <ModalBox onEscape={dismissible ? onDismiss : undefined}>
+      <Dialog
+        visible
+        dismissable={dismissible}
+        dismissableBackButton={dismissible}
+        onDismiss={onDismiss}
+        style={{ maxWidth: Math.min(560, width - 32), width: '100%', alignSelf: 'center' }}
+      >
+        {children}
+      </Dialog>
+    </ModalBox>
   );
 }
 
@@ -165,36 +170,42 @@ function SheetFrame({ children, dismissible, onDismiss }: { children: ReactNode;
   const { width, height } = useWindowDimensions();
   const compact = width < Breakpoints.medium;
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <Pressable
-        accessibilityLabel="Close"
-        style={[StyleSheet.absoluteFill, { backgroundColor: colors.backdrop }]}
-        onPress={dismissible ? onDismiss : undefined}
-      />
-      <View
-        pointerEvents="box-none"
-        style={[StyleSheet.absoluteFill, { justifyContent: compact ? 'flex-end' : 'center', alignItems: 'center' }]}
-      >
+    <ModalBox onEscape={dismissible ? onDismiss : undefined}>
+      <View style={StyleSheet.absoluteFill}>
+        <Pressable
+          accessibilityLabel="Close"
+          accessibilityRole="button"
+          // Nothing to press when it may not be dismissed.
+          aria-hidden={!dismissible}
+          tabIndex={dismissible ? undefined : -1}
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.backdrop }]}
+          onPress={dismissible ? onDismiss : undefined}
+        />
         <View
-          style={{
-            width: compact ? '100%' : Math.min(640, width - 48),
-            maxHeight: height * (compact ? 0.92 : 0.86),
-            backgroundColor: colors.surfaceContainerLow,
-            borderTopLeftRadius: 28,
-            borderTopRightRadius: 28,
-            borderBottomLeftRadius: compact ? 0 : 28,
-            borderBottomRightRadius: compact ? 0 : 28,
-            overflow: 'hidden',
-          }}
+          pointerEvents="box-none"
+          style={[StyleSheet.absoluteFill, { justifyContent: compact ? 'flex-end' : 'center', alignItems: 'center' }]}
         >
-          {/* The drag handle, as a cue that this is a sheet. */}
-          <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 8 }}>
-            <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: colors.onSurfaceVariant, opacity: 0.4 }} />
+          <View
+            style={{
+              width: compact ? '100%' : Math.min(640, width - 48),
+              maxHeight: height * (compact ? 0.92 : 0.86),
+              backgroundColor: colors.surfaceContainerLow,
+              borderTopLeftRadius: 28,
+              borderTopRightRadius: 28,
+              borderBottomLeftRadius: compact ? 0 : 28,
+              borderBottomRightRadius: compact ? 0 : 28,
+              overflow: 'hidden',
+            }}
+          >
+            {/* The drag handle, as a cue that this is a sheet. */}
+            <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 8 }}>
+              <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: colors.onSurfaceVariant, opacity: 0.4 }} />
+            </View>
+            {children}
           </View>
-          {children}
         </View>
       </View>
-    </View>
+    </ModalBox>
   );
 }
 

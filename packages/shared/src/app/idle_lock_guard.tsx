@@ -125,7 +125,14 @@ function IdleLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   const screen = useRef<View>(null);
   useLayoutEffect(() => {
     if (Platform.OS !== 'web' || !screen.current) return;
-    return inertOutside(screen.current as unknown as HTMLElement);
+    const lock = screen.current as unknown as HTMLElement;
+    const undo = inertOutside(lock);
+    // Into the lock, so a screen reader says what happened. Unlocking puts
+    // the focus back where it was.
+    lock.tabIndex = -1;
+    lock.style.outline = 'none';
+    lock.focus({ preventScroll: true });
+    return undo;
   }, []);
 
   return (
