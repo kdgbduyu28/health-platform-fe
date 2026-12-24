@@ -9,6 +9,7 @@ import { ActivityIndicator, Button, PaperProvider, Text } from 'react-native-pap
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import './decorative_icons';
 import { isFullySignedIn } from '../auth/mfa';
 import { type AppRole, roleDisplayName, takesStaffCodes } from '../models/app_role';
 import { mapAsync } from '../queries/async_value';
@@ -258,7 +259,7 @@ function LoadingCover() {
   const { colors } = useAppTheme();
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }]}>
-      <ActivityIndicator />
+      <ActivityIndicator accessibilityLabel="Loading" />
     </View>
   );
 }

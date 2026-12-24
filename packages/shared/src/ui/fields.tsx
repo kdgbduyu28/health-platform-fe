@@ -62,6 +62,9 @@ export function TextField({
       <TextInput
         mode="outlined"
         label={label}
+        // Paper draws the label but does not tie it to the box: without this a
+        // screen reader finds a field with no name.
+        accessibilityLabel={label ?? placeholder}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -84,7 +87,8 @@ export function TextField({
           prefix != null ? (
             <TextInput.Affix text={prefix} />
           ) : icon != null ? (
-            <TextInput.Icon icon={icon} />
+            // Decoration: not a stop for the keyboard or a screen reader.
+            <TextInput.Icon icon={icon} aria-hidden tabIndex={-1} />
           ) : undefined
         }
         right={
@@ -591,18 +595,18 @@ function MonthGridDialog({
             {label}
           </Text>
           {years && (
-            <Button compact disabled={!canBackYear} onPress={() => setMonth(new Date(month.getFullYear() - 1, month.getMonth(), 1))}>
+            <Button compact accessibilityLabel="Previous year" disabled={!canBackYear} onPress={() => setMonth(new Date(month.getFullYear() - 1, month.getMonth(), 1))}>
               <Icon name="keyboard-double-arrow-left" size={22} color={canBackYear ? colors.primary : colors.onSurfaceDisabled} />
             </Button>
           )}
-          <Button compact disabled={!canBack} onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
+          <Button compact accessibilityLabel="Previous month" disabled={!canBack} onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
             <Icon name="chevron-left" size={22} color={canBack ? colors.primary : colors.onSurfaceDisabled} />
           </Button>
-          <Button compact disabled={!canNext} onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
+          <Button compact accessibilityLabel="Next month" disabled={!canNext} onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
             <Icon name="chevron-right" size={22} color={canNext ? colors.primary : colors.onSurfaceDisabled} />
           </Button>
           {years && (
-            <Button compact disabled={!canNextYear} onPress={() => setMonth(new Date(month.getFullYear() + 1, month.getMonth(), 1))}>
+            <Button compact accessibilityLabel="Next year" disabled={!canNextYear} onPress={() => setMonth(new Date(month.getFullYear() + 1, month.getMonth(), 1))}>
               <Icon name="keyboard-double-arrow-right" size={22} color={canNextYear ? colors.primary : colors.onSurfaceDisabled} />
             </Button>
           )}
@@ -626,7 +630,9 @@ function MonthGridDialog({
                   <Pressable
                     disabled={!on}
                     onPress={() => setPicked(d)}
-                    accessibilityLabel={d.toDateString()}
+                    accessibilityRole="button"
+                    // Holds the number as drawn ("9", not "09"), so saying it to voice control works.
+                    accessibilityLabel={d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
                     style={{
                       width: 36,
                       height: 36,

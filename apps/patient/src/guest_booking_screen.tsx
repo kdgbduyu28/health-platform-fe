@@ -294,7 +294,7 @@ export function GuestBookingScreen() {
           Change details or send a new code
         </Button>
       )}
-      <Text variant="bodySmall" style={{ marginTop: 16, color: colors.outline, lineHeight: 18 }}>
+      <Text variant="bodySmall" style={{ marginTop: 16, color: colors.onSurfaceVariant, lineHeight: 18 }}>
         By booking you agree that the clinic keeps your name and number to arrange your visit, as its Privacy Policy explains.
       </Text>
     </Page>

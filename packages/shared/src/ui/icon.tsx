@@ -8,6 +8,8 @@ export type { IconName };
 
 /// A Material icon. The apps name their icons in Material Icons' own names
 /// (`event-note`, `receipt-long`), as `@expo/vector-icons`' MaterialIcons has them.
+/// Hidden from screen readers, which would otherwise announce an unnamed image:
+/// the text or the button around the icon has to carry its meaning.
 export function Icon({
   name,
   size = 24,
@@ -19,7 +21,7 @@ export function Icon({
   color?: string;
   style?: StyleProp<TextStyle>;
 }) {
-  return <MaterialIcons name={name} size={size} color={color} style={style} />;
+  return <MaterialIcons name={name} size={size} color={color} style={style} aria-hidden />;
 }
 
 const materialGlyphs = MaterialIcons.glyphMap as Record<string, number>;
@@ -41,7 +43,7 @@ export function PaperIcon({
 }) {
   const style = direction === 'rtl' ? { transform: [{ scaleX: -1 }] } : undefined;
   if (name in materialGlyphs) {
-    return <MaterialIcons name={name as IconName} size={size} color={color} style={style} />;
+    return <MaterialIcons name={name as IconName} size={size} color={color} style={style} aria-hidden />;
   }
   return (
     <MaterialCommunityIcons
@@ -49,6 +51,7 @@ export function PaperIcon({
       size={size}
       color={color}
       style={style}
+      aria-hidden
     />
   );
 }

@@ -34,7 +34,7 @@ export function AsyncView<T>({
 export function Loading({ padded = false }: { padded?: boolean }) {
   return (
     <View style={padded ? { padding: 48, alignItems: 'center' } : { flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <ActivityIndicator />
+      <ActivityIndicator accessibilityLabel="Loading" />
     </View>
   );
 }

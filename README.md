@@ -33,6 +33,17 @@ npm run typecheck
 npm test
 ```
 
+Browser and accessibility tests (Playwright and axe, in `e2e/`) run in CI. They
+build the patient and assistant apps against an address nothing answers, and
+stand in for Supabase inside the browser; a request to any other host fails the
+test. To run them here (the first line downloads a browser):
+
+```sh
+npx playwright install chromium
+npm run test:e2e:build
+npm run test:e2e
+```
+
 ## Build and deploy
 
 Build all four apps and deploy them to Cloudflare Pages:

@@ -236,6 +236,7 @@ function PinPad({
           <Pressable
             onPress={opts.onPress}
             disabled={busy || opts.onPress == null}
+            accessibilityRole="button"
             accessibilityLabel={opts.backspace ? 'Delete' : label}
             style={({ pressed }) => ({
               flex: 1,

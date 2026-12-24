@@ -91,7 +91,7 @@ export function TwoStepChallengeScreen() {
           Use a different account
         </Button>
         <Gap size={16} />
-        <Text variant="bodySmall" style={{ textAlign: 'center', color: colors.outline, lineHeight: 18 }}>
+        <Text variant="bodySmall" style={{ textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 18 }}>
           {`Lost your phone? Email ${supportEmail} from your account's email address. Two-step sign-in is turned off for you once we have checked it is you.`}
         </Text>
       </View>

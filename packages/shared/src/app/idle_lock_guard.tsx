@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, ScrollView, StyleSheet, View } from 'react-native';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AppState, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, Portal, Text } from 'react-native-paper';
 
 import { isFullySignedIn } from '../auth/mfa';
@@ -12,6 +12,7 @@ import { useAuthState, useCurrentUser, useCurrentUserId, useKiosk, usePasswordRe
 import { preferences, usePreference } from '../state/preferences';
 import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
+import { inertOutside } from './inert_outside';
 
 /// Locks a staff app nobody has used for a while (see state/idle_lock), and
 /// signs it out after much longer. Wraps everything the app draws; the lock
@@ -119,9 +120,22 @@ function IdleLockScreen({ onUnlocked }: { onUnlocked: () => void }) {
     enabled: uid != null,
   });
 
+  // The records beneath are still on the page, so take them out of reach of
+  // the keyboard and screen readers too, not only out of sight.
+  const screen = useRef<View>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web' || !screen.current) return;
+    return inertOutside(screen.current as unknown as HTMLElement);
+  }, []);
+
   return (
     <View
+      ref={screen}
       accessibilityViewIsModal
+      // The web ignores the line above, so say it in ARIA as well.
+      role="dialog"
+      aria-modal
+      aria-label="Locked"
       style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>

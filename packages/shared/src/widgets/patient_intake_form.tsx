@@ -367,7 +367,11 @@ export function PatientIntakeForm({
             </Text>
             <Text style={{ color: colors.onSurfaceVariant }}>For a child, or someone who cannot answer for themself</Text>
           </View>
-          <Switch value={byGuardian} onValueChange={setByGuardian} />
+          <Switch
+            accessibilityLabel="A parent or guardian is filling this in"
+            value={byGuardian}
+            onValueChange={setByGuardian}
+          />
         </Pressable>
       </AppCard>
       {byGuardian && (
@@ -413,6 +417,7 @@ export function PatientIntakeForm({
         <TextInput
           mode="outlined"
           label={`${w('Your birthday', 'Birthday')} *`}
+          accessibilityLabel={`${w('Your birthday', 'Birthday')} *`}
           placeholder="MM/DD/YYYY"
           value={t.dob}
           onChangeText={(v) => set('dob')(maskDob(v))}
@@ -602,10 +607,15 @@ export function PatientIntakeForm({
           }}
           style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}
         >
-          <Checkbox.Android status={consent ? 'checked' : 'unchecked'} onPress={() => {
-            setConsent((c) => !c);
-            clear('consent');
-          }} />
+          <Checkbox.Android
+            accessibilityLabel={consentText(clinicName, holding, byGuardian)}
+            aria-checked={consent}
+            status={consent ? 'checked' : 'unchecked'}
+            onPress={() => {
+              setConsent((c) => !c);
+              clear('consent');
+            }}
+          />
           <Text variant="bodyLarge" style={{ flex: 1, paddingTop: 6 }}>
             {consentText(clinicName, holding, byGuardian)}
           </Text>
@@ -635,7 +645,7 @@ export function PatientIntakeForm({
       {/* In a box of its own: on the web a ProgressBar grows to its parent's
           height, which here is the whole form's. */}
       <View style={{ height: 4 }}>
-        <ProgressBar progress={(index + 1) / steps.length} style={{ height: 4 }} />
+        <ProgressBar accessibilityLabel={`Step ${index + 1} of ${steps.length}`} progress={(index + 1) / steps.length} style={{ height: 4 }} />
       </View>
       <ScrollView ref={scroll} scrollEnabled={!drawing} style={{ flex: 1 }} contentContainerStyle={{ padding: 24, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center' }}>
@@ -701,7 +711,8 @@ function SectionLabel({ text }: { text: string }) {
 
 function Question({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <View style={{ marginBottom: 20 }}>
+    // A group named by its question: "Yes" and "No" alone say nothing.
+    <View role="group" aria-label={label} style={{ marginBottom: 20 }}>
       <Text style={{ fontSize: 16 }}>{label}</Text>
       <Gap size={8} />
       {children}
@@ -727,6 +738,7 @@ function ChoiceField<T extends string | boolean>({
         {options.map(([v, label]) => (
           <Button
             key={String(v)}
+            accessibilityLabel={value === v ? `${label}, selected` : label}
             mode={value === v ? 'contained' : 'outlined'}
             icon={value === v ? 'check' : undefined}
             style={{ flex: 1 }}

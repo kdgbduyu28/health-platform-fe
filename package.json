@@ -15,9 +15,11 @@
     "web:admin": "npm run web -w @health/admin",
     "build:web": "./scripts/release.sh --no-deploy",
     "release": "./scripts/release.sh",
-    "typecheck": "tsc -p packages/shared && tsc -p apps/patient && tsc -p apps/doctor && tsc -p apps/assistant && tsc -p apps/admin",
+    "typecheck": "tsc -p packages/shared && tsc -p apps/patient && tsc -p apps/doctor && tsc -p apps/assistant && tsc -p apps/admin && tsc -p e2e",
     "lint": "eslint .",
-    "test": "TZ=Asia/Manila vitest run"
+    "test": "TZ=Asia/Manila vitest run",
+    "test:e2e:build": "node e2e/build.mjs",
+    "test:e2e": "playwright test"
   },
   "overrides": {
     "react": "19.2.3",
@@ -27,6 +29,9 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.4",
     "@types/react": "~19.2.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~57.0.2",

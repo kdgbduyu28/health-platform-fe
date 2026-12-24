@@ -401,6 +401,8 @@ export function PoliciesBox({
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Checkbox.Android
+          accessibilityLabel={`I agree to the ${termsAndConditions.title} and have read the ${privacyPolicy.title}`}
+          aria-checked={value}
           status={value ? 'checked' : 'unchecked'}
           onPress={() => onChange(!value)}
           disabled={disabled}
