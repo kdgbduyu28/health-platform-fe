@@ -1,9 +1,9 @@
 import { AuthError } from '@supabase/supabase-js';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
-import { ActivityIndicator, Button, Checkbox, FAB, HelperText, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Checkbox, FAB, Text } from 'react-native-paper';
 
 import { HumanCheck, useHumanCheck } from '../captcha/human_check';
 import { type DemoLogin, demoLoginsEnabled, demoLoginsFor, demoPassword } from '../config/demo_logins';
@@ -19,7 +19,10 @@ import { preferences } from '../state/preferences';
 import { ClinicMark } from '../theme/brand';
 import { useAppTheme, withAlpha } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { FieldMessage, fieldAria } from '../ui/field_message';
 import { TextField, useForm } from '../ui/fields';
+import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { Gap, ListTile } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -94,6 +97,7 @@ function SignInForm({ initialSignUp }: { initialSignUp: boolean }) {
     if (busy) return;
     if (isSignUp && !agreed) {
       setAgreedError('Tick the box to agree to the Terms and Conditions');
+      focusFirstInvalid();
       return;
     }
     setBusy(true);
@@ -268,7 +272,7 @@ function SignInForm({ initialSignUp }: { initialSignUp: boolean }) {
           {notice != null && (
             <>
               <Gap size={16} />
-              <Banner text={notice} color={colors.primary} icon="info-outline" />
+              <Banner role="status" text={notice} color={colors.primary} icon="info-outline" />
             </>
           )}
           <HumanCheck controller={check} action={isSignUp ? 'sign-up' : 'sign-in'} alwaysVisible={showCheck} />
@@ -333,7 +337,7 @@ function DemoLoginsSheet({ logins, close }: { logins: DemoLogin[]; close: Close<
   return (
     <View style={{ paddingBottom: 16 }}>
       <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-        <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
           Demo logins
         </Text>
         <Text style={{ marginTop: 4, fontSize: 13, color: colors.onSurfaceVariant }}>
@@ -360,7 +364,7 @@ function Header({ appName, clinic }: { appName: string; clinic: Clinic | null })
     <View style={{ alignItems: 'center' }}>
       <ClinicMark clinic={clinic} size={72} />
       <Gap size={16} />
-      <Text variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
+      <Text {...headingLevel(1)} variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
         {clinic == null ? 'Sign in to your clinic' : `Sign in to ${clinic.name}`}
       </Text>
       <Gap size={8} />
@@ -388,6 +392,7 @@ export function PoliciesBox({
 }) {
   const { colors } = useAppTheme();
   const router = useRouter();
+  const messageId = useId();
   const link = (document: LegalDocument) => (
     <Text
       onPress={() => router.push(`/${document.id}` as never)}
@@ -403,6 +408,7 @@ export function PoliciesBox({
         <Checkbox.Android
           accessibilityLabel={`I agree to the ${termsAndConditions.title} and have read the ${privacyPolicy.title}`}
           aria-checked={value}
+          {...fieldAria(messageId, error)}
           status={value ? 'checked' : 'unchecked'}
           onPress={() => onChange(!value)}
           disabled={disabled}
@@ -411,11 +417,7 @@ export function PoliciesBox({
           I agree to the {link(termsAndConditions)} and have read the {link(privacyPolicy)}
         </Text>
       </View>
-      {error != null && (
-        <HelperText type="error" visible>
-          {error}
-        </HelperText>
-      )}
+      <FieldMessage id={messageId} error={error} />
     </View>
   );
 }
@@ -432,9 +434,10 @@ function OrDivider() {
   );
 }
 
-function Banner({ text, color, icon }: { text: string; color: string; icon: IconName }) {
+function Banner({ text, color, icon, role = 'alert' }: { text: string; color: string; icon: IconName; role?: 'alert' | 'status' }) {
   return (
     <View
+      role={role}
       style={{
         flexDirection: 'row',
         alignItems: 'flex-start',

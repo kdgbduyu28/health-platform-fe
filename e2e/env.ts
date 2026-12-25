@@ -4,7 +4,7 @@
 export const host = '127.0.0.1';
 
 /// The apps under test, and the port each is served on.
-export const ports = { patient: 4311, assistant: 4312 };
+export const ports = { patient: 4311, assistant: 4312, doctor: 4313, admin: 4314 };
 
 export const supabaseUrl = `http://${host}:54399`;
 

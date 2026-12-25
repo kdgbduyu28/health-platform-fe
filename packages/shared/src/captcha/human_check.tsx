@@ -235,7 +235,7 @@ export function HumanCheck({
       {state.error != null && (
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 8 }}>
           <Icon name="shield" size={18} color={colors.error} />
-          <Text style={{ flex: 1, color: colors.error, fontSize: 13 }}>{state.error}</Text>
+          <Text role="alert" style={{ flex: 1, color: colors.error, fontSize: 13 }}>{state.error}</Text>
           <Button onPress={() => setAttempt((a) => a + 1)}>Retry</Button>
         </View>
       )}

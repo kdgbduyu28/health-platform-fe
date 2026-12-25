@@ -1,4 +1,4 @@
-import { ClinicTitle, useAppTheme, useRailShowsClinic } from '@health/shared';
+import { ClinicTitle, useAppTheme, useRailShowsClinic, headingLevel } from '@health/shared';
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
 
@@ -14,17 +14,17 @@ export function ClinicPageTitle({ label }: { label: string }) {
   // tab's name is the title.
   if (useRailShowsClinic()) {
     return (
-      <Text variant="titleLarge" numberOfLines={1} style={{ fontWeight: '600' }}>
+      <Text {...headingLevel(1)} variant="titleLarge" numberOfLines={1} style={{ fontWeight: '600' }}>
         {label}
       </Text>
     );
   }
   return (
     <View>
-      <Text variant="labelMedium" style={{ color: colors.onSurfaceVariant }}>
+      <Text {...headingLevel(1)} variant="labelMedium" style={{ color: colors.onSurfaceVariant }}>
         {label}
       </Text>
-      <ClinicTitle markSize={20} />
+      <ClinicTitle markSize={20} isHeading={false} />
     </View>
   );
 }

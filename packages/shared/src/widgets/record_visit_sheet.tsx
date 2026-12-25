@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, ProgressBar, SegmentedButtons, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, ProgressBar, Text } from 'react-native-paper';
 
 import type { Doctor } from '../models/doctor';
 import type { Patient } from '../models/patient';
@@ -12,7 +12,9 @@ import { invalidatePatientLists, useDoctors, usePatientSearch, useServices } fro
 import { useCurrentClinicId } from '../queries/clinic';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { Segmented } from '../ui/choice';
 import { SelectField, TextField, useDatePicker, useTimePicker } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { AppCard, ListTile } from '../ui/kit';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
@@ -118,7 +120,8 @@ function RecordVisitSheet({ patient: given, close }: { patient: Patient | null; 
   /// file splits their history in two.
   const patientPicker = () => {
     const header = (
-      <SegmentedButtons
+      <Segmented
+        label="Patient"
         value={isNew ? 'new' : 'file'}
         onValueChange={(v) => setIsNew(v === 'new')}
         buttons={[
@@ -201,7 +204,7 @@ function RecordVisitSheet({ patient: given, close }: { patient: Patient | null; 
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Manually add visit
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>
@@ -282,7 +285,7 @@ function RecordVisitSheet({ patient: given, close }: { patient: Patient | null; 
           onChangeText={setOtherService}
         />
       )}
-      {error != null && <Text style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
       <Button mode="contained" disabled={!canSave} onPress={save} style={{ marginTop: 20 }} contentStyle={{ height: 52 }}>
         {busy ? <ActivityIndicator size={20} /> : 'Add visit'}
       </Button>

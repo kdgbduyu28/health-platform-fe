@@ -15,6 +15,7 @@ import {
   useOverlay,
   useRepository,
   withAlpha,
+  headingLevel,
 } from '@health/shared';
 import { ScrollView, View } from 'react-native';
 import { Appbar, Button, Text } from 'react-native-paper';
@@ -58,7 +59,7 @@ export function ProfileScreen() {
           >
             <Text style={{ fontSize: 32, fontWeight: '700', color: on }}>{initials}</Text>
           </View>
-          <Text variant="titleLarge" style={{ marginTop: 8, color: on, fontWeight: '700' }}>
+          <Text {...headingLevel(1)} variant="titleLarge" style={{ marginTop: 8, color: on, fontWeight: '700' }}>
             {displayName}
           </Text>
           <Text style={{ color: withAlpha(on, 200 / 255), fontSize: 13 }}>{clinic?.name ?? ''}</Text>

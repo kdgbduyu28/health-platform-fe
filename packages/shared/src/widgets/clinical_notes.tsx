@@ -169,7 +169,7 @@ function SignedFooter({ note, onAdd }: { note: ClinicalNote; onAdd: (body: strin
             value={draft}
             onChangeText={setDraft}
           />
-          {error != null && <Text style={{ marginTop: 8, color: colors.error, fontSize: 13 }}>{error}</Text>}
+          {error != null && <Text role="alert" style={{ marginTop: 8, color: colors.error, fontSize: 13 }}>{error}</Text>}
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
             <Button disabled={busy} onPress={() => setAdding(false)}>
               Cancel
@@ -295,7 +295,7 @@ export function NoteCard({
       ) : editing ? (
         <>
           <TextField value={draft} onChangeText={setDraft} autoFocus multiline minLines={3} placeholder={hint} autoCapitalize="sentences" />
-          {error != null && <Text style={{ marginTop: 8, color: colors.error, fontSize: 13 }}>{error}</Text>}
+          {error != null && <Text role="alert" style={{ marginTop: 8, color: colors.error, fontSize: 13 }}>{error}</Text>}
           <View style={{ marginTop: 8, alignItems: 'flex-end' }}>
             <Button mode="contained" disabled={busy} onPress={save}>
               {busy ? <ActivityIndicator size={18} /> : 'Save'}

@@ -10,6 +10,7 @@ import type { Doctor } from '../models/doctor';
 import { useAppointmentActions, usePastAppointments } from '../queries/appointments';
 import { useAppTheme, useReadable, withAlpha } from '../theme/clinic_theme';
 import { ErrorView, describeError } from '../ui/async_view';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, EmptyState, GradientBox } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
@@ -201,7 +202,7 @@ export function VisitHeader({ appointment: a, who }: { appointment: Appointment;
       <View style={{ alignSelf: 'flex-start', backgroundColor: colors.surface, borderRadius: 20 }}>
         <StatusBadge status={a.status} />
       </View>
-      <Text variant="headlineSmall" style={{ marginTop: 12, color: on, fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="headlineSmall" style={{ marginTop: 12, color: on, fontWeight: '700' }}>
         {a.service}
       </Text>
       {who != null && (

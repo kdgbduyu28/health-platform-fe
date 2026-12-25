@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, SegmentedButtons, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 import { ContentWidth } from '../app/adaptive';
 import { toCsv, parseCsv } from '../import_export/csv';
@@ -15,6 +15,8 @@ import { useImportBatches } from '../queries/misc';
 import { useCurrentUserId, useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { Segmented } from '../ui/choice';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, ListTile } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
@@ -111,7 +113,8 @@ export function ImportExportScreen() {
 
   return (
     <Page title="Import & export" maxWidth={ContentWidth.form} back="/patients">
-      <SegmentedButtons
+      <Segmented
+        label="What to import or export"
         value={kind}
         onValueChange={(v) => !exporting && setKind(v as ImportKind)}
         buttons={kinds.map((k) => ({ value: k, label: importKindMeta[k].label, disabled: exporting }))}
@@ -166,7 +169,7 @@ export function ImportExportScreen() {
           )}
         </Button>
       </Section>
-      <Text variant="titleMedium" style={{ marginTop: 24, marginBottom: 8 }}>
+      <Text {...headingLevel(2)} variant="titleMedium" style={{ marginTop: 24, marginBottom: 8 }}>
         Recent imports
       </Text>
       <AsyncView value={batches} padded onRetry={() => void qc.invalidateQueries({ queryKey: ['importBatches'] })}>
@@ -192,7 +195,7 @@ function Section({ icon, title, children }: { icon: IconName; title: string; chi
     <AppCard padding={16}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <Icon name={icon} color={colors.primary} />
-        <Text variant="titleMedium">{title}</Text>
+        <Text {...headingLevel(2)} variant="titleMedium">{title}</Text>
       </View>
       {children}
     </AppCard>

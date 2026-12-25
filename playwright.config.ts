@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { appUrl } from './e2e/env';
+import { appUrl, ports } from './e2e/env';
 
 const ci = !!process.env.CI;
 
@@ -28,7 +28,7 @@ export default defineConfig({
     },
     trace: 'retain-on-failure',
   },
-  webServer: (['patient', 'assistant'] as const).map((app) => ({
+  webServer: (Object.keys(ports) as (keyof typeof ports)[]).map((app) => ({
     command: `node e2e/serve.mjs ${app}`,
     url: appUrl(app),
     reuseExistingServer: false,

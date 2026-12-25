@@ -25,11 +25,14 @@ import {
   useRoster,
   useTimePicker,
   workingHoursOf,
+  ChoiceChip,
+  focusFirstInvalid,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Chip, Text } from 'react-native-paper';
+import { Button, Text } from 'react-native-paper';
 
 import { EditorDialog, SwitchRow, Tag } from './roster_widgets';
 
@@ -131,7 +134,10 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
       specialty: specialty.trim() === '' ? 'Enter a specialty' : undefined,
     };
     setFieldErrors(errs);
-    if (errs.name != null || errs.specialty != null) return;
+    if (errs.name != null || errs.specialty != null) {
+      focusFirstInvalid();
+      return;
+    }
     if (weekdays.size === 0 && active) {
       setError('Pick at least one working day.');
       return;
@@ -180,7 +186,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
           edit, or adds them from a visit. */}
       {!isNew && (
         <>
-          <Text variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
+          <Text {...headingLevel(3)} variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
             Licence numbers
           </Text>
           <TextField label="PRC licence no." value={prc} onChangeText={setPrc} maxLength={40} />
@@ -195,7 +201,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
           </View>
         </>
       )}
-      <Text variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
+      <Text {...headingLevel(3)} variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
         Working days
       </Text>
       <Wrap spacing={6} runSpacing={6} align="flex-start">
@@ -203,7 +209,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
           const d = i + 1;
           const on = weekdays.has(d);
           return (
-            <Chip
+            <ChoiceChip
               key={d}
               mode="outlined"
               selected={on}
@@ -216,11 +222,11 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
               }}
             >
               {label}
-            </Chip>
+            </ChoiceChip>
           );
         })}
       </Wrap>
-      <Text variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
+      <Text {...headingLevel(3)} variant="titleSmall" style={{ marginTop: 20, marginBottom: 8 }}>
         Hours
       </Text>
       {keepIrregular && (
@@ -260,7 +266,7 @@ function DoctorEditor({ doctor, close }: { doctor: Doctor | null; close: (saved?
           />
         </View>
       )}
-      {error != null && <Text style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
     </EditorDialog>
   );
 }

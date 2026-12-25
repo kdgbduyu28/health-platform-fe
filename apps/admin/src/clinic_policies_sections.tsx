@@ -9,6 +9,8 @@ import {
   useAppTheme,
   useOverlay,
   useRepository,
+  DialogTitle,
+  headingLevel,
 } from '@health/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -94,7 +96,7 @@ function SmsLogSheet({ clinic, close }: { clinic: Clinic; close: () => void }) {
   const statusColor = { sent: colors.primary, failed: colors.error, queued: colors.outline, sending: colors.outline };
   return (
     <View style={{ padding: 16, gap: 8 }}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Texts sent
       </Text>
       {log.isLoading && <Text style={{ color: colors.onSurfaceVariant }}>Loading…</Text>}
@@ -232,7 +234,7 @@ function ResolveDialog({ request, close }: { request: PrivacyRequest; close: (do
   };
   return (
     <>
-      <Dialog.Title>{`${request.requesterName}'s request`}</Dialog.Title>
+      <DialogTitle>{`${request.requesterName}'s request`}</DialogTitle>
       <Dialog.Content>
         <Text style={{ lineHeight: 20 }}>
           They asked for their account and data to be deleted

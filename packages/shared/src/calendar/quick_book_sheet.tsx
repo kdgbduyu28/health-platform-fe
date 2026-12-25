@@ -13,6 +13,7 @@ import { useCurrentClinicId } from '../queries/clinic';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { SelectField, useDatePicker, useTimePicker } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 import { addDays, addMinutes, startOfDay } from '../util/dates';
@@ -106,7 +107,7 @@ function QuickBookSheet({
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         New appointment
       </Text>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
@@ -155,7 +156,11 @@ function QuickBookSheet({
       <PatientChooser value={chosen} onChange={setChosen} />
       {check?.blocking.map((b) => <NoticeLine key={b} text={b} icon="block" color={colors.error} />)}
       {check?.warnings.map((w) => <NoticeLine key={w} text={w} icon="info-outline" color={colors.tertiary} />)}
-      {error != null && <NoticeLine text={error} icon="error-outline" color={colors.error} />}
+      {error != null && (
+        <View role="alert">
+          <NoticeLine text={error} icon="error-outline" color={colors.error} />
+        </View>
+      )}
       <Button mode="contained" disabled={!canSave} onPress={save} style={{ marginTop: 20 }} contentStyle={{ height: 52 }}>
         {busy ? <ActivityIndicator size={20} /> : 'Book'}
       </Button>

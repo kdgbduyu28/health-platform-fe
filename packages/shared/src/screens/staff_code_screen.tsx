@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
@@ -11,6 +11,8 @@ import { useCurrentUser, useCurrentUserId, usePlatform } from '../state/platform
 import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Gap, ListTile } from '../ui/kit';
 import { Page } from '../ui/page';
@@ -37,6 +39,7 @@ export function StaffCodeScreen({ close }: { close?: () => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const errorId = useId();
   const [notice, setNotice] = useState<string | null>(null);
 
   const submit = async () => {
@@ -44,6 +47,7 @@ export function StaffCodeScreen({ close }: { close?: () => void }) {
     const value = code.trim();
     if (value === '') {
       setError('Enter the staff code from your clinic.');
+      focusFirstInvalid();
       return;
     }
     setBusy(true);
@@ -86,7 +90,7 @@ export function StaffCodeScreen({ close }: { close?: () => void }) {
         <ClinicMark clinic={isGate ? brand : null} size={72} />
       </View>
       <Gap size={24} />
-      <Text variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
+      <Text {...headingLevel(isGate ? 1 : 2)} variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
         {isGate ? 'Join your clinic' : 'Join another clinic'}
       </Text>
       <Gap size={8} />
@@ -95,9 +99,9 @@ export function StaffCodeScreen({ close }: { close?: () => void }) {
         before you can see anything.
       </Text>
       <Gap size={28} />
-      <CodeInput value={code} onChange={setCode} onSubmit={submit} placeholder="STAFF CODE" autoFocus={requests.length === 0} />
-      {error != null && <Text style={{ marginTop: 12, textAlign: 'center', color: colors.error }}>{error}</Text>}
-      {notice != null && <Text style={{ marginTop: 12, textAlign: 'center', color: colors.primary }}>{notice}</Text>}
+      <CodeInput value={code} onChange={setCode} onSubmit={submit} placeholder="STAFF CODE" autoFocus={requests.length === 0} error={error} errorId={errorId} />
+      {error != null && <Text nativeID={errorId} role="alert" style={{ marginTop: 12, textAlign: 'center', color: colors.error }}>{error}</Text>}
+      {notice != null && <Text role="status" style={{ marginTop: 12, textAlign: 'center', color: colors.primary }}>{notice}</Text>}
       <Gap size={20} />
       <Button mode="contained" onPress={submit} disabled={busy} contentStyle={{ height: 52 }}>
         {busy ? <ActivityIndicator size={20} /> : 'Send request'}
@@ -105,7 +109,7 @@ export function StaffCodeScreen({ close }: { close?: () => void }) {
       {requests.length > 0 && (
         <>
           <Gap size={32} />
-          <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+          <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
             Your requests
           </Text>
           <Gap size={8} />

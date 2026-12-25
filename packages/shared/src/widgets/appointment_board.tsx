@@ -11,6 +11,7 @@ import { useCanSeeClinicalNotes } from '../queries/clinical';
 import { preferences, usePreference } from '../state/preferences';
 import { useAppRole } from '../state/platform';
 import { useAppTheme, useReadable, withAlpha } from '../theme/clinic_theme';
+import { headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { AppCard, Tabs } from '../ui/kit';
 import { StatusBadge, useStatusActions } from './appointment_bits';
@@ -214,7 +215,7 @@ function Lane({
       {wide && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8 }}>
           <Icon name={statusMeta[columnMeta[column].tone].icon} size={18} color={tone} />
-          <Text variant="titleSmall" style={{ flex: 1, fontWeight: '700' }}>
+          <Text {...headingLevel(2)} variant="titleSmall" style={{ flex: 1, fontWeight: '700' }}>
             {columnMeta[column].label}
           </Text>
           <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: withAlpha(tone, 30 / 255) }}>

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
-import { ActivityIndicator, Button, Chip, Dialog, ProgressBar, Switch, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Dialog, ProgressBar, Switch, Text } from 'react-native-paper';
 
 import type { Appointment } from '../models/appointment';
 import {
@@ -21,7 +21,9 @@ import { useCanSeeClinicalNotes } from '../queries/clinical';
 import { useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
 import { DateField, TextField } from '../ui/fields';
+import { DialogTitle } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { type Close, useOverlay } from '../ui/overlay';
 import { Page } from '../ui/page';
@@ -257,14 +259,14 @@ function UploadDialog({ patient, appointment, file, close }: { patient: Patient;
 
   return (
     <>
-      <Dialog.Title>Add to {patient.name}&apos;s chart</Dialog.Title>
+      <DialogTitle>Add to {patient.name}&apos;s chart</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         <Text style={{ color: colors.onSurfaceVariant }}>{`${file.name} · ${formatBytes(file.size)}`}</Text>
         <KindChips value={kind} onChange={setKind} />
         <TextField label="Caption (optional)" placeholder="Periapical, tooth 36" value={caption} onChangeText={setCaption} maxLength={500} />
         <DateField label="Taken on" value={takenOn} onChange={setTakenOn} max={new Date()} />
         <SharedSwitch value={shared} onChange={setShared} />
-        {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
       </Dialog.Content>
       <Dialog.Actions>
         <Button disabled={busy} onPress={() => close(false)}>
@@ -302,13 +304,13 @@ function EditDialog({ attachment: a, close }: { attachment: ChartAttachment; clo
 
   return (
     <>
-      <Dialog.Title>Edit file</Dialog.Title>
+      <DialogTitle>Edit file</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         <KindChips value={kind} onChange={setKind} />
         <TextField label="Caption" value={caption} onChangeText={setCaption} maxLength={500} />
         <DateField label="Taken on" value={takenOn} onChange={setTakenOn} max={new Date()} />
         <SharedSwitch value={shared} onChange={setShared} />
-        {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
       </Dialog.Content>
       <Dialog.Actions>
         <Button onPress={() => close(false)}>Cancel</Button>
@@ -324,9 +326,9 @@ function KindChips({ value, onChange }: { value: AttachmentKind; onChange: (k: A
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {attachmentKinds.map((k) => (
-        <Chip key={k} mode="outlined" selected={value === k} showSelectedCheck onPress={() => onChange(k)}>
+        <ChoiceChip key={k} mode="outlined" selected={value === k} showSelectedCheck onPress={() => onChange(k)}>
           {attachmentKindMeta[k].label}
-        </Chip>
+        </ChoiceChip>
       ))}
     </View>
   );
@@ -340,7 +342,7 @@ function SharedSwitch({ value, onChange }: { value: boolean; onChange: (v: boole
         <Text>Share with the patient</Text>
         <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>They see it in their app under X-rays & photos.</Text>
       </View>
-      <Switch value={value} onValueChange={onChange} />
+      <Switch accessibilityLabel="Share with the patient" value={value} onValueChange={onChange} />
     </View>
   );
 }

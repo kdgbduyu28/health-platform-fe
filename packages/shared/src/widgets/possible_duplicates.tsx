@@ -4,6 +4,7 @@ import { Button, Dialog, Text } from 'react-native-paper';
 import { type PossibleDuplicate, duplicateReasonText } from '../models/desk';
 import type { Patient } from '../models/patient';
 import { useAppTheme } from '../theme/clinic_theme';
+import { DialogTitle } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { ListTile } from '../ui/kit';
 import type { Close } from '../ui/overlay';
@@ -57,7 +58,7 @@ export function PossibleDuplicateTiles({
 export function DuplicateDialog({ matches, close }: { matches: PossibleDuplicate[]; close: Close<Patient | 'new'> }) {
   return (
     <>
-      <Dialog.Title>Already a patient?</Dialog.Title>
+      <DialogTitle>Already a patient?</DialogTitle>
       <Dialog.Content>
         <Text>
           {matches.length === 1 ? 'This chart looks' : 'These charts look'} like the same person. Two charts split a patient&apos;s history, so check before adding

@@ -44,6 +44,7 @@ import { preferences, textSizeMeta, usePreference } from '../state/preferences';
 import { ClinicMark } from '../theme/brand';
 import { buildClinicTheme, useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, ErrorView } from '../ui/async_view';
+import { headingLevel } from '../ui/heading';
 import { PaperIcon } from '../ui/icon';
 import { OverlayHost } from '../ui/overlay';
 import type { ErrorReporter } from '../platform/error_reporter';
@@ -373,7 +374,7 @@ export function MessageScreen({ mark, title, body, children }: { mark: ReactNode
     >
       <View style={{ width: '100%', maxWidth: 420, alignSelf: 'center', alignItems: 'stretch' }}>
         <View style={{ alignItems: 'center' }}>{mark}</View>
-        <Text variant="headlineSmall" style={{ marginTop: 24, textAlign: 'center', fontWeight: '700' }}>
+        <Text {...headingLevel(1)} variant="headlineSmall" style={{ marginTop: 24, textAlign: 'center', fontWeight: '700' }}>
           {title}
         </Text>
         <Text style={{ marginTop: 12, textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 20 }}>{body}</Text>

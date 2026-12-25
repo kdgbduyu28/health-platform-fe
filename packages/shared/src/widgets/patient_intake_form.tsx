@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
-import { useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { ActivityIndicator, Button, Checkbox, Chip, HelperText, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
+import { useId, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Button, Checkbox, ProgressBar, Switch, Text, TextInput } from 'react-native-paper';
 
 import type { Patient } from '../models/patient';
 import {
@@ -23,10 +23,15 @@ import {
 import { type SignaturePoint, signaturePath } from '../models/signature';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
+import { FieldMessage, fieldAria, groupAria } from '../ui/field_message';
 import { TextField, useDatePicker } from '../ui/fields';
+import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Gap } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
+import { PressedState } from '../ui/pressed_state';
 import { formatDay } from '../util/dates';
 import { SignaturePad } from './signature_pad';
 
@@ -170,6 +175,8 @@ export function PatientIntakeForm({
   /// A finger is on the signature pad: the page must not scroll under it.
   const [drawing, setDrawing] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<ErrorKey, string | null>>>({});
+  const dobMessageId = useId();
+  const consentMessageId = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -234,7 +241,9 @@ export function PatientIntakeForm({
       required('signedName');
     }
     setErrors(e);
-    return Object.values(e).every((v) => !v);
+    const ok = Object.values(e).every((v) => !v);
+    if (!ok) focusFirstInvalid();
+    return ok;
   };
 
   const submission = (): IntakeSubmission => {
@@ -382,7 +391,7 @@ export function PatientIntakeForm({
             capitalize: 'words',
             autoComplete: holding ? 'name' : undefined,
           })}
-          <Question label={holding ? "You are the patient's" : "They are the patient's"}>
+          <Question label={holding ? "You are the patient's" : "They are the patient's"} error={errors.gRelationship}>
             <ChoiceField
               value={gRelationship}
               options={guardianRelationships.map((r) => [r, guardianRelationshipLabel[r]] as const)}
@@ -390,7 +399,6 @@ export function PatientIntakeForm({
                 setGRelationship(v);
                 clear('gRelationship');
               }}
-              error={errors.gRelationship}
             />
           </Question>
           {field('gPhone', holding ? 'Your mobile number' : 'Their mobile number', {
@@ -423,6 +431,7 @@ export function PatientIntakeForm({
           onChangeText={(v) => set('dob')(maskDob(v))}
           keyboardType="number-pad"
           error={!!errors.dob}
+          {...fieldAria(dobMessageId, errors.dob)}
           outlineColor="transparent"
           outlineStyle={{ borderRadius: 12 }}
           style={{ backgroundColor: colors.surfaceContainerHighest }}
@@ -443,13 +452,9 @@ export function PatientIntakeForm({
             />
           }
         />
-        {errors.dob ? (
-          <HelperText type="error" visible>
-            {errors.dob}
-          </HelperText>
-        ) : null}
+        <FieldMessage id={dobMessageId} error={errors.dob} />
       </View>
-      <Question label="Sex">
+      <Question label="Sex" error={errors.sex}>
         <ChoiceField
           value={sex}
           options={sexes.map((s) => [s, sexLabel[s]] as const)}
@@ -457,7 +462,6 @@ export function PatientIntakeForm({
             setSex(v);
             clear('sex');
           }}
-          error={errors.sex}
         />
       </Question>
       {field('occupation', 'Occupation', { capitalize: 'sentences' })}
@@ -493,7 +497,7 @@ export function PatientIntakeForm({
       {field('reason', w('What brings you in today?', 'Reason for visit'), { capitalize: 'sentences', lines: 2 })}
       {isDental && field('lastDental', 'Last dental visit', { hint: 'e.g. about a year ago', capitalize: 'sentences' })}
       {field('physician', w('Your regular doctor (if any)', 'Physician (if any)'), { capitalize: 'words' })}
-      <Question label={w('Are you being treated by a doctor right now?', "Under a doctor's treatment now?")}>
+      <Question label={w('Are you being treated by a doctor right now?', "Under a doctor's treatment now?")} error={errors.underTreatment}>
         <ChoiceField
           value={underTreatment}
           options={yesNo}
@@ -501,11 +505,10 @@ export function PatientIntakeForm({
             setUnderTreatment(v);
             clear('underTreatment');
           }}
-          error={errors.underTreatment}
         />
       </Question>
       {underTreatment === true && field('treatment', 'For what?', { capitalize: 'sentences' })}
-      <Question label={w('Are you taking any medicines?', 'Taking any medicines?')}>
+      <Question label={w('Are you taking any medicines?', 'Taking any medicines?')} error={errors.takesMedications}>
         <ChoiceField
           value={takesMedications}
           options={yesNo}
@@ -513,7 +516,6 @@ export function PatientIntakeForm({
             setTakesMedications(v);
             clear('takesMedications');
           }}
-          error={errors.takesMedications}
         />
       </Question>
       {takesMedications === true &&
@@ -610,6 +612,7 @@ export function PatientIntakeForm({
           <Checkbox.Android
             accessibilityLabel={consentText(clinicName, holding, byGuardian)}
             aria-checked={consent}
+            {...fieldAria(consentMessageId, errors.consent)}
             status={consent ? 'checked' : 'unchecked'}
             onPress={() => {
               setConsent((c) => !c);
@@ -620,11 +623,7 @@ export function PatientIntakeForm({
             {consentText(clinicName, holding, byGuardian)}
           </Text>
         </Pressable>
-        {errors.consent ? (
-          <HelperText type="error" visible>
-            {errors.consent}
-          </HelperText>
-        ) : null}
+        <FieldMessage id={consentMessageId} error={errors.consent} />
         <Gap size={12} />
         {field(
           'signedName',
@@ -654,7 +653,7 @@ export function PatientIntakeForm({
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
             <Icon name={stepMeta[step].icon} color={colors.primary} />
-            <Text variant="headlineSmall" style={{ flex: 1, fontWeight: '700' }}>
+            <Text {...headingLevel(2)} variant="headlineSmall" style={{ flex: 1, fontWeight: '700' }}>
               {title}
             </Text>
           </View>
@@ -664,7 +663,7 @@ export function PatientIntakeForm({
       </ScrollView>
       <View style={{ backgroundColor: colors.surfaceContainer, paddingHorizontal: 24, paddingVertical: 12, boxShadow: '0 -1px 4px rgba(0,0,0,0.12)' } as never}>
         <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center' }}>
-          {error != null && <Text style={{ marginBottom: 8, textAlign: 'center', color: colors.error }}>{error}</Text>}
+          {error != null && <Text role="alert" style={{ marginBottom: 8, textAlign: 'center', color: colors.error }}>{error}</Text>}
           <View style={{ flexDirection: 'row', gap: 12 }}>
             {step !== 'about' && (
               <Button mode="outlined" icon="arrow-back" style={{ flex: 1 }} contentStyle={{ height: 56 }} disabled={busy} onPress={() => go(steps[index - 1])}>
@@ -703,19 +702,21 @@ export function consentText(clinic: string, holding: boolean, byGuardian: boolea
 
 function SectionLabel({ text }: { text: string }) {
   return (
-    <Text variant="titleMedium" style={{ fontWeight: '600', marginBottom: 8 }}>
+    <Text {...headingLevel(3)} variant="titleMedium" style={{ fontWeight: '600', marginBottom: 8 }}>
       {text}
     </Text>
   );
 }
 
-function Question({ label, children }: { label: string; children: React.ReactNode }) {
+function Question({ label, error, children }: { label: string; error?: string | null; children: React.ReactNode }) {
+  const messageId = useId();
   return (
     // A group named by its question: "Yes" and "No" alone say nothing.
-    <View role="group" aria-label={label} style={{ marginBottom: 20 }}>
+    <View role="group" aria-label={label} {...groupAria(messageId, error)} style={{ marginBottom: 20 }}>
       <Text style={{ fontSize: 16 }}>{label}</Text>
       <Gap size={8} />
       {children}
+      <FieldMessage id={messageId} error={error} />
     </View>
   );
 }
@@ -725,35 +726,31 @@ function ChoiceField<T extends string | boolean>({
   value,
   options,
   onChange,
-  error,
 }: {
   value: T | null;
   options: readonly (readonly [T, string])[];
   onChange: (value: T) => void;
-  error?: string | null;
 }) {
   return (
     <View>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        {options.map(([v, label]) => (
-          <Button
-            key={String(v)}
-            accessibilityLabel={value === v ? `${label}, selected` : label}
-            mode={value === v ? 'contained' : 'outlined'}
-            icon={value === v ? 'check' : undefined}
-            style={{ flex: 1 }}
-            contentStyle={{ height: 52 }}
-            onPress={() => onChange(v)}
-          >
-            {label}
-          </Button>
-        ))}
+        <PressedState pressed={options.map(([v]) => value === v)}>
+          {options.map(([v, label]) => (
+            <Button
+              key={String(v)}
+              // On the web PressedState says it; Paper's Button cannot on native.
+              accessibilityLabel={value === v && Platform.OS !== 'web' ? `${label}, selected` : label}
+              mode={value === v ? 'contained' : 'outlined'}
+              icon={value === v ? 'check' : undefined}
+              style={{ flex: 1 }}
+              contentStyle={{ height: 52 }}
+              onPress={() => onChange(v)}
+            >
+              {label}
+            </Button>
+          ))}
+        </PressedState>
       </View>
-      {error ? (
-        <HelperText type="error" visible>
-          {error}
-        </HelperText>
-      ) : null}
     </View>
   );
 }
@@ -774,7 +771,7 @@ function Chips<T extends string>({
       {options.map(([v, label]) => {
         const on = selected.has(v);
         return (
-          <Chip
+          <ChoiceChip
             key={v}
             mode="outlined"
             selected={on}
@@ -789,7 +786,7 @@ function Chips<T extends string>({
             }}
           >
             {label}
-          </Chip>
+          </ChoiceChip>
         );
       })}
     </View>

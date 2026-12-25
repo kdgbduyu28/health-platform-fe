@@ -16,6 +16,7 @@ import { useAppRole, useCurrentUserId, useKiosk, useKioskActions, usePlatform } 
 import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, ErrorView, Loading } from '../ui/async_view';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Avatar, Gap, ListTile, Notice, Wrap } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -79,7 +80,7 @@ type AddPatientChoice = 'handOver' | 'myself' | 'paper';
 function AddPatientSheet({ close }: { close: Close<AddPatientChoice> }) {
   return (
     <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Add patient
       </Text>
       <Gap size={12} />
@@ -243,7 +244,7 @@ export function KioskScreen() {
       <Appbar.Header statusBarHeight={0} style={{ backgroundColor: colors.surface }}>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 8 }}>
           <ClinicMark clinic={clinic} size={28} />
-          <Text variant="titleLarge" numberOfLines={1} style={{ flexShrink: 1 }}>
+          <Text {...headingLevel(1)} variant="titleLarge" numberOfLines={1} style={{ flexShrink: 1 }}>
             {clinic?.name ?? ''}
           </Text>
         </View>
@@ -303,7 +304,7 @@ function KioskThanks({ onUnlock }: { onUnlock: () => void }) {
     <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 32 }}>
       <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', alignItems: 'center' }}>
         <Avatar icon="check" size={96} />
-        <Text variant="headlineMedium" style={{ marginTop: 24, fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="headlineMedium" style={{ marginTop: 24, fontWeight: '700' }}>
           Thank you!
         </Text>
         <Text variant="titleMedium" style={{ marginTop: 12, textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 24 }}>

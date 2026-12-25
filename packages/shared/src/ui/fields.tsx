@@ -1,10 +1,13 @@
 import { format } from 'date-fns';
-import { createElement, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { createElement, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type KeyboardTypeOptions, Platform, Pressable, ScrollView, type StyleProp, View, type ViewStyle } from 'react-native';
-import { Button, Dialog, HelperText, Text, TextInput } from 'react-native-paper';
+import { Button, Dialog, Text, TextInput } from 'react-native-paper';
 
 import { useAppTheme } from '../theme/clinic_theme';
 import { formatDay, parseDay } from '../util/dates';
+import { FieldMessage, fieldAria } from './field_message';
+import { focusFirstInvalid } from './focus_invalid';
+import { DialogTitle } from './heading';
 import { Icon, type IconName } from './icon';
 import { useOverlay } from './overlay';
 
@@ -57,6 +60,7 @@ export function TextField({
 }) {
   const { colors } = useAppTheme();
   const [hidden, setHidden] = useState(true);
+  const messageId = useId();
   return (
     <View style={style}>
       <TextInput
@@ -65,6 +69,7 @@ export function TextField({
         // Paper draws the label but does not tie it to the box: without this a
         // screen reader finds a field with no name.
         accessibilityLabel={label ?? placeholder}
+        {...fieldAria(messageId, error, helperText)}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -103,15 +108,7 @@ export function TextField({
           )
         }
       />
-      {error ? (
-        <HelperText type="error" visible>
-          {error}
-        </HelperText>
-      ) : helperText ? (
-        <HelperText type="info" visible>
-          {helperText}
-        </HelperText>
-      ) : null}
+      <FieldMessage id={messageId} error={error} helperText={helperText} />
     </View>
   );
 }
@@ -139,6 +136,7 @@ function useNativeInputStyle(error: boolean, disabled: boolean): Record<string, 
 
 /// A native form control with our TextField's floating label and error.
 function NativeFieldFrame({
+  messageId,
   label,
   error,
   helperText,
@@ -146,6 +144,8 @@ function NativeFieldFrame({
   style,
   trailing,
 }: {
+  /// The id its message goes by; the control gives the same one to fieldAria.
+  messageId: string;
   label?: string;
   error?: string | null;
   helperText?: string | null;
@@ -174,15 +174,7 @@ function NativeFieldFrame({
           </View>
         )}
       </View>
-      {error ? (
-        <HelperText type="error" visible>
-          {error}
-        </HelperText>
-      ) : helperText ? (
-        <HelperText type="info" visible>
-          {helperText}
-        </HelperText>
-      ) : null}
+      <FieldMessage id={messageId} error={error} helperText={helperText} />
     </View>
   );
 }
@@ -263,7 +255,7 @@ function ChoiceDialog({
   const list = useRef<ScrollView | null>(null);
   return (
     <>
-      {title != null && <Dialog.Title>{title}</Dialog.Title>}
+      {title != null && <DialogTitle>{title}</DialogTitle>}
       <Dialog.ScrollArea style={{ maxHeight: 420, paddingHorizontal: 0 }}>
         <ScrollView
           ref={list}
@@ -275,6 +267,8 @@ function ChoiceDialog({
             return (
               <Pressable
                 key={i}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on, disabled: off }}
                 disabled={off}
                 onPress={() => onDone(i)}
                 style={{ height: choiceRow, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 24 }}
@@ -345,6 +339,7 @@ export function SelectField<T extends string | number>({
   style?: StyleProp<ViewStyle>;
 }) {
   const inputStyle = useNativeInputStyle(!!error, disabled);
+  const messageId = useId();
   const overlay = useOverlay();
   const index = value == null ? -1 : options.findIndex((o) => o.value === value);
   if (!onWeb) {
@@ -363,7 +358,7 @@ export function SelectField<T extends string | number>({
       if (o) onChange(o.value);
     };
     return (
-      <NativeFieldFrame label={label} error={error} helperText={helperText} style={style} trailing="arrow-drop-down">
+      <NativeFieldFrame messageId={messageId} label={label} error={error} helperText={helperText} style={style} trailing="arrow-drop-down">
         <TapField
           label={label}
           text={index === -1 ? null : options[index].label}
@@ -376,13 +371,14 @@ export function SelectField<T extends string | number>({
     );
   }
   return (
-    <NativeFieldFrame label={label} error={error} helperText={helperText} style={style} trailing="arrow-drop-down">
+    <NativeFieldFrame messageId={messageId} label={label} error={error} helperText={helperText} style={style} trailing="arrow-drop-down">
       {createElement(
         'select',
         {
           value: index === -1 ? '' : String(index),
           disabled,
           'aria-label': label,
+          ...fieldAria(messageId, error, helperText),
           onChange: (e: { target: { value: string } }) => {
             const o = options[Number(e.target.value)];
             if (o) onChange(o.value);
@@ -419,6 +415,7 @@ export function DateField({
   style?: StyleProp<ViewStyle>;
 }) {
   const inputStyle = useNativeInputStyle(!!error, disabled);
+  const messageId = useId();
   const pickDay = useDatePicker();
   if (!onWeb) {
     const pick = async () => {
@@ -426,7 +423,7 @@ export function DateField({
       if (day != null) onChange(day);
     };
     return (
-      <NativeFieldFrame label={label} error={error} helperText={helperText} style={style} trailing="calendar-today">
+      <NativeFieldFrame messageId={messageId} label={label} error={error} helperText={helperText} style={style} trailing="calendar-today">
         <TapField
           label={label}
           text={value == null ? null : format(value, 'MMM d, y')}
@@ -438,7 +435,7 @@ export function DateField({
     );
   }
   return (
-    <NativeFieldFrame label={label} error={error} helperText={helperText} style={style}>
+    <NativeFieldFrame messageId={messageId} label={label} error={error} helperText={helperText} style={style}>
       {createElement('input', {
         type: 'date',
         value: value == null ? '' : formatDay(value),
@@ -446,6 +443,7 @@ export function DateField({
         max: max == null ? undefined : formatDay(max),
         disabled,
         'aria-label': label,
+        ...fieldAria(messageId, error, helperText),
         onChange: (e: { target: { value: string } }) => onChange(e.target.value === '' ? null : parseDay(e.target.value)),
         style: inputStyle,
       })}
@@ -473,6 +471,7 @@ export function TimeField({
   style?: StyleProp<ViewStyle>;
 }) {
   const inputStyle = useNativeInputStyle(!!error, disabled);
+  const messageId = useId();
   const pickTime = useTimePicker();
   if (!onWeb) {
     const pick = async () => {
@@ -480,19 +479,20 @@ export function TimeField({
       if (time != null) onChange(time);
     };
     return (
-      <NativeFieldFrame label={label} error={error} style={style} trailing="schedule">
+      <NativeFieldFrame messageId={messageId} label={label} error={error} style={style} trailing="schedule">
         <TapField label={label} text={value == null ? null : timeLabel(value)} error={!!error} disabled={disabled} onPress={() => void pick()} />
       </NativeFieldFrame>
     );
   }
   return (
-    <NativeFieldFrame label={label} error={error} style={style}>
+    <NativeFieldFrame messageId={messageId} label={label} error={error} style={style}>
       {createElement('input', {
         type: 'time',
         value: value ?? '',
         step: step == null ? undefined : step * 60,
         disabled,
         'aria-label': label,
+        ...fieldAria(messageId, error),
         onChange: (e: { target: { value: string } }) => onChange(e.target.value === '' ? null : e.target.value.slice(0, 5)),
         style: inputStyle,
       })}
@@ -588,7 +588,7 @@ function MonthGridDialog({
 
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       <Dialog.Content>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text variant="titleMedium" style={{ flex: 1 }}>
@@ -631,6 +631,9 @@ function MonthGridDialog({
                     disabled={!on}
                     onPress={() => setPicked(d)}
                     accessibilityRole="button"
+                    accessibilityState={{ selected: isPicked }}
+                    // The web drops the line above.
+                    aria-pressed={isPicked}
                     // Holds the number as drawn ("9", not "09"), so saying it to voice control works.
                     accessibilityLabel={d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
                     style={{
@@ -727,7 +730,7 @@ function PickerDialog({
   }, []);
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       <Dialog.Content>
         {createElement('input', {
           ref,
@@ -767,7 +770,7 @@ export function useForm<T extends Record<string, string>>(initial: T) {
     setValues,
     setErrors,
     /// Runs [rules] over every field, shows what failed, and answers whether
-    /// all passed.
+    /// all passed. If not, the first field that failed gets the keyboard.
     validate(rules: Partial<Record<keyof T, (value: string, all: T) => string | null | undefined>>): boolean {
       const next: Partial<Record<keyof T, string | null>> = {};
       let ok = true;
@@ -777,6 +780,7 @@ export function useForm<T extends Record<string, string>>(initial: T) {
         if (message) ok = false;
       }
       setErrors(next);
+      if (!ok) focusFirstInvalid();
       return ok;
     },
   };

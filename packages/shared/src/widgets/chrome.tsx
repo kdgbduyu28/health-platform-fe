@@ -24,6 +24,7 @@ import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { TextField, useForm } from '../ui/fields';
+import { DialogTitle, headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { Avatar, ListTile, MenuButton } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -36,14 +37,17 @@ import { type Close, useOverlay } from '../ui/overlay';
 ///
 /// With [page], a desktop — whose side rail already names the clinic, and
 /// switches it — shows [page] here instead, so the name is not there twice.
-export function ClinicTitle({ page, markSize = 28 }: { page?: string; markSize?: number }) {
+///
+/// It is the screen's heading, unless [isHeading] is false: for a title that
+/// says something better above it.
+export function ClinicTitle({ page, markSize = 28, isHeading = true }: { page?: string; markSize?: number; isHeading?: boolean }) {
   const railShowsClinic = useRailShowsClinic();
   const clinic = useCurrentClinic().value ?? null;
   const clinics = useMyClinics().value ?? [];
   const switcher = useClinicSwitcher();
   if (page != null && railShowsClinic) {
     return (
-      <Text variant="titleLarge" numberOfLines={1}>
+      <Text {...headingLevel(1)} variant="titleLarge" numberOfLines={1}>
         {page}
       </Text>
     );
@@ -52,7 +56,7 @@ export function ClinicTitle({ page, markSize = 28 }: { page?: string; markSize?:
   const content = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <ClinicMark clinic={clinic} size={markSize} />
-      <Text variant="titleLarge" numberOfLines={1} style={{ flexShrink: 1 }}>
+      <Text {...(isHeading && !canSwitch && clinic != null ? headingLevel(1) : {})} variant="titleLarge" numberOfLines={1} style={{ flexShrink: 1 }}>
         {clinic?.name ?? ''}
       </Text>
       {canSwitch && <Icon name="expand-more" />}
@@ -60,9 +64,17 @@ export function ClinicTitle({ page, markSize = 28 }: { page?: string; markSize?:
   );
   if (!canSwitch) return content;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Switch clinic" onPress={switcher} style={{ borderRadius: 8, alignSelf: 'flex-start' }}>
-      {content}
-    </Pressable>
+    // Around the button: a heading inside one is only read as its text.
+    <View {...(isHeading ? headingLevel(1) : {})} style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={clinic == null ? 'Switch clinic' : `${clinic.name}, switch clinic`}
+        onPress={switcher}
+        style={{ borderRadius: 8 }}
+      >
+        {content}
+      </Pressable>
+    </View>
   );
 }
 
@@ -91,7 +103,7 @@ function ClinicSwitcherSheet({ clinics, currentId, onPick }: { clinics: Clinic[]
   const { colors } = useAppTheme();
   return (
     <View style={{ paddingBottom: 16 }}>
-      <Text variant="titleMedium" style={{ fontWeight: '700', paddingHorizontal: 24, paddingBottom: 8 }}>
+      <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700', paddingHorizontal: 24, paddingBottom: 8 }}>
         Switch clinic
       </Text>
       {clinics.map((clinic) => (
@@ -101,6 +113,7 @@ function ClinicSwitcherSheet({ clinics, currentId, onPick }: { clinics: Clinic[]
           leading={<ClinicMark clinic={clinic} size={36} />}
           title={clinic.name}
           subtitle={clinic.typeName}
+          pressed={clinic.id === currentId}
           trailing={clinic.id === currentId ? <Icon name="check" color={colors.primary} /> : undefined}
           onPress={() => onPick(clinic)}
         />
@@ -186,7 +199,7 @@ function ChangePasswordDialog({ close }: { close: Close<boolean> }) {
 
   return (
     <>
-      <Dialog.Title>Change password</Dialog.Title>
+      <DialogTitle>Change password</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         <TextField
           label="New password"
@@ -205,7 +218,7 @@ function ChangePasswordDialog({ close }: { close: Close<boolean> }) {
           error={form.errors.confirm}
           onSubmit={save}
         />
-        {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
       </Dialog.Content>
       <Dialog.Actions>
         <Button disabled={busy} onPress={() => close(false)}>
@@ -259,7 +272,7 @@ function NotificationsSheet({ close, settingsPath }: { close: Close<void>; setti
   return (
     <View style={{ maxHeight: '100%', flexShrink: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 8, paddingBottom: 8 }}>
-        <Text variant="titleLarge" style={{ flex: 1, fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleLarge" style={{ flex: 1, fontWeight: '700' }}>
           Notifications
         </Text>
         {unread > 0 && <Button onPress={() => void repo.markNotificationsRead(app)}>Mark all read</Button>}
@@ -399,7 +412,7 @@ export function PushSettingsCard() {
         {action}
       </View>
       {shownError != null && (
-        <Text style={{ marginTop: 6, marginLeft: 30, color: colors.error, fontSize: 12 }}>{describeError(shownError)}</Text>
+        <Text role="alert" style={{ marginTop: 6, marginLeft: 30, color: colors.error, fontSize: 12 }}>{describeError(shownError)}</Text>
       )}
     </View>
   );

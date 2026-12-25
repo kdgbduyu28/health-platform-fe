@@ -106,7 +106,7 @@ function NavigationBar({ tabs, selected, onSelect }: { tabs: readonly ClinicTab[
           <Pressable
             key={t.path}
             accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            aria-selected={on}
             accessibilityLabel={t.label}
             onPress={() => onSelect(i)}
             style={{ flex: 1, alignItems: 'center', gap: 4 }}
@@ -167,7 +167,7 @@ function NavigationRail({
             <Pressable
               key={t.path}
               accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
+              aria-selected={on}
               onPress={() => onSelect(i)}
               style={({ hovered }: { hovered?: boolean }) => ({
                 flexDirection: 'row',
@@ -191,7 +191,7 @@ function NavigationRail({
           <Pressable
             key={t.path}
             accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            aria-selected={on}
             accessibilityLabel={t.label}
             onPress={() => onSelect(i)}
             style={{ alignItems: 'center', gap: 4, marginBottom: 12, width: 80 }}
@@ -241,7 +241,12 @@ function RailHeader({ extended }: { extended: boolean }) {
     <View style={{ paddingTop: 8, paddingBottom: 16 }}>
       {canSwitch ? (
         <Tooltip title="Switch clinic">
-          <Pressable onPress={switcher} accessibilityRole="button" accessibilityLabel="Switch clinic" style={{ borderRadius: 12 }}>
+          <Pressable
+            onPress={switcher}
+            accessibilityRole="button"
+            accessibilityLabel={clinic == null ? 'Switch clinic' : `${clinic.name}, switch clinic`}
+            style={{ borderRadius: 12 }}
+          >
             {header}
           </Pressable>
         </Tooltip>

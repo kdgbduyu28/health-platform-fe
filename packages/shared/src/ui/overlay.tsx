@@ -4,6 +4,8 @@ import { Button, Dialog, Portal, Snackbar, Text } from 'react-native-paper';
 
 import { Breakpoints } from '../app/adaptive';
 import { useAppTheme } from '../theme/clinic_theme';
+import { DialogTitle } from './heading';
+import { ModalBox } from './modal_box';
 
 /// Closes the overlay it was handed to, answering [value] to whoever opened
 /// it.
@@ -13,6 +15,7 @@ type Entry = {
   id: number;
   kind: 'dialog' | 'sheet' | 'page';
   dismissible: boolean;
+  label?: string;
   render: (close: Close<any>) => ReactNode;
   resolve: (value: any) => void;
 };
@@ -24,8 +27,9 @@ type OverlayApi = {
   /// Undefined when dismissed by the backdrop or Escape.
   showDialog<T>(render: (close: Close<T>) => ReactNode, opts?: { dismissible?: boolean }): Promise<T | undefined>;
   /// The same as a sheet: up from the bottom on a phone, a centred panel on a
-  /// wider screen.
-  showSheet<T>(render: (close: Close<T>) => ReactNode, opts?: { dismissible?: boolean }): Promise<T | undefined>;
+  /// wider screen. [label] names it to screen readers if nothing in it is a
+  /// heading.
+  showSheet<T>(render: (close: Close<T>) => ReactNode, opts?: { dismissible?: boolean; label?: string }): Promise<T | undefined>;
   /// A whole page over the current one, with no route or URL of its own (for
   /// a flow that shouldn't be deep-linked). A Page inside it gets a back
   /// button that closes it.
@@ -61,10 +65,10 @@ export function OverlayHost({ children }: { children: ReactNode }) {
   const nextId = useRef(1);
 
   const open = useCallback(
-    <T,>(kind: Entry['kind'], render: (close: Close<T>) => ReactNode, dismissible: boolean): Promise<T | undefined> =>
+    <T,>(kind: Entry['kind'], render: (close: Close<T>) => ReactNode, dismissible: boolean, label?: string): Promise<T | undefined> =>
       new Promise((resolve) => {
         const id = nextId.current++;
-        setEntries((list) => [...list, { id, kind, dismissible, render: render as Entry['render'], resolve }]);
+        setEntries((list) => [...list, { id, kind, dismissible, label, render: render as Entry['render'], resolve }]);
       }),
     [],
   );
@@ -82,7 +86,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
       open<T>('dialog', render, opts?.dismissible ?? true);
     return {
       showDialog,
-      showSheet: (render, opts) => open('sheet', render, opts?.dismissible ?? true),
+      showSheet: (render, opts) => open('sheet', render, opts?.dismissible ?? true, opts?.label),
       showPage: (render) => open('page', render, false),
       snack: (message, opts) =>
         setSnackQueue((q) => [...q, { id: nextId.current++, message, action: opts?.action, duration: opts?.duration ?? 4000 }]),
@@ -110,7 +114,7 @@ export function OverlayHost({ children }: { children: ReactNode }) {
                 {e.render((value) => close(e.id, value))}
               </DialogFrame>
             ) : (
-              <SheetFrame key={e.id} dismissible={e.dismissible} onDismiss={() => close(e.id, undefined)}>
+              <SheetFrame key={e.id} label={e.label} dismissible={e.dismissible} onDismiss={() => close(e.id, undefined)}>
                 {e.render((value) => close(e.id, value))}
               </SheetFrame>
             ),
@@ -137,9 +141,11 @@ export const OverlayPageContext = createContext<(() => void) | null>(null);
 function PageFrame({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const { colors } = useAppTheme();
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}>
-      <OverlayPageContext.Provider value={onClose}>{children}</OverlayPageContext.Provider>
-    </View>
+    <ModalBox>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]}>
+        <OverlayPageContext.Provider value={onClose}>{children}</OverlayPageContext.Provider>
+      </View>
+    </ModalBox>
   );
 }
 
@@ -148,53 +154,71 @@ function PageFrame({ children, onClose }: { children: ReactNode; onClose: () => 
 function DialogFrame({ children, dismissible, onDismiss }: { children: ReactNode; dismissible: boolean; onDismiss: () => void }) {
   const { width } = useWindowDimensions();
   return (
-    <Dialog
-      visible
-      dismissable={dismissible}
-      dismissableBackButton={dismissible}
-      onDismiss={onDismiss}
-      style={{ maxWidth: Math.min(560, width - 32), width: '100%', alignSelf: 'center' }}
-    >
-      {children}
-    </Dialog>
+    <ModalBox onEscape={dismissible ? onDismiss : undefined}>
+      <Dialog
+        visible
+        dismissable={dismissible}
+        dismissableBackButton={dismissible}
+        onDismiss={onDismiss}
+        style={{ maxWidth: Math.min(560, width - 32), width: '100%', alignSelf: 'center' }}
+      >
+        {children}
+      </Dialog>
+    </ModalBox>
   );
 }
 
-function SheetFrame({ children, dismissible, onDismiss }: { children: ReactNode; dismissible: boolean; onDismiss: () => void }) {
+function SheetFrame({
+  children,
+  label,
+  dismissible,
+  onDismiss,
+}: {
+  children: ReactNode;
+  label?: string;
+  dismissible: boolean;
+  onDismiss: () => void;
+}) {
   const { colors } = useAppTheme();
   const { width, height } = useWindowDimensions();
   const compact = width < Breakpoints.medium;
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <Pressable
-        accessibilityLabel="Close"
-        style={[StyleSheet.absoluteFill, { backgroundColor: colors.backdrop }]}
-        onPress={dismissible ? onDismiss : undefined}
-      />
-      <View
-        pointerEvents="box-none"
-        style={[StyleSheet.absoluteFill, { justifyContent: compact ? 'flex-end' : 'center', alignItems: 'center' }]}
-      >
+    <ModalBox label={label} onEscape={dismissible ? onDismiss : undefined}>
+      <View style={StyleSheet.absoluteFill}>
+        <Pressable
+          accessibilityLabel="Close"
+          accessibilityRole="button"
+          // Nothing to press when it may not be dismissed.
+          aria-hidden={!dismissible}
+          tabIndex={dismissible ? undefined : -1}
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.backdrop }]}
+          onPress={dismissible ? onDismiss : undefined}
+        />
         <View
-          style={{
-            width: compact ? '100%' : Math.min(640, width - 48),
-            maxHeight: height * (compact ? 0.92 : 0.86),
-            backgroundColor: colors.surfaceContainerLow,
-            borderTopLeftRadius: 28,
-            borderTopRightRadius: 28,
-            borderBottomLeftRadius: compact ? 0 : 28,
-            borderBottomRightRadius: compact ? 0 : 28,
-            overflow: 'hidden',
-          }}
+          pointerEvents="box-none"
+          style={[StyleSheet.absoluteFill, { justifyContent: compact ? 'flex-end' : 'center', alignItems: 'center' }]}
         >
-          {/* The drag handle, as a cue that this is a sheet. */}
-          <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 8 }}>
-            <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: colors.onSurfaceVariant, opacity: 0.4 }} />
+          <View
+            style={{
+              width: compact ? '100%' : Math.min(640, width - 48),
+              maxHeight: height * (compact ? 0.92 : 0.86),
+              backgroundColor: colors.surfaceContainerLow,
+              borderTopLeftRadius: 28,
+              borderTopRightRadius: 28,
+              borderBottomLeftRadius: compact ? 0 : 28,
+              borderBottomRightRadius: compact ? 0 : 28,
+              overflow: 'hidden',
+            }}
+          >
+            {/* The drag handle, as a cue that this is a sheet. */}
+            <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 8 }}>
+              <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: colors.onSurfaceVariant, opacity: 0.4 }} />
+            </View>
+            {children}
           </View>
-          {children}
         </View>
       </View>
-    </View>
+    </ModalBox>
   );
 }
 
@@ -218,7 +242,7 @@ function ConfirmDialog({
   const { colors } = useAppTheme();
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       {message != null && (
         <Dialog.Content>{typeof message === 'string' ? <Text variant="bodyMedium">{message}</Text> : message}</Dialog.Content>
       )}

@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
-import { ActivityIndicator, Button, Chip, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 import { ContentWidth } from '../app/adaptive';
 import { type AuditArea, type AuditEntry, auditAreaMeta, auditAreas } from '../models/audit_entry';
@@ -11,6 +11,8 @@ import { fetchAuditPage, fetchRecordViewPage } from '../queries/misc';
 import { usePlatform } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, ListTile } from '../ui/kit';
 import { SheetScroll, useOverlay } from '../ui/overlay';
@@ -29,13 +31,13 @@ export function AuditLogScreen({ onOpenPatient }: { onOpenPatient?: (patientId: 
       <View style={{ width: '100%', maxWidth: ContentWidth.list + 32, alignSelf: 'center' }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
           {[null, ...auditAreas].map((a) => (
-            <Chip key={a ?? 'all'} mode="outlined" selected={area === a} showSelectedCheck onPress={() => setArea(a)}>
+            <ChoiceChip key={a ?? 'all'} mode="outlined" selected={area === a} showSelectedCheck onPress={() => setArea(a)}>
               {a == null ? 'All changes' : auditAreaMeta[a].label}
-            </Chip>
+            </ChoiceChip>
           ))}
-          <Chip mode="outlined" selected={area === 'views'} showSelectedCheck onPress={() => setArea('views')}>
+          <ChoiceChip mode="outlined" selected={area === 'views'} showSelectedCheck onPress={() => setArea('views')}>
             Records viewed
-          </Chip>
+          </ChoiceChip>
         </ScrollView>
       </View>
       <View style={{ flex: 1 }}>
@@ -304,7 +306,7 @@ function AuditEntrySheet({ entry: e, onOpenPatient, close }: { entry: AuditEntry
   const patientId = e.patientId;
   return (
     <SheetScroll padding={24}>
-      <Text variant="titleLarge" style={{ fontWeight: '600' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '600' }}>
         {e.headline}
       </Text>
       {e.patientName != null && (

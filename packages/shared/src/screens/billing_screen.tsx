@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
-import { Button, Chip, Dialog, FAB, Text } from 'react-native-paper';
+import { Button, Dialog, FAB, Text } from 'react-native-paper';
 
 import { Breakpoints, ContentWidth, useLayoutWidth } from '../app/adaptive';
 import { type Invoice, invoiceStatusMeta } from '../models/invoice';
@@ -14,7 +14,9 @@ import { useCurrentClinicId } from '../queries/clinic';
 import { useRepository } from '../state/platform';
 import { useAppTheme, useReadable, withAlpha } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
 import { TextField } from '../ui/fields';
+import { DialogTitle } from '../ui/heading';
 import { ListTile, Tabs } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
 import { BarAction, Page } from '../ui/page';
@@ -137,9 +139,9 @@ function Bills({ canBill, onOpenInvoice }: { canBill: boolean; onOpenInvoice: (i
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
         {(Object.keys(filterLabel) as Filter[]).map((f) => (
-          <Chip key={f} mode="outlined" selected={filter === f} showSelectedCheck onPress={() => setFilter(f)}>
+          <ChoiceChip key={f} mode="outlined" selected={filter === f} showSelectedCheck onPress={() => setFilter(f)}>
             {filterLabel[f]}
-          </Chip>
+          </ChoiceChip>
         ))}
       </ScrollView>
     </View>
@@ -286,7 +288,7 @@ export function PatientPicker({ title, close }: { title: string; close: Close<Pa
   const search = usePatientSearch(query);
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       <Dialog.Content style={{ height: 420 }}>
         <TextField autoFocus icon="search" placeholder="Name or phone" value={query} onChangeText={(v) => setQuery(v.trim().toLowerCase())} />
         <View style={{ height: 8 }} />

@@ -25,6 +25,7 @@ import {
   useMyProfile,
   useMyUpcomingAppointments,
   withAlpha,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -92,7 +93,7 @@ export function HomeScreen() {
             )}
             {upcoming.length > 1 && (
               <>
-                <Text variant="titleMedium" style={{ marginTop: 24, marginBottom: 12, fontWeight: '700' }}>
+                <Text {...headingLevel(2)} variant="titleMedium" style={{ marginTop: 24, marginBottom: 12, fontWeight: '700' }}>
                   Upcoming
                 </Text>
                 <View style={{ gap: 8 }}>

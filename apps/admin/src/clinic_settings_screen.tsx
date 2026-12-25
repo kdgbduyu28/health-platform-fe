@@ -36,11 +36,14 @@ import {
   useRoster,
   useStaff,
   useTimeOff,
+  Segmented,
+  focusFirstInvalid,
+  DialogTitle,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { View } from 'react-native';
-import { Button, Dialog, Divider, SegmentedButtons, Text } from 'react-native-paper';
+import { Button, Dialog, Divider, Text } from 'react-native-paper';
 
 import { ClinicPageTitle } from './clinic_page_title';
 import { PrivacyRequestsSection, StaffSignInSection, TextMessagesSection } from './clinic_policies_sections';
@@ -181,7 +184,10 @@ function EditDetailsDialog({ clinic, close }: { clinic: Clinic; close: (changes?
       logo: url === '' || url.startsWith('https://') || url.startsWith(Brand.bundledAssetScheme) ? undefined : 'Use an https:// link',
     };
     setErrors(errs);
-    if (errs.name != null || errs.color != null || errs.logo != null) return;
+    if (errs.name != null || errs.color != null || errs.logo != null) {
+      focusFirstInvalid();
+      return;
+    }
     close({
       name: name.trim(),
       seed_color: preview,
@@ -195,7 +201,7 @@ function EditDetailsDialog({ clinic, close }: { clinic: Clinic; close: (changes?
 
   return (
     <>
-      <Dialog.Title>Clinic details</Dialog.Title>
+      <DialogTitle>Clinic details</DialogTitle>
       <Dialog.ScrollArea style={{ paddingHorizontal: 24 }}>
         <View style={{ gap: 12, paddingVertical: 8 }}>
           <TextField label="Clinic name" value={name} onChangeText={setName} autoCapitalize="words" error={errors.name} />
@@ -436,7 +442,7 @@ function InviteDialog({
   const [error, setError] = useState<string | null>(null);
   return (
     <>
-      <Dialog.Title>{isEdit ? 'Change role' : 'Add staff'}</Dialog.Title>
+      <DialogTitle>{isEdit ? 'Change role' : 'Add staff'}</DialogTitle>
       <Dialog.Content>
         <TextField
           label="Email"
@@ -449,7 +455,8 @@ function InviteDialog({
           keyboardType="email-address"
           error={error}
         />
-        <SegmentedButtons
+        <Segmented
+          label="Role"
           style={{ marginTop: 16 }}
           value={role}
           onValueChange={(v) => setRole(v as AppRole)}
@@ -483,6 +490,7 @@ function InviteDialog({
           onPress={() => {
             if (!email.includes('@')) {
               setError('Enter a valid email');
+              focusFirstInvalid();
               return;
             }
             close({ email: email.trim(), role, branchLocked: role === 'admin' && branchLocked });

@@ -15,6 +15,7 @@ import {
   useCurrentClinicId,
   useOverlay,
   useRepository,
+  focusFirstInvalid,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -102,7 +103,10 @@ function ServiceEditor({ service, close }: { service: Service | null; close: (sa
       price: parsed != null && (Number.isNaN(parsed) || parsed < 0) ? 'Enter an amount, or leave it blank' : undefined,
     };
     setFieldErrors(errs);
-    if (errs.name != null || errs.price != null) return;
+    if (errs.name != null || errs.price != null) {
+      focusFirstInvalid();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -165,7 +169,7 @@ function ServiceEditor({ service, close }: { service: Service | null; close: (sa
           )}
         </View>
       )}
-      {error != null && <Text style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
     </EditorDialog>
   );
 }

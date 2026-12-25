@@ -19,6 +19,7 @@ import { clinicImageUrl } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { DialogTitle, headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 import { ReasonDialog } from './ledger_view';
@@ -247,7 +248,7 @@ function WritePrescriptionSheet({
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Write a prescription
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>
@@ -313,7 +314,7 @@ function WritePrescriptionSheet({
       <Text style={{ marginTop: 8, fontSize: 12, color: colors.outline }}>
         A prescription cannot be edited once written. To correct one, void it and write a new one.
       </Text>
-      {error != null && <Text style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
         <Button onPress={() => close()}>Cancel</Button>
         <Button mode="contained" disabled={busy || (tried && !valid)} onPress={() => void save()}>
@@ -354,13 +355,13 @@ export function LicenceDialog({ doctor, close }: { doctor: Doctor; close: Close<
 
   return (
     <>
-      <Dialog.Title>Licence numbers</Dialog.Title>
+      <DialogTitle>Licence numbers</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         <Text style={{ color: colors.onSurfaceVariant }}>Printed under Dr. {doctor.name}&apos;s name on every prescription.</Text>
         <TextField label="PRC licence no." value={prc} onChangeText={setPrc} maxLength={40} />
         <TextField label="PTR no." value={ptr} onChangeText={setPtr} maxLength={40} />
         <TextField label="S2 licence no. (dangerous drugs)" value={s2} onChangeText={setS2} maxLength={40} />
-        {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
       </Dialog.Content>
       <Dialog.Actions>
         <Button onPress={() => close()}>Cancel</Button>

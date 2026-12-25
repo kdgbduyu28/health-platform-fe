@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { type ReactNode, useRef, useState } from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
-import { Button, Chip, FAB, IconButton, ProgressBar, SegmentedButtons, Text, Tooltip } from 'react-native-paper';
+import { Button, FAB, IconButton, ProgressBar, Text, Tooltip } from 'react-native-paper';
 
 import { Breakpoints } from '../app/adaptive';
 import type { Appointment } from '../models/appointment';
@@ -14,7 +14,9 @@ import { useAppRole } from '../state/platform';
 import { preferences } from '../state/preferences';
 import { useAppTheme } from '../theme/clinic_theme';
 import { ErrorView } from '../ui/async_view';
+import { ChoiceChip, Segmented } from '../ui/choice';
 import { useDatePicker } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { MenuButton } from '../ui/kit';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
@@ -281,7 +283,8 @@ function Toolbar({
           items={calendarViews.map((v) => ({ label: calendarViewMeta[v].label, icon: calendarViewMeta[v].icon as IconName, onPress: () => onView(v) }))}
         />
       ) : (
-        <SegmentedButtons
+        <Segmented
+          label="Calendar view"
           density="small"
           style={{ width: 260 }}
           value={view}
@@ -296,13 +299,13 @@ function Toolbar({
 function DoctorFilter({ doctors, selected, onSelect }: { doctors: Doctor[]; selected: string | null; onSelect: (id: string | null) => void }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 6, gap: 8 }}>
-      <Chip mode="outlined" selected={selected == null} showSelectedCheck onPress={() => onSelect(null)}>
+      <ChoiceChip mode="outlined" selected={selected == null} showSelectedCheck onPress={() => onSelect(null)}>
         All doctors
-      </Chip>
+      </ChoiceChip>
       {doctors.map((d) => (
-        <Chip key={d.id} mode="outlined" selected={selected === d.id} showSelectedCheck onPress={() => onSelect(selected === d.id ? null : d.id)}>
+        <ChoiceChip key={d.id} mode="outlined" selected={selected === d.id} showSelectedCheck onPress={() => onSelect(selected === d.id ? null : d.id)}>
           {`Dr. ${d.name}`}
-        </Chip>
+        </ChoiceChip>
       ))}
     </ScrollView>
   );
@@ -321,7 +324,7 @@ function VisitSheet({ appointment: a, canOpenPatient, close }: { appointment: Ap
   return (
     <SheetScroll padding={20}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text variant="titleLarge" style={{ flex: 1, fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleLarge" style={{ flex: 1, fontWeight: '700' }}>
           {a.patient.name}
         </Text>
         <StatusBadge status={a.status} />
