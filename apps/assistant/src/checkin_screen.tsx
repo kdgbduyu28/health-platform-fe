@@ -69,11 +69,14 @@ export function CheckInScreen() {
   /// A board card's front-desk actions (bill, move, cancel, no-show) — the
   /// same card the list shows. There is no page for one visit in this app.
   const showActions = (id: string) =>
-    void overlay.showSheet(() => (
-      <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
-        <LiveCheckInCard appointmentId={id} />
-      </View>
-    ));
+    void overlay.showSheet(
+      () => (
+        <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
+          <LiveCheckInCard appointmentId={id} />
+        </View>
+      ),
+      { label: 'Visit' },
+    );
 
   const header = (
     <View style={{ width: '100%', maxWidth: ContentWidth.wide + 32, alignSelf: 'center' }}>

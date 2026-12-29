@@ -11,6 +11,7 @@ import { printHtml } from '../platform/browser';
 import { useCurrentClinic } from '../queries/clinic';
 import { clinicImageUrl } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
+import { headingLevel } from '../ui/heading';
 import { ListTile } from '../ui/kit';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 import { InvoiceStatusChip } from './billing_widgets';
@@ -69,7 +70,7 @@ function PrintStatementSheet({
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Print statement
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>
@@ -84,9 +85,12 @@ function PrintStatementSheet({
           <ListTile
             dense
             paddingHorizontal={0}
+            holdsControl
             onPress={() => setPicked(allPicked ? new Set() : new Set(bills.map((v) => v.id)))}
             leading={
               <Checkbox.Android
+                accessibilityLabel="All visits"
+                aria-checked={allPicked ? true : chosen.length === 0 ? false : 'mixed'}
                 status={allPicked ? 'checked' : chosen.length === 0 ? 'unchecked' : 'indeterminate'}
                 onPress={() => setPicked(allPicked ? new Set() : new Set(bills.map((v) => v.id)))}
               />
@@ -99,8 +103,16 @@ function PrintStatementSheet({
               key={v.id}
               dense
               paddingHorizontal={0}
+              holdsControl
               onPress={() => toggle(v.id)}
-              leading={<Checkbox.Android status={picked.has(v.id) ? 'checked' : 'unchecked'} onPress={() => toggle(v.id)} />}
+              leading={
+                <Checkbox.Android
+                  accessibilityLabel={v.title}
+                  aria-checked={picked.has(v.id)}
+                  status={picked.has(v.id) ? 'checked' : 'unchecked'}
+                  onPress={() => toggle(v.id)}
+                />
+              }
               title={v.title}
               subtitle={[format(v.visitAt ?? v.issuedAt ?? v.createdAt, 'MMM d, y'), v.label].join(' · ')}
               trailing={

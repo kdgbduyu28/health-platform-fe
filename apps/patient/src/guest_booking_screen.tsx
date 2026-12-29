@@ -16,12 +16,14 @@ import {
   useDatePicker,
   useRepository,
   useRouteClinicSlug,
+  ChoiceChip,
+  headingLevel,
 } from '@health/shared';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, Chip, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 /// `/:clinic/guest-book`: requesting a visit without an account, at a clinic
 /// that allows it. Pick what, who and when; give a name and mobile number;
@@ -78,7 +80,7 @@ export function GuestBookingScreen() {
   if (booked) {
     return (
       <Page title="Request sent" maxWidth={ContentWidth.form} onBack={() => nav.go('')}>
-        <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
           {`${service?.name} with Dr. ${doctor?.name}`}
         </Text>
         <Text style={{ marginTop: 4 }}>{slot != null ? format(slot, "EEEE, MMMM d 'at' h:mm a") : ''}</Text>
@@ -134,7 +136,7 @@ export function GuestBookingScreen() {
   };
 
   const heading = (text: string) => (
-    <Text variant="titleMedium" style={{ marginTop: 20, marginBottom: 8, fontWeight: '700' }}>
+    <Text {...headingLevel(2)} variant="titleMedium" style={{ marginTop: 20, marginBottom: 8, fontWeight: '700' }}>
       {text}
     </Text>
   );
@@ -148,7 +150,7 @@ export function GuestBookingScreen() {
       {heading('What for?')}
       <Wrap align="flex-start">
         {page.services.map((s) => (
-          <Chip
+          <ChoiceChip
             key={s.id}
             mode="outlined"
             selected={s.id === service?.id}
@@ -159,7 +161,7 @@ export function GuestBookingScreen() {
             }}
           >
             {s.name}
-          </Chip>
+          </ChoiceChip>
         ))}
       </Wrap>
 
@@ -171,7 +173,7 @@ export function GuestBookingScreen() {
       )}
       <Wrap align="flex-start">
         {page.doctors.map((d) => (
-          <Chip
+          <ChoiceChip
             key={d.id}
             mode="outlined"
             selected={d.id === doctor?.id}
@@ -183,7 +185,7 @@ export function GuestBookingScreen() {
             }}
           >
             {`Dr. ${d.name}`}
-          </Chip>
+          </ChoiceChip>
         ))}
       </Wrap>
 
@@ -222,7 +224,7 @@ export function GuestBookingScreen() {
               ) : (
                 <Wrap align="flex-start">
                   {(slots.data ?? []).map((s) => (
-                    <Chip
+                    <ChoiceChip
                       key={s.getTime()}
                       mode="outlined"
                       selected={s.getTime() === slot?.getTime()}
@@ -230,7 +232,7 @@ export function GuestBookingScreen() {
                       onPress={() => setSlot(s)}
                     >
                       {format(s, 'h:mm a')}
-                    </Chip>
+                    </ChoiceChip>
                   ))}
                 </Wrap>
               )}
@@ -271,7 +273,7 @@ export function GuestBookingScreen() {
         )}
       </AppCard>
 
-      {error != null && <Text style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
 
       <Button
         mode="contained"

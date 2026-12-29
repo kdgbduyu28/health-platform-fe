@@ -24,12 +24,14 @@ import {
   useMyPatient,
   useOverlay,
   useServices,
+  ChoiceChip,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { Fragment, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { ActivityIndicator, Appbar, Button, Chip, Divider, Text } from 'react-native-paper';
+import { ActivityIndicator, Appbar, Button, Divider, Text } from 'react-native-paper';
 
 const stepLabels = ['Service', 'Doctor', 'Schedule', 'Confirm'];
 
@@ -86,7 +88,15 @@ export function BookAppointmentScreen() {
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
       <Appbar.Header statusBarHeight={0} mode="small" style={{ backgroundColor: colors.surface }}>
         <Appbar.BackAction onPress={() => (step === 0 ? nav.back('/home') : setStep(step - 1))} />
-        <Appbar.Content title="Book Appointment" />
+        <Appbar.Content
+          title={
+            (
+              <Text {...headingLevel(1)} variant="titleLarge" numberOfLines={1}>
+                Book Appointment
+              </Text>
+            ) as never
+          }
+        />
       </Appbar.Header>
       <StepIndicator step={step} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>
@@ -191,7 +201,7 @@ function StepIndicator({ step }: { step: number }) {
 
 function StepTitle({ children }: { children: string }) {
   return (
-    <Text variant="titleLarge" style={{ fontWeight: '700', marginBottom: 16 }}>
+    <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700', marginBottom: 16 }}>
       {children}
     </Text>
   );
@@ -209,7 +219,7 @@ function ServiceStep({ services, selected, onSelect }: { services: Service[]; se
         {services.map((s) => {
           const on = s.id === selected?.id;
           return (
-            <Chip
+            <ChoiceChip
               key={s.id}
               mode="outlined"
               selected={on}
@@ -218,7 +228,7 @@ function ServiceStep({ services, selected, onSelect }: { services: Service[]; se
               style={on ? { backgroundColor: colors.primaryContainer } : undefined}
             >
               {[s.name, `${s.durationMinutes} min`, ...(s.priceLabel != null ? [s.priceLabel] : [])].join(' · ')}
-            </Chip>
+            </ChoiceChip>
           );
         })}
       </Wrap>
@@ -240,6 +250,7 @@ function DoctorStep({ doctors, selected, onSelect }: { doctors: Doctor[]; select
           return (
             <AppCard key={d.id} style={{ borderColor: on ? colors.primary : colors.outlineVariant, borderWidth: on ? 2 : 1 }}>
               <ListTile
+                pressed={on}
                 onPress={() => onSelect(d)}
                 leading={<DoctorAvatar doctor={d} />}
                 title={<Text style={{ fontWeight: '600' }}>Dr. {d.name}</Text>}
@@ -315,7 +326,7 @@ function Slots({
   const slots = useAvailableSlots({ doctorId: doctor.id, day: date, serviceId: service?.id ?? null, ignore: null });
   return (
     <View>
-      <Text variant="titleMedium" style={{ marginTop: 20, marginBottom: 12 }}>
+      <Text {...headingLevel(3)} variant="titleMedium" style={{ marginTop: 20, marginBottom: 12 }}>
         Available times
       </Text>
       <AsyncView value={slots} padded onRetry={() => void qc.invalidateQueries({ queryKey: ['slots'] })}>
@@ -329,7 +340,7 @@ function Slots({
               {slots.map((s) => {
                 const on = s.getTime() === selected?.getTime();
                 return (
-                  <Chip
+                  <ChoiceChip
                     key={s.getTime()}
                     mode="outlined"
                     selected={on}
@@ -337,7 +348,7 @@ function Slots({
                     style={on ? { backgroundColor: colors.primaryContainer } : undefined}
                   >
                     {format(s, 'h:mm a')}
-                  </Chip>
+                  </ChoiceChip>
                 );
               })}
             </Wrap>

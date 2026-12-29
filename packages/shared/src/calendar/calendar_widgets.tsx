@@ -7,6 +7,7 @@ import { useClinicById } from '../queries/clinic';
 import { useCalendarFeedUrl, useResetCalendarFeed } from '../queries/misc';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { ListTile } from '../ui/kit';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
@@ -93,7 +94,7 @@ function CalendarFeedSheet() {
 
   return (
     <SheetScroll padding={24}>
-      <Text variant="titleLarge">Your visits in your calendar</Text>
+      <Text {...headingLevel(2)} variant="titleLarge">Your visits in your calendar</Text>
       <Text style={{ marginTop: 8, color: colors.onSurfaceVariant }}>
         Subscribe once and every visit, at every clinic you belong to, appears in your calendar. Moved and cancelled visits update on
         their own. Google Calendar checks for changes every few hours.

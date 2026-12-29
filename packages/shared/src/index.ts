@@ -107,7 +107,11 @@ export * from './theme/brand';
 export * from './theme/clinic_theme';
 export * from './theme/icons';
 export * from './ui/async_view';
+export * from './ui/choice';
+export * from './ui/field_message';
 export * from './ui/fields';
+export * from './ui/focus_invalid';
+export * from './ui/heading';
 // IconName comes from theme/icons; ui/icon re-exports the same type.
 export { Icon, PaperIcon } from './ui/icon';
 export * from './ui/kit';

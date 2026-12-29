@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { ActivityIndicator, Button, Text, TextInput } from 'react-native-paper';
 
@@ -11,6 +11,9 @@ import { useCurrentUserId, usePlatform } from '../state/platform';
 import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { fieldAria } from '../ui/field_message';
+import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Gap, Notice } from '../ui/kit';
 import { Page } from '../ui/page';
 
@@ -35,12 +38,14 @@ export function JoinClinicScreen({ close }: { close?: () => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const errorId = useId();
 
   const submit = async () => {
     if (busy) return;
     const value = code.trim();
     if (value === '') {
       setError('Enter the code from your clinic.');
+      focusFirstInvalid();
       return;
     }
     setBusy(true);
@@ -69,7 +74,7 @@ export function JoinClinicScreen({ close }: { close?: () => void }) {
         <ClinicMark clinic={clinic} size={72} />
       </View>
       <Gap size={24} />
-      <Text variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
+      <Text {...headingLevel(isGate ? 1 : 2)} variant="headlineSmall" style={{ textAlign: 'center', fontWeight: '700' }}>
         {clinic != null ? `Join ${clinic.name}` : isGate ? 'Join your clinic' : 'Add another clinic'}
       </Text>
       <Gap size={8} />
@@ -83,8 +88,8 @@ export function JoinClinicScreen({ close }: { close?: () => void }) {
           </Notice>
         ))}
       <Gap size={28} />
-      <CodeInput value={code} onChange={setCode} onSubmit={submit} placeholder="CLINIC CODE" autoFocus />
-      {error != null && <Text style={{ marginTop: 12, textAlign: 'center', color: colors.error }}>{error}</Text>}
+      <CodeInput value={code} onChange={setCode} onSubmit={submit} placeholder="CLINIC CODE" autoFocus error={error} errorId={errorId} />
+      {error != null && <Text nativeID={errorId} role="alert" style={{ marginTop: 12, textAlign: 'center', color: colors.error }}>{error}</Text>}
       <Gap size={20} />
       <Button mode="contained" onPress={submit} disabled={busy} contentStyle={{ height: 52 }}>
         {busy ? <ActivityIndicator size={20} /> : 'Join clinic'}
@@ -125,12 +130,17 @@ export function CodeInput({
   onSubmit,
   placeholder,
   autoFocus,
+  error,
+  errorId,
 }: {
   value: string;
   onChange: (v: string) => void;
   onSubmit: () => void;
   placeholder: string;
   autoFocus?: boolean;
+  /// What is wrong with the code, shown by the screen under the id [errorId].
+  error: string | null;
+  errorId: string;
 }) {
   const { colors } = useAppTheme();
   return (
@@ -140,6 +150,8 @@ export function CodeInput({
       onChangeText={(t) => onChange(t.toUpperCase())}
       onSubmitEditing={onSubmit}
       placeholder={placeholder}
+      accessibilityLabel={placeholder}
+      {...fieldAria(errorId, error)}
       autoFocus={autoFocus}
       autoCapitalize="characters"
       autoCorrect={false}

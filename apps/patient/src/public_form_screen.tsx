@@ -23,9 +23,11 @@ import {
   useMyProfile,
   useRepository,
   useRouteClinicSlug,
+  headingLevel,
 } from '@health/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 /// What is kept of a form once it is sent: enough to thank the patient and
@@ -120,7 +122,7 @@ function Thanks({ sent, slug, clinicName }: { sent: Sent; slug: string; clinicNa
   const [created, setCreated] = useState(false);
   return (
     <Page title={clinicName} back={false} maxWidth={ContentWidth.form}>
-      <Text variant="headlineSmall" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="headlineSmall" style={{ fontWeight: '700' }}>
         Form sent. Thank you!
       </Text>
       <Text style={{ marginTop: 8, lineHeight: 20 }}>
@@ -194,7 +196,7 @@ function CreateAccount({ sent, claim, slug, onCreated }: { sent: Sent; claim: st
 
   return (
     <>
-      <Text variant="titleMedium" style={{ marginTop: 32, fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleMedium" style={{ marginTop: 32, fontWeight: '700' }}>
         Want an account?
       </Text>
       <Text style={{ marginTop: 4, marginBottom: 16, lineHeight: 20, color: colors.onSurfaceVariant }}>
@@ -242,9 +244,11 @@ function CreateAccount({ sent, claim, slug, onCreated }: { sent: Sent; claim: st
         }}
       />
       {error != null && (
-        <Notice icon="error-outline" tone="error" style={{ marginTop: 16 }}>
-          {error}
-        </Notice>
+        <View role="alert">
+          <Notice icon="error-outline" tone="error" style={{ marginTop: 16 }}>
+            {error}
+          </Notice>
+        </View>
       )}
       <HumanCheck controller={check} action="sign-up" alwaysVisible />
       <Button mode="contained" disabled={busy} onPress={() => void submit()} style={{ marginTop: 16 }} contentStyle={{ height: 52 }}>

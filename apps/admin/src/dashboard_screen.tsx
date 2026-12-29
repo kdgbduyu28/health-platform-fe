@@ -22,6 +22,7 @@ import {
   useUnbilledEstimates,
   useUpcomingAppointments,
   withAlpha,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -81,7 +82,7 @@ export function DashboardScreen() {
       }
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-        <Text variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
           Today&apos;s Overview
         </Text>
         <Button icon="point-of-sale" onPress={() => nav.push('/day-close')}>
@@ -123,7 +124,7 @@ export function DashboardScreen() {
       )}
 
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 24, marginBottom: 8 }}>
-        <Text variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
           Today&apos;s Schedule
         </Text>
         <Button onPress={() => nav.go('/schedule')}>View All</Button>

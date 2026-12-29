@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { ProgressBar, SegmentedButtons, Text, Button } from 'react-native-paper';
+import { ProgressBar, Text, Button } from 'react-native-paper';
 
 import type { Patient } from '../models/patient';
 import { usePatientSearch } from '../queries/catalog';
 import { usePossibleDuplicates } from '../queries/desk';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
+import { Segmented } from '../ui/choice';
 import { TextField } from '../ui/fields';
 import { AppCard, ListTile } from '../ui/kit';
 import { PossibleDuplicateTiles } from './possible_duplicates';
@@ -32,7 +33,8 @@ export function PatientChooser({ value, onChange }: { value: ChosenPatient; onCh
   const set = (patch: Partial<ChosenPatient>) => onChange({ ...value, ...patch });
 
   const header = (
-    <SegmentedButtons
+    <Segmented
+      label="Patient"
       value={value.isNew ? 'new' : 'file'}
       onValueChange={(v) => set({ isNew: v === 'new' })}
       buttons={[

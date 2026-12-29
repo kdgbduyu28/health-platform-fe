@@ -44,6 +44,10 @@ test('an account with an authenticator is asked for its code first', async ({ pa
   await code.fill('123');
   await next.click();
   await expect(page.getByText('Enter the 6-digit code your authenticator app shows now.')).toBeVisible();
+  // Said to be wrong, and why, and ready to be typed again.
+  await expect(code).toHaveAttribute('aria-invalid', 'true');
+  await expect(code).toHaveAccessibleDescription('Enter the 6-digit code your authenticator app shows now.');
+  await expect(code).toBeFocused();
 
   await code.fill('000000');
   await next.click();
@@ -77,6 +81,10 @@ test.describe('idle lock', () => {
     await page.clock.fastForward('06:00');
     await expect(locked(page)).toBeVisible();
     await expect(page.getByText('Enter your 4-digit staff PIN to carry on.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Locked' })).toBeFocused();
+    // Escape is not a way past it.
+    await page.keyboard.press('Escape');
+    await expect(locked(page)).toBeVisible();
     await expectAccessible(page);
 
     // Covered is not enough: the keyboard must not reach the records beneath either.

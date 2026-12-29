@@ -64,13 +64,18 @@ export function givePatientChart(backend: Backend): void {
 
 /// [account] works the front desk at the clinic.
 export function giveFrontDesk(backend: Backend, account: Account): void {
+  giveStaff(backend, account, 'assistant');
+}
+
+/// [account] works at the clinic as [role]. A doctor is the one on the roster.
+export function giveStaff(backend: Backend, account: Account, role: 'doctor' | 'assistant' | 'admin'): void {
   backend.accounts = [account];
   Object.assign(backend.tables, {
     clinics: [clinic],
     services: [service],
-    doctors: [doctor],
+    doctors: [{ ...doctor, profile_id: role === 'doctor' ? account.id : null }],
     profiles: [{ id: account.id, full_name: account.fullName, email: account.email, phone: null }],
-    clinic_memberships: [{ profile_id: account.id, clinic_id: ids.clinic, role: 'assistant', branch_locked: false }],
+    clinic_memberships: [{ profile_id: account.id, clinic_id: ids.clinic, role, branch_locked: false }],
   });
 }
 
@@ -79,6 +84,16 @@ export async function signIn(page: Page, email: string, withPassword = password)
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(withPassword);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
+
+/// Tab, however often, stays inside the open dialog [name].
+export async function expectKeepsFocus(page: Page, name: string): Promise<void> {
+  const dialog = page.getByRole('dialog', { name, exact: true });
+  for (let i = 0; i < 15; i++) {
+    await page.keyboard.press('Tab');
+    const inside = await dialog.evaluate((box) => box.contains(document.activeElement));
+    expect(inside, `Tab ${i + 1} left "${name}"`).toBe(true);
+  }
 }
 
 /// No WCAG 2.1 A or AA problem that axe can find on the page as it stands.

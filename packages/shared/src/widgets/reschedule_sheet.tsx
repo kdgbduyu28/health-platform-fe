@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, Chip, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 
 import type { Appointment } from '../models/appointment';
 import type { Doctor } from '../models/doctor';
@@ -10,7 +10,9 @@ import { useAppointmentActions } from '../queries/appointments';
 import { useAvailableSlots, useDoctors } from '../queries/catalog';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
 import { SelectField, useDatePicker, useTimePicker } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 import { addDays, isoWeekday, startOfDay } from '../util/dates';
 import { visitTimeFormat } from './appointment_bits';
@@ -95,7 +97,7 @@ function RescheduleSheet({ appointment: a, staff, close }: { appointment: Appoin
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         Move this visit
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>
@@ -141,9 +143,9 @@ function RescheduleSheet({ appointment: a, staff, close }: { appointment: Appoin
                 ) : (
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                     {list.map((s) => (
-                      <Chip key={s.getTime()} mode="outlined" selected={slot?.getTime() === s.getTime()} showSelectedCheck onPress={() => setSlot(s)}>
+                      <ChoiceChip key={s.getTime()} mode="outlined" selected={slot?.getTime() === s.getTime()} showSelectedCheck onPress={() => setSlot(s)}>
                         {format(s, 'h:mm a')}
-                      </Chip>
+                      </ChoiceChip>
                     ))}
                   </View>
                 )}
@@ -157,7 +159,7 @@ function RescheduleSheet({ appointment: a, staff, close }: { appointment: Appoin
           </AsyncView>
         </View>
       )}
-      {error != null && <Text style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
       <Button mode="contained" disabled={slot == null || busy} onPress={save} style={{ marginTop: 20 }} contentStyle={{ height: 52 }}>
         {busy ? <ActivityIndicator size={20} /> : slot == null ? 'Pick a new time' : `Move to ${format(slot, visitTimeFormat)}`}
       </Button>

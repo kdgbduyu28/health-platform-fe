@@ -14,6 +14,7 @@ import { useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { ListTile } from '../ui/kit';
 import { type Close, SheetScroll, useOverlay } from '../ui/overlay';
 
@@ -112,8 +113,9 @@ function CompleteVisitSheet({ appointment: a, close }: { appointment: Appointmen
               key={s.id}
               dense
               paddingHorizontal={0}
+              holdsControl
               onPress={() => change(s, on ? 0 : 1)}
-              leading={<Checkbox.Android status={on ? 'checked' : 'unchecked'} onPress={() => change(s, on ? 0 : 1)} />}
+              leading={<Checkbox.Android accessibilityLabel={s.name} aria-checked={on} status={on ? 'checked' : 'unchecked'} onPress={() => change(s, on ? 0 : 1)} />}
               title={s.name}
               subtitle={<Text style={{ color: s.price == null ? colors.error : colors.onSurfaceVariant }}>{s.priceLabel ?? 'No price set'}</Text>}
               trailing={
@@ -149,7 +151,7 @@ function CompleteVisitSheet({ appointment: a, close }: { appointment: Appointmen
 
   return (
     <SheetScroll padding={20}>
-      <Text variant="titleLarge" style={{ fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleLarge" style={{ fontWeight: '700' }}>
         {correcting ? 'Services done' : 'Mark visit done'}
       </Text>
       <Text style={{ marginTop: 4, color: colors.onSurfaceVariant }}>
@@ -166,7 +168,7 @@ function CompleteVisitSheet({ appointment: a, close }: { appointment: Appointmen
           {picker}
         </AsyncView>
       )}
-      {error != null && <Text style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
       <Button
         mode="contained"
         icon={busy ? undefined : 'task-alt'}

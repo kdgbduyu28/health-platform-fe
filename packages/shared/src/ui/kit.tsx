@@ -1,9 +1,10 @@
 import { type ReactNode, useState } from 'react';
-import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 import { Divider, IconButton, Menu, Text, TouchableRipple, Tooltip } from 'react-native-paper';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { useAppTheme, withAlpha } from '../theme/clinic_theme';
+import { headingLevel } from './heading';
 import { Icon, type IconName } from './icon';
 
 /// Empty space between two siblings: a fixed-size View.
@@ -79,6 +80,8 @@ export function ListTile({
   onLongPress,
   dense = false,
   selected = false,
+  pressed,
+  holdsControl = false,
   disabled = false,
   paddingHorizontal = 16,
   style,
@@ -92,6 +95,14 @@ export function ListTile({
   onLongPress?: () => void;
   dense?: boolean;
   selected?: boolean;
+  /// For a row that is one of several to choose from: whether it is the one
+  /// chosen, for screen readers. Leave out for a row that opens something.
+  pressed?: boolean;
+  /// For a row with its own switch or checkbox, which pressing the row flips.
+  /// On the web that control has the name, the state and the keyboard, and
+  /// the row only widens what can be clicked: a button around another
+  /// control is two stops for one thing, and hides the inner one.
+  holdsControl?: boolean;
   disabled?: boolean;
   paddingHorizontal?: number;
   style?: StyleProp<ViewStyle>;
@@ -136,8 +147,18 @@ export function ListTile({
     </View>
   );
   if (onPress == null && onLongPress == null) return content;
+  const quiet = holdsControl && Platform.OS === 'web';
   return (
-    <TouchableRipple onPress={onPress} onLongPress={onLongPress} disabled={disabled} accessibilityRole="button">
+    <TouchableRipple
+      onPress={onPress}
+      onLongPress={onLongPress}
+      disabled={disabled}
+      accessibilityRole={quiet ? undefined : 'button'}
+      tabIndex={quiet ? -1 : undefined}
+      accessibilityState={pressed == null ? undefined : { selected: pressed, disabled }}
+      // The web drops the line above.
+      aria-pressed={pressed}
+    >
       {content}
     </TouchableRipple>
   );
@@ -182,7 +203,7 @@ export function Avatar({
 export function SectionHeader({ children, trailing, style }: { children: ReactNode; trailing?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 8 }, style]}>
-      <Text variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
+      <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1, fontWeight: '700' }}>
         {children}
       </Text>
       {trailing}
@@ -298,7 +319,7 @@ export function Tabs<T extends string>({
             key={t.value}
             onPress={() => onChange(t.value)}
             accessibilityRole="tab"
-            accessibilityState={{ selected }}
+            aria-selected={selected}
             style={({ hovered }: { hovered?: boolean }) => ({
               flex: scrollable ? undefined : 1,
               paddingHorizontal: 16,

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { ActivityIndicator, Button, Chip, SegmentedButtons, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Text } from 'react-native-paper';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 
 import { ContentWidth, useLayoutWidth } from '../app/adaptive';
@@ -39,7 +39,9 @@ import { useRepository } from '../state/platform';
 import { preferences, usePreference } from '../state/preferences';
 import { useAppTheme, useReadable, withAlpha } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { ChoiceChip, Segmented } from '../ui/choice';
 import { TextField } from '../ui/fields';
+import { headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { Avatar, ListTile, MenuButton } from '../ui/kit';
 import { SheetScroll, useOverlay } from '../ui/overlay';
@@ -191,6 +193,9 @@ function ToothCell({
       disabled={onPress == null}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityState={{ selected }}
+      // The web drops the line above. Only the chosen tooth says so: most
+      // charts choose none, and 32 times "not pressed" helps nobody.
+      aria-pressed={onPress && selected ? true : undefined}
       accessibilityLabel={`Tooth ${label}, ${toothName(state.tooth)}. ${describeTooth(state)}`}
       style={{ width: size, alignItems: 'center', borderRadius: 6 }}
     >
@@ -555,7 +560,7 @@ function ToothSheet({ patient, tooth, appointment = null }: { patient: Patient; 
           <Text style={{ fontWeight: '700', fontSize: 16, color: colors.onPrimaryContainer }}>{toothLabel(numbering, tooth)}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+          <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
             {toothName(tooth)}
           </Text>
           <Text style={{ color: colors.onSurfaceVariant }}>{describeTooth(state)}</Text>
@@ -568,7 +573,7 @@ function ToothSheet({ patient, tooth, appointment = null }: { patient: Patient; 
         </Button>
       )}
       {adding && <EntryForm patient={patient} tooth={tooth} appointment={appointment} onDone={() => setAdding(false)} />}
-      <Text variant="titleSmall" style={{ marginTop: 16 }}>
+      <Text {...headingLevel(3)} variant="titleSmall" style={{ marginTop: 16 }}>
         History
       </Text>
       {history.length === 0 ? (
@@ -683,7 +688,7 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
   const chips = (codes: DentalCode[]) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {codes.map((c) => (
-        <Chip
+        <ChoiceChip
           key={c}
           mode="outlined"
           selected={c === code}
@@ -691,7 +696,7 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
           onPress={() => pick(c)}
         >
           {dentalCodeMeta[c].label}
-        </Chip>
+        </ChoiceChip>
       ))}
     </View>
   );
@@ -709,7 +714,7 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
           <Text style={{ fontSize: 12, color: colors.outline, marginTop: 12, marginBottom: 4 }}>Surfaces</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {toothSurfaces.map((s) => (
-              <Chip
+              <ChoiceChip
                 key={s}
                 mode="outlined"
                 selected={surfaces.has(s)}
@@ -722,13 +727,14 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
                 }}
               >
                 {`${s} · ${surfaceLabelFor(s, tooth)}`}
-              </Chip>
+              </ChoiceChip>
             ))}
           </View>
         </>
       )}
       {code != null && statuses.length > 1 && (
-        <SegmentedButtons
+        <Segmented
+          label="Status"
           style={{ marginTop: 12 }}
           value={status ?? ''}
           onValueChange={(v) => setStatus(v as DentalEntryStatus)}
@@ -745,7 +751,7 @@ function EntryForm({ patient, tooth, appointment, onDone }: { patient: Patient; 
         autoCapitalize="sentences"
         placeholder="Detail, e.g. composite, shade A2 (staff only)"
       />
-      {error != null && <Text style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 8, color: colors.error }}>{error}</Text>}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
         <Button mode="outlined" style={{ flex: 1 }} disabled={busy} onPress={onDone}>
           Cancel
@@ -820,7 +826,8 @@ export function MyDentalChartScreen({ patient }: { patient: Patient }) {
                 </Text>
               )}
               <View style={{ paddingHorizontal: 8, paddingVertical: 12, borderRadius: 16, backgroundColor: colors.surfaceContainerLow, alignItems: 'center' }}>
-                <SegmentedButtons
+                <Segmented
+                  label="Teeth shown"
                   value={dentition}
                   onValueChange={(v) => {
                     setDentition(v as Dentition);
@@ -841,7 +848,7 @@ export function MyDentalChartScreen({ patient }: { patient: Patient }) {
               </View>
               {tooth != null && (
                 <View style={{ marginTop: 16 }}>
-                  <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+                  <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
                     {toothName(tooth.tooth)}
                   </Text>
                   {tooth.isEmpty ? (
@@ -853,7 +860,7 @@ export function MyDentalChartScreen({ patient }: { patient: Patient }) {
               )}
               {chart.plan.length > 0 && (
                 <View style={{ marginTop: 16 }}>
-                  <Text variant="titleMedium" style={{ fontWeight: '700' }}>
+                  <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
                     Recommended treatment
                   </Text>
                   <Text style={{ color: colors.onSurfaceVariant, fontSize: 13 }}>What your dentist has planned. Ask the clinic to book it.</Text>

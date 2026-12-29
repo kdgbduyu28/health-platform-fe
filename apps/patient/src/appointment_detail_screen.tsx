@@ -22,6 +22,7 @@ import {
   useOverlay,
   useRescheduleSheet,
   withAlpha,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -75,7 +76,7 @@ function Details({ appointment: a }: { appointment: Appointment }) {
         <View style={{ alignSelf: 'flex-start', backgroundColor: colors.surface, borderRadius: 20 }}>
           <StatusBadge status={a.status} />
         </View>
-        <Text variant="headlineSmall" style={{ marginTop: 12, color: on, fontWeight: '700' }}>
+        <Text {...headingLevel(2)} variant="headlineSmall" style={{ marginTop: 12, color: on, fontWeight: '700' }}>
           {a.service}
         </Text>
         <Text style={{ marginTop: 4, color: withAlpha(on, 200 / 255), fontSize: 13 }}>{clinic?.name ?? ''}</Text>

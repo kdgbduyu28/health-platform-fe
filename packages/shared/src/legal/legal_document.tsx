@@ -3,6 +3,7 @@ import { Text } from 'react-native-paper';
 
 import { ContentWidth } from '../app/adaptive';
 import { useAppTheme } from '../theme/clinic_theme';
+import { headingLevel } from '../ui/heading';
 import { Page } from '../ui/page';
 import { LegalContact, type LegalDocument, legalDated } from './legal_content';
 
@@ -20,7 +21,7 @@ export function LegalDocumentScreen({ document }: { document: LegalDocument }) {
       </Text>
       {document.sections.map((section, i) => (
         <View key={i} style={{ marginTop: 24 }}>
-          <Text selectable variant="titleMedium" style={{ fontWeight: '700' }}>
+          <Text {...headingLevel(2)} selectable variant="titleMedium" style={{ fontWeight: '700' }}>
             {i + 1}. {section.heading}
           </Text>
           {section.body.map((p, j) =>

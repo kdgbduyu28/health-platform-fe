@@ -32,6 +32,7 @@ import {
   useReadable,
   useStatusActions,
   WaitingTime,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -312,7 +313,7 @@ function TodayQueue({ appointments }: { appointments: Appointment[] }) {
 
 function QueueHeader({ children }: { children: string }) {
   return (
-    <Text variant="titleSmall" style={{ paddingHorizontal: 4, paddingTop: 12, paddingBottom: 0, fontWeight: '700' }}>
+    <Text {...headingLevel(2)} variant="titleSmall" style={{ paddingHorizontal: 4, paddingTop: 12, paddingBottom: 0, fontWeight: '700' }}>
       {children}
     </Text>
   );

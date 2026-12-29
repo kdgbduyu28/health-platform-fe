@@ -6,6 +6,7 @@ import { Appbar, FAB, Text } from 'react-native-paper';
 import { ContentWidth } from '../app/adaptive';
 import { useClinicNav } from '../app/navigation';
 import { useAppTheme } from '../theme/clinic_theme';
+import { headingLevel } from './heading';
 import type { IconName } from './icon';
 import { OverlayPageContext } from './overlay';
 
@@ -85,7 +86,7 @@ export function Page({
             title={
               typeof title === 'string' || title == null ? (
                 <View>
-                  <Text variant="titleLarge" numberOfLines={1}>
+                  <Text {...(title ? headingLevel(1) : {})} variant="titleLarge" numberOfLines={1}>
                     {title ?? ''}
                   </Text>
                   {subtitle != null && (

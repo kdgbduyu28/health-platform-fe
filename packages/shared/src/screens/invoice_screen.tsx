@@ -25,6 +25,7 @@ import { useAppRole, useRepository } from '../state/platform';
 import { useAppTheme, withAlpha } from '../theme/clinic_theme';
 import { ErrorView, Loading, describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { DialogTitle } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { GradientBox, ListTile, MenuButton } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -444,7 +445,7 @@ function TextDialog({
   const ok = allowEmpty || text.trim() !== '';
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       <Dialog.Content>
         <TextField autoFocus multiline={lines > 1} minLines={lines} placeholder={hint} value={text} onChangeText={setText} maxLength={maxLength} />
       </Dialog.Content>
@@ -470,7 +471,7 @@ function LineDialog({ item, services, close }: { item: InvoiceItem | null; servi
   const valid = description.trim() !== '' && p != null && p >= 0 && q != null && q >= 1 && q <= 999;
   return (
     <>
-      <Dialog.Title>{item == null ? 'Add item' : 'Edit item'}</Dialog.Title>
+      <DialogTitle>{item == null ? 'Add item' : 'Edit item'}</DialogTitle>
       <Dialog.ScrollArea style={{ maxHeight: 520 }}>
         <ScrollView contentContainerStyle={{ paddingVertical: 8, gap: 12 }}>
           {item == null && services.length > 0 && (
@@ -530,7 +531,7 @@ function DiscountDialog({ invoice, close }: { invoice: Invoice; close: Close<Dis
   };
   return (
     <>
-      <Dialog.Title>Discount</Dialog.Title>
+      <DialogTitle>Discount</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <Chip compact mode="outlined" onPress={() => twentyPercent('Senior citizen')}>
@@ -581,7 +582,7 @@ function PaymentDialog({ balance, close }: { balance: number; close: Close<Payme
   const referenceLabel = method === 'hmo' ? 'Approval / LOA code' : method === 'card' ? 'Approval code' : 'Reference number';
   return (
     <>
-      <Dialog.Title>Record payment</Dialog.Title>
+      <DialogTitle>Record payment</DialogTitle>
       <Dialog.ScrollArea style={{ maxHeight: 520 }}>
         <ScrollView contentContainerStyle={{ paddingVertical: 8, gap: 12 }}>
           <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>How did they pay?</Text>

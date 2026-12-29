@@ -20,6 +20,7 @@ import { useCanSeeAuditLog, useClinicChartsTeeth, useDentalChart, useLogRecordVi
 import { useAppRole, useRepository } from '../state/platform';
 import { useAppTheme } from '../theme/clinic_theme';
 import { AsyncView, ErrorView, Loading, describeError } from '../ui/async_view';
+import { headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { AppCard, Avatar, ListTile, MenuButton, Notice, Tabs } from '../ui/kit';
 import { useOverlay } from '../ui/overlay';
@@ -469,7 +470,7 @@ function OverviewTab({
 
 function SectionTitle({ text }: { text: string }) {
   return (
-    <Text variant="titleSmall" style={{ fontWeight: '700', marginTop: 4, marginBottom: 8 }}>
+    <Text {...headingLevel(2)} variant="titleSmall" style={{ fontWeight: '700', marginTop: 4, marginBottom: 8 }}>
       {text}
     </Text>
   );
@@ -788,7 +789,7 @@ function Visits({
 
 function Heading({ text }: { text: string }) {
   return (
-    <Text variant="titleMedium" style={{ fontWeight: '700', paddingVertical: 8 }}>
+    <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700', paddingVertical: 8 }}>
       {text}
     </Text>
   );

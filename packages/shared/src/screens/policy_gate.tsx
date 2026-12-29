@@ -13,6 +13,8 @@ import { recordPendingPolicyAck } from '../state/pending_policy_ack';
 import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { ErrorView, describeError } from '../ui/async_view';
+import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Gap } from '../ui/kit';
 import { PoliciesBox } from './sign_in_screen';
 
@@ -76,6 +78,7 @@ function AgreeScreen({ userId }: { userId: string }) {
     if (busy) return;
     if (!agreed) {
       setAgreedError('Tick the box to agree to the Terms and Conditions');
+      focusFirstInvalid();
       return;
     }
     setBusy(true);
@@ -100,7 +103,7 @@ function AgreeScreen({ userId }: { userId: string }) {
         <View style={{ alignItems: 'center' }}>
           <ClinicMark clinic={clinic} size={72} />
         </View>
-        <Text variant="headlineSmall" style={{ marginTop: 24, textAlign: 'center', fontWeight: '700' }}>
+        <Text {...headingLevel(1)} variant="headlineSmall" style={{ marginTop: 24, textAlign: 'center', fontWeight: '700' }}>
           One more step
         </Text>
         <Text style={{ marginTop: 12, textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 20 }}>
@@ -116,7 +119,7 @@ function AgreeScreen({ userId }: { userId: string }) {
             if (v) setAgreedError(null);
           }}
         />
-        {error != null && <Text style={{ marginTop: 12, color: colors.error, fontSize: 13 }}>{error}</Text>}
+        {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error, fontSize: 13 }}>{error}</Text>}
         <Gap size={24} />
         <Button mode="contained" onPress={submit} disabled={busy} contentStyle={{ height: 52 }}>
           {busy ? <ActivityIndicator size={20} /> : 'Continue'}

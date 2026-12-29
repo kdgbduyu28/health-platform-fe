@@ -28,12 +28,17 @@ import {
   usePatientSearch,
   usePossibleDuplicates,
   useServices,
+  ChoiceChip,
+  Segmented,
+  focusFirstInvalid,
+  DialogTitle,
+  headingLevel,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { type ReactNode, useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator, Button, Chip, Dialog, ProgressBar, SegmentedButtons, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Dialog, ProgressBar, Text } from 'react-native-paper';
 
 type PatientMode = 'existing' | 'new';
 
@@ -98,7 +103,10 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
         phone: phone.trim() === '' ? 'Phone is required' : undefined,
       };
       setErrors(e);
-      if (e.name != null || e.phone != null) return;
+      if (e.name != null || e.phone != null) {
+        focusFirstInvalid();
+        return;
+      }
     }
     const patient = isNew ? null : selected;
     if (service == null || doctor == null || slot == null) return;
@@ -122,7 +130,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
       await overlay.showDialog<void>(
         (close) => (
           <>
-            <Dialog.Title>Booked!</Dialog.Title>
+            <DialogTitle>Booked!</DialogTitle>
             <Dialog.Content>
               <Text>
                 {who} is booked for {service.name} at {format(slot, 'h:mm a')} with Dr. {doctor.name}.
@@ -152,7 +160,8 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
   const who = (
     <View>
       <Heading>Patient</Heading>
-      <SegmentedButtons
+      <Segmented
+        label="Patient"
         value={mode}
         onValueChange={(v) => setMode(v as PatientMode)}
         buttons={[
@@ -195,7 +204,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
         {services.map((s) => {
           const on = s.id === service?.id;
           return (
-            <Chip
+            <ChoiceChip
               key={s.id}
               mode="outlined"
               selected={on}
@@ -207,7 +216,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
               }}
             >
               {s.name}
-            </Chip>
+            </ChoiceChip>
           );
         })}
       </Wrap>
@@ -223,6 +232,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
           return (
             <AppCard key={d.id} style={{ borderColor: on ? colors.primary : colors.outlineVariant, borderWidth: on ? 2 : 1 }}>
               <ListTile
+                pressed={on}
                 onPress={() => {
                   setDoctor(d);
                   setSlot(null);
@@ -279,7 +289,7 @@ export function WalkInBookingScreen({ initialPatientId }: { initialPatientId?: s
 
 function Heading({ children, top = 0 }: { children: ReactNode; top?: number }) {
   return (
-    <Text variant="titleMedium" style={{ fontWeight: '700', marginTop: top, marginBottom: 12 }}>
+    <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700', marginTop: top, marginBottom: 12 }}>
       {children}
     </Text>
   );
@@ -300,9 +310,9 @@ function TodaySlots({ doctor, service, selected, onSelect }: { doctor: Doctor; s
             {slots.map((s) => {
               const on = s.getTime() === selected?.getTime();
               return (
-                <Chip key={s.getTime()} mode="outlined" selected={on} style={on ? { backgroundColor: colors.primaryContainer } : undefined} onPress={() => onSelect(s)}>
+                <ChoiceChip key={s.getTime()} mode="outlined" selected={on} style={on ? { backgroundColor: colors.primaryContainer } : undefined} onPress={() => onSelect(s)}>
                   {format(s, 'h:mm a')}
-                </Chip>
+                </ChoiceChip>
               );
             })}
           </Wrap>

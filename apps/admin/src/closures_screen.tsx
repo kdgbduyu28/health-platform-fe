@@ -203,7 +203,7 @@ function TimeOffEditor({ close }: { close: (saved?: boolean) => void }) {
           </Text>
         </View>
       )}
-      {error != null && <Text style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
+      {error != null && <Text role="alert" style={{ marginTop: 12, color: colors.error }}>{error}</Text>}
     </EditorDialog>
   );
 }

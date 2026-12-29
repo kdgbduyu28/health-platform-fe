@@ -15,7 +15,9 @@ import { useCurrentClinicRole } from '../queries/clinical';
 import { useRepository } from '../state/platform';
 import { useAppTheme, useReadable } from '../theme/clinic_theme';
 import { AsyncView, describeError } from '../ui/async_view';
+import { ChoiceChip } from '../ui/choice';
 import { DateField, TextField, useDatePicker } from '../ui/fields';
+import { DialogTitle, headingLevel } from '../ui/heading';
 import { Icon, type IconName } from '../ui/icon';
 import { Avatar, ListTile } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -97,9 +99,9 @@ export function LedgerView({ onOpenInvoice }: { onOpenInvoice: (invoiceId: strin
     <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 96, width: '100%', maxWidth: ContentWidth.detail, alignSelf: 'center' }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {(Object.keys(periodLabel) as Period[]).map((p) => (
-          <Chip key={p} mode="outlined" selected={period === p} showSelectedCheck onPress={() => (p === 'custom' ? void pickRange() : setPeriod(p))}>
+          <ChoiceChip key={p} mode="outlined" selected={period === p} showSelectedCheck onPress={() => (p === 'custom' ? void pickRange() : setPeriod(p))}>
             {periodLabel[p]}
-          </Chip>
+          </ChoiceChip>
         ))}
       </ScrollView>
       <Text style={{ paddingVertical: 8, color: colors.onSurfaceVariant }}>{label}</Text>
@@ -107,7 +109,7 @@ export function LedgerView({ onOpenInvoice }: { onOpenInvoice: (invoiceId: strin
         {(s) => (s == null ? null : <Summary s={s} />)}
       </AsyncView>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 8 }}>
-        <Text variant="titleMedium" style={{ flex: 1 }}>
+        <Text {...headingLevel(2)} variant="titleMedium" style={{ flex: 1 }}>
           Money in and out
         </Text>
         <Button mode="contained-tonal" icon="remove-circle-outline" onPress={addExpense}>
@@ -142,7 +144,7 @@ export function RangeDialog({ initial, first, last, close }: { initial: BillingR
   const valid = from != null && to != null && from.getTime() <= to.getTime();
   return (
     <>
-      <Dialog.Title>Pick dates</Dialog.Title>
+      <DialogTitle>Pick dates</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         <DateField label="From" value={from} onChange={setFrom} min={first} max={to ?? last} />
         <DateField label="To" value={to} onChange={setTo} min={from ?? first} max={last} />
@@ -352,16 +354,16 @@ function ExpenseDialog({ clinicId, close }: { clinicId: string; close: Close<boo
 
   return (
     <>
-      <Dialog.Title>Add expense</Dialog.Title>
+      <DialogTitle>Add expense</DialogTitle>
       <Dialog.ScrollArea style={{ maxHeight: 520 }}>
         <ScrollView contentContainerStyle={{ paddingVertical: 8, gap: 12 }}>
           <TextField label="Amount" prefix="₱" autoFocus keyboardType="decimal-pad" value={amount} onChangeText={(t) => setAmount(amountInput(t))} />
           <TextField label="Category" autoCapitalize="sentences" value={category} onChangeText={setCategory} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {expenseCategories.map((c) => (
-              <Chip key={c} compact mode="outlined" selected={category.trim() === c} onPress={() => setCategory(c)}>
+              <ChoiceChip key={c} compact mode="outlined" selected={category.trim() === c} onPress={() => setCategory(c)}>
                 {c}
-              </Chip>
+              </ChoiceChip>
             ))}
           </View>
           <TextField label="What for (optional)" placeholder="e.g. Gloves and masks, 5 boxes" value={description} onChangeText={setDescription} />
@@ -379,7 +381,7 @@ function ExpenseDialog({ clinicId, close }: { clinicId: string; close: Close<boo
           >
             Spent on {format(day, 'EEE, MMM d, y')}
           </Button>
-          {error != null && <Text style={{ color: colors.error }}>{error}</Text>}
+          {error != null && <Text role="alert" style={{ color: colors.error }}>{error}</Text>}
         </ScrollView>
       </Dialog.ScrollArea>
       <Dialog.Actions>
@@ -399,7 +401,7 @@ export function ReasonDialog({ title, hint, action, close, message }: { title: s
   const [reason, setReason] = useState('');
   return (
     <>
-      <Dialog.Title>{title}</Dialog.Title>
+      <DialogTitle>{title}</DialogTitle>
       <Dialog.Content style={{ gap: 12 }}>
         {message != null && <Text>{message}</Text>}
         <TextField autoFocus placeholder={hint} value={reason} onChangeText={setReason} onSubmit={() => reason.trim() !== '' && close(reason.trim())} />
@@ -437,9 +439,9 @@ export function PaymentMethodChips({
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {methods.map((m) => (
-        <Chip key={m} mode="outlined" selected={m === value} icon={paymentMethodMeta[m].icon} onPress={() => onChange(m)}>
+        <ChoiceChip key={m} mode="outlined" selected={m === value} icon={paymentMethodMeta[m].icon} onPress={() => onChange(m)}>
           {paymentMethodMeta[m].label}
-        </Chip>
+        </ChoiceChip>
       ))}
       {!showAll && (
         <Chip mode="outlined" icon="expand-more" onPress={onShowAll}>

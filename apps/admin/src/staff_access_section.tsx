@@ -18,12 +18,15 @@ import {
   useOverlay,
   useRepository,
   useStaffInvites,
+  Segmented,
+  focusFirstInvalid,
+  DialogTitle,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Button, Dialog, SegmentedButtons, Text } from 'react-native-paper';
+import { Button, Dialog, Text } from 'react-native-paper';
 
 import { SectionTitle } from './settings_bits';
 
@@ -195,9 +198,10 @@ function NewCodeDialog({ close }: { close: (v?: { role: AppRole; label: string }
   const [label, setLabel] = useState('');
   return (
     <>
-      <Dialog.Title>New staff code</Dialog.Title>
+      <DialogTitle>New staff code</DialogTitle>
       <Dialog.Content>
-        <SegmentedButtons
+        <Segmented
+          label="Role"
           value={role}
           onValueChange={(v) => setRole(v as AppRole)}
           buttons={[
@@ -224,7 +228,7 @@ function CodeIssuedDialog({ invite, onCopy, close }: { invite: StaffInvite; onCo
   const who = invite.label ?? `the new ${role.toLowerCase()}`;
   return (
     <>
-      <Dialog.Title>Staff code ready</Dialog.Title>
+      <DialogTitle>Staff code ready</DialogTitle>
       <Dialog.Content>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text selectable variant="headlineMedium" style={{ flex: 1, fontWeight: '700', letterSpacing: 6, color: colors.primary }}>
@@ -270,6 +274,7 @@ function ApproveDoctorDialog({
         key={id ?? 'new'}
         paddingHorizontal={0}
         selected={on}
+        pressed={on}
         leading={<Icon name={on ? 'radio-button-checked' : 'radio-button-unchecked'} color={on ? colors.primary : undefined} />}
         title={title}
         subtitle={subtitle}
@@ -280,7 +285,7 @@ function ApproveDoctorDialog({
 
   return (
     <>
-      <Dialog.Title>Approve {request.applicant}</Dialog.Title>
+      <DialogTitle>Approve {request.applicant}</DialogTitle>
       <Dialog.ScrollArea style={{ paddingHorizontal: 24 }}>
         <Text style={{ marginTop: 8, color: colors.onSurfaceVariant, lineHeight: 20 }}>
           Which roster entry is theirs? Patients book against the roster, so an entry the clinic already has keeps its appointments and schedule.
@@ -300,6 +305,7 @@ function ApproveDoctorDialog({
           onPress={() => {
             if (doctorId == null && specialty.trim() === '') {
               setError('Enter their specialty');
+              focusFirstInvalid();
               return;
             }
             close(doctorId == null ? { doctorId: null, specialty: specialty.trim() } : { doctorId, specialty: null });

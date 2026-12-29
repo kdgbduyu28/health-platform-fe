@@ -13,6 +13,8 @@ import { ClinicMark } from '../theme/brand';
 import { useAppTheme } from '../theme/clinic_theme';
 import { describeError } from '../ui/async_view';
 import { TextField } from '../ui/fields';
+import { focusFirstInvalid } from '../ui/focus_invalid';
+import { headingLevel } from '../ui/heading';
 import { Icon } from '../ui/icon';
 import { AppCard, Gap, ListTile } from '../ui/kit';
 import { type Close, useOverlay } from '../ui/overlay';
@@ -35,6 +37,7 @@ export function TwoStepChallengeScreen() {
     const clean = cleanTotpCode(code);
     if (clean == null) {
       setError('Enter the 6-digit code your authenticator app shows now.');
+      focusFirstInvalid();
       return;
     }
     setBusy(true);
@@ -45,6 +48,7 @@ export function TwoStepChallengeScreen() {
     } catch (e) {
       setError(describeError(e));
       setCode('');
+      focusFirstInvalid();
     } finally {
       setBusy(false);
     }
@@ -60,7 +64,7 @@ export function TwoStepChallengeScreen() {
         <View style={{ alignItems: 'center' }}>
           <ClinicMark clinic={clinic} size={64} />
         </View>
-        <Text variant="headlineSmall" style={{ marginTop: 20, fontWeight: '700', textAlign: 'center' }}>
+        <Text {...headingLevel(1)} variant="headlineSmall" style={{ marginTop: 20, fontWeight: '700', textAlign: 'center' }}>
           Two-step sign-in
         </Text>
         <Text style={{ marginTop: 8, textAlign: 'center', color: colors.onSurfaceVariant, lineHeight: 20 }}>
@@ -246,6 +250,7 @@ export function AddAuthenticatorPage({ close, required = false }: { close: Close
     const clean = cleanTotpCode(code);
     if (clean == null) {
       setError('Enter the 6-digit code the app shows now.');
+      focusFirstInvalid();
       return;
     }
     setBusy(true);
@@ -256,6 +261,7 @@ export function AddAuthenticatorPage({ close, required = false }: { close: Close
     } catch (e) {
       setError(describeError(e));
       setCode('');
+      focusFirstInvalid();
     } finally {
       setBusy(false);
     }

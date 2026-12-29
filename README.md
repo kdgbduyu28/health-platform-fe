@@ -34,7 +34,7 @@ npm test
 ```
 
 Browser and accessibility tests (Playwright and axe, in `e2e/`) run in CI. They
-build the patient and assistant apps against an address nothing answers, and
+build all four apps against an address nothing answers, and
 stand in for Supabase inside the browser; a request to any other host fails the
 test. To run them here (the first line downloads a browser):
 

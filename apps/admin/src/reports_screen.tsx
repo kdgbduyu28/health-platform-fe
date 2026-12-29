@@ -30,12 +30,13 @@ import {
   useLayoutWidth,
   useOverlay,
   useReadable,
+  ChoiceChip,
 } from '@health/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Button, Chip, Text } from 'react-native-paper';
+import { Button, Text } from 'react-native-paper';
 
 type Period = 'week' | 'month' | 'lastMonth' | 'days90' | 'custom';
 const periodLabel: Record<Period, string> = {
@@ -109,9 +110,9 @@ export function ReportsScreen() {
     >
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {(Object.keys(periodLabel) as Period[]).map((p) => (
-          <Chip key={p} mode="outlined" selected={period === p} showSelectedCheck onPress={() => (p === 'custom' ? void pickRange() : setPeriod(p))}>
+          <ChoiceChip key={p} mode="outlined" selected={period === p} showSelectedCheck onPress={() => (p === 'custom' ? void pickRange() : setPeriod(p))}>
             {periodLabel[p]}
-          </Chip>
+          </ChoiceChip>
         ))}
       </ScrollView>
       <Text style={{ paddingVertical: 8, color: colors.onSurfaceVariant }}>{label}</Text>
