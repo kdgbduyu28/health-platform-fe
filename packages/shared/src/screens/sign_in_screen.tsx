@@ -30,8 +30,9 @@ import { PasswordResetScreen } from './password_reset_screen';
 import { TwoStepChallengeScreen } from './two_step_screens';
 
 /// Wrong sign-ins on this screen past which the human check comes out into
-/// view. Supabase checks a token on every attempt either way; this only
-/// decides whether the person sees it happen.
+/// view, and the error points at resetting the password. Supabase checks a
+/// token on every attempt either way; this only decides whether the person
+/// is told.
 const quietTries = 3;
 
 /// Google sign-in goes by redirect, which only a browser can follow; the
@@ -176,12 +177,12 @@ function SignInForm({ initialSignUp }: { initialSignUp: boolean }) {
       setFailedSignIns(failed);
       let message = describeError(e);
       if (!isSignUp && failed >= quietTries) {
-        message = `${message}\nToo many tries. Wait for the security check below to pass before you try again.`;
+        message = `${message}\nForgotten it? Tap “Forgot password?” to set a new one.`;
       }
       setError(message);
     } finally {
       // Each token is good for one request.
-      if (captchaToken != null) check.reset();
+      if (captchaToken != null) check.spent();
       setBusy(false);
     }
   };
@@ -275,7 +276,7 @@ function SignInForm({ initialSignUp }: { initialSignUp: boolean }) {
               <Banner role="status" text={notice} color={colors.primary} icon="info-outline" />
             </>
           )}
-          <HumanCheck controller={check} action={isSignUp ? 'sign-up' : 'sign-in'} alwaysVisible={showCheck} />
+          <HumanCheck controller={check} action="sign-in" alwaysVisible={showCheck} />
           <Gap size={24} />
           <Button mode="contained" onPress={submit} disabled={busy} contentStyle={{ height: 52 }}>
             {busy ? <ActivityIndicator size={20} /> : isSignUp ? 'Create account' : 'Sign in'}

@@ -190,6 +190,7 @@ describe('staff codes', () => {
     expect(i.status).toBe('pending');
     expect(i.applicant).toBe('Ana Reyes');
     expect(i.redeemedAt).not.toBeNull();
+    expect(i.doctorId).toBeNull();
   });
 
   test('only an OPEN code past its expiry counts as expired', () => {

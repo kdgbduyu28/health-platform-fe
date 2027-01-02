@@ -58,7 +58,7 @@ export function PasswordResetScreen({ initialEmail = '', close }: { initialEmail
       setError(describeError(e));
     } finally {
       // Each token is good for one request, and "Send a new code" needs one.
-      if (captchaToken != null) check.reset();
+      if (captchaToken != null) check.spent();
       setBusy(false);
     }
   };

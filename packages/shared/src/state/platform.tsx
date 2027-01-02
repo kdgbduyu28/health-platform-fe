@@ -2,7 +2,7 @@ import { type Session, type SupabaseClient, type User, createClient } from '@sup
 import { QueryClient } from '@tanstack/react-query';
 import { type ReactNode, createContext, useContext } from 'react';
 
-import { authStateFor } from '../auth/mfa';
+import { authStateFor, isFreshSignIn } from '../auth/mfa';
 import { SupabaseConfig } from '../config/supabase_config';
 import { HealthRepository } from '../data/health_repository';
 import { type AppRole, registersPatients } from '../models/app_role';
@@ -50,6 +50,10 @@ export type Platform = {
   /// cancelled, say), for the sign-in screen to show. Null otherwise.
   oauthError: Store<string | null>;
   kiosk: Store<KioskSession | null>;
+  /// True from a person signing in until they press Continue on the page that
+  /// says so (see WelcomeGate). In memory only, so a reload does not say it
+  /// again.
+  justSignedIn: Store<boolean>;
 };
 
 export function createPlatform(app: AppRole, appName: string): Platform {
@@ -95,6 +99,7 @@ export function createPlatform(app: AppRole, appName: string): Platform {
 
   const auth = createStore<AuthState>({ ready: false, session: null, mfaPending: false });
   const kiosk = createStore<KioskSession | null>(null);
+  const justSignedIn = createStore(false);
 
   const writeKiosk = (session: KioskSession | null) => {
     kiosk.set(session);
@@ -128,6 +133,10 @@ export function createPlatform(app: AppRole, appName: string): Platform {
     // then): that is exactly when a long absence must still count.
     if (before.ready && wasUser == null && nowUser != null) preferences.setLastActivity(app, Date.now());
 
+    // Before the session is published, so the app never shows first.
+    if (nowUser == null) justSignedIn.set(false);
+    else if (isFreshSignIn(before, session, returningFromSignIn)) justSignedIn.set(true);
+
     auth.set(authStateFor(session));
     offlineCache.follow(nowUser);
 
@@ -149,6 +158,7 @@ export function createPlatform(app: AppRole, appName: string): Platform {
     auth,
     passwordReset: createStore(false),
     oauthError,
+    justSignedIn,
     kiosk: {
       get: kiosk.get,
       subscribe: kiosk.subscribe,
@@ -162,6 +172,22 @@ export function createPlatform(app: AppRole, appName: string): Platform {
 /// URL, and leave it in the address bar.
 const oauthErrorKeys = ['error', 'error_code', 'error_description'];
 const initialOAuthError = takeOAuthError();
+
+/// Whether this page was opened by a sign-in coming back to it, from Google or
+/// the emailed confirmation link: a `?code=`, and the verifier Supabase keeps
+/// in this browser to trade it with. Also read as this module loads, before
+/// the client uses both up.
+const returningFromSignIn = cameBackFromSignIn();
+
+function cameBackFromSignIn(): boolean {
+  if (typeof window === 'undefined' || !window.location) return false;
+  if (!new URLSearchParams(window.location.search).has('code')) return false;
+  try {
+    return Object.keys(window.localStorage).some((k) => k.endsWith('-code-verifier'));
+  } catch {
+    return false; // storage blocked
+  }
+}
 
 /// An OAuth error Supabase sent back in the address (`?error_description=`
 /// or `#error_description=`), removed from it so a reload does not show it

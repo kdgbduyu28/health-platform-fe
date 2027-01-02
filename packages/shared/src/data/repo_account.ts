@@ -60,10 +60,21 @@ export class AccountRepository extends ChartRepository {
     return (rows as Json[]).map(StaffInvite.fromJson);
   }
 
-  /// Issues a single-use code for one doctor or assistant.
-  async createStaffInvite(args: { clinicId: string; role: AppRole; label?: string | null }): Promise<StaffInvite> {
+  /// Issues a single-use code for one doctor or assistant. [doctorId] says
+  /// which roster entry it is for, when the doctor is on the roster already.
+  async createStaffInvite(args: {
+    clinicId: string;
+    role: AppRole;
+    label?: string | null;
+    doctorId?: string | null;
+  }): Promise<StaffInvite> {
     const row = await must(
-      this.db.rpc('create_staff_invite', { p_clinic_id: args.clinicId, p_role: args.role, p_label: args.label ?? null }),
+      this.db.rpc('create_staff_invite', {
+        p_clinic_id: args.clinicId,
+        p_role: args.role,
+        p_label: args.label ?? null,
+        ...(args.doctorId != null ? { p_doctor_id: args.doctorId } : {}),
+      }),
     );
     return StaffInvite.fromJson(row as Json);
   }

@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 
 import { clinicSlugOf } from '../src/app/paths';
 import { type RedirectInput, decideRedirect } from '../src/app/redirect';
-import { authStateFor, isFullySignedIn } from '../src/auth/mfa';
+import { authStateFor, isFreshSignIn, isFullySignedIn } from '../src/auth/mfa';
 import type { AppRole } from '../src/models/app_role';
 import { Clinic } from '../src/models/clinic';
 import { ClinicPage } from '../src/models/clinic_page';
@@ -81,6 +81,33 @@ describe('sign-in state', () => {
   test('a password-reset link signs in, but not as far as the app is concerned', () => {
     expect(signedInAs(session('aal1', false), true)).toBe(false);
     expect(signedInAs(session('aal2', true), true)).toBe(false);
+  });
+});
+
+describe('a fresh sign-in, which gets the "You\'re signed in" page', () => {
+  const opening = { ready: false, session: null, mfaPending: false };
+  const signedOut = authStateFor(null);
+  const plain = session('aal1', false);
+
+  test('a password typed just now', () => {
+    expect(isFreshSignIn(signedOut, plain, false)).toBe(true);
+  });
+
+  test('not opening the app on a saved session, nor a renewed token', () => {
+    expect(isFreshSignIn(opening, plain, false)).toBe(false);
+    expect(isFreshSignIn(authStateFor(plain), session('aal1', false), false)).toBe(false);
+  });
+
+  test('coming back from Google', () => {
+    expect(isFreshSignIn(opening, plain, true)).toBe(true);
+  });
+
+  test('a two-step code entered, even after a reload between the steps', () => {
+    expect(isFreshSignIn(authStateFor(session('aal1', true)), session('aal2', true), false)).toBe(true);
+  });
+
+  test('not signing out', () => {
+    expect(isFreshSignIn(authStateFor(plain), null, false)).toBe(false);
   });
 });
 

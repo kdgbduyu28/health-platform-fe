@@ -45,6 +45,23 @@ export function isFullySignedIn(auth: { session: Session | null; mfaPending: boo
   return auth.session != null && !auth.mfaPending && !resettingPassword;
 }
 
+/// Whether going from [before] to [next] is a person signing in just now,
+/// rather than the app opening on a saved session or a token being renewed.
+///
+/// [returning]: this page was opened by coming back from Google or from the
+/// emailed confirmation link, so its first session is a new one.
+export function isFreshSignIn(
+  before: { ready: boolean; session: Session | null; mfaPending: boolean },
+  next: Session | null,
+  returning: boolean,
+): boolean {
+  if (next == null) return false;
+  if (!before.ready) return returning;
+  if (before.session?.user.id !== next.user.id) return true;
+  // The same session, its two-step code now entered.
+  return before.mfaPending && !sessionNeedsMfa(next);
+}
+
 /// An authenticator code as typed: digits only, spaces allowed.
 export function cleanTotpCode(raw: string): string | null {
   const digits = raw.replace(/\s+/g, '');

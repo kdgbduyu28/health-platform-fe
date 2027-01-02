@@ -28,6 +28,7 @@ import { PolicyGate } from '../screens/policy_gate';
 import { SignInScreen } from '../screens/sign_in_screen';
 import { MfaRequirementGate } from '../screens/two_step_screens';
 import { StaffCodeScreen } from '../screens/staff_code_screen';
+import { WelcomeGate } from '../screens/welcome_screen';
 import {
   type Platform,
   PlatformProvider,
@@ -104,7 +105,9 @@ function ThemedApp({ hasLanding, ready }: { hasLanding: boolean; ready: boolean 
               <RedirectGate hasLanding={hasLanding} ready={ready}>
                 <PolicyGate>
                   <MfaRequirementGate>
-                    <Slot />
+                    <WelcomeGate>
+                      <Slot />
+                    </WelcomeGate>
                   </MfaRequirementGate>
                 </PolicyGate>
               </RedirectGate>
