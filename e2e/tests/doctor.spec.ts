@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import type { Backend } from '../backend';
 import { appUrl } from '../env';
-import { expect, expectAccessible, expectKeepsFocus, giveStaff, signIn, test } from '../fixtures';
+import { continueIn, expect, expectAccessible, expectKeepsFocus, giveStaff, signIn, test } from '../fixtures';
 import { doctorAccount, slug } from '../sample';
 
 /// Opens [path] signed out, and signs in on the way there.
@@ -10,6 +10,7 @@ async function open(page: Page, backend: Backend, path: string): Promise<void> {
   giveStaff(backend, doctorAccount, 'doctor');
   await page.goto(`${appUrl('doctor')}/${slug}${path}`);
   await signIn(page, doctorAccount.email);
+  await continueIn(page);
   await expect(page).toHaveURL(new RegExp(`/${slug}${path}$`));
 }
 

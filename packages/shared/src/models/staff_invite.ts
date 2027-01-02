@@ -27,6 +27,9 @@ export class StaffInvite {
     readonly redeemerName: string | null = null,
     readonly redeemerEmail: string | null = null,
     readonly redeemedAt: Date | null = null,
+    /// The roster entry the code was issued for, if the admin picked one; once
+    /// approved, the entry that was linked.
+    readonly doctorId: string | null = null,
   ) {}
 
   static fromJson(json: Json): StaffInvite {
@@ -41,6 +44,7 @@ export class StaffInvite {
       json.redeemer_name ?? null,
       json.redeemer_email ?? null,
       parseTimeOrNull(json.redeemed_at),
+      json.doctor_id ?? null,
     );
   }
 

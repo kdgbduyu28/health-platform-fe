@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { Reply } from '../backend';
 import { appUrl } from '../env';
-import { expect, expectAccessible, givePatientChart, signIn, test } from '../fixtures';
+import { continueIn, expect, expectAccessible, givePatientChart, signIn, test } from '../fixtures';
 import { ids, patient, service, slug } from '../sample';
 
 /// Opens the booking page signed out, signs in, and picks everything up to
@@ -14,6 +14,7 @@ async function bookUpToConfirm(page: Page, { checkEachStep = false } = {}): Prom
   await page.goto(`${appUrl('patient')}/${slug}/book`);
   await expect(page).toHaveURL(new RegExp(`/${slug}/sign-in\\?next=`));
   await signIn(page, patient.email);
+  await continueIn(page);
   await expect(page).toHaveURL(new RegExp(`/${slug}/book$`));
 
   await expect(page.getByText('Select a service')).toBeVisible();

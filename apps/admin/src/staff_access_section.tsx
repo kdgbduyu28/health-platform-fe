@@ -14,9 +14,9 @@ import {
   useAppTheme,
   useCurrentClinic,
   useCurrentClinicId,
-  useDoctors,
   useOverlay,
   useRepository,
+  useRoster,
   useStaffInvites,
   Segmented,
   focusFirstInvalid,
@@ -30,32 +30,35 @@ import { Button, Dialog, Text } from 'react-native-paper';
 
 import { SectionTitle } from './settings_bits';
 
-/// New staff waiting for approval, and the single-use codes still unused.
-///
-/// Full admins and branch admins both run this: the database lets either
-/// one issue doctor and assistant codes at their clinic and decide the
-/// requests.
-export function StaffAccessSection() {
-  const { colors } = useAppTheme();
+/// Issuing, showing and cancelling staff codes, and deciding the requests
+/// they become. Shared by Clinic settings and the Doctors page.
+export function useStaffCodes() {
   const qc = useQueryClient();
   const overlay = useOverlay();
   const repo = useRepository();
   const clinicId = useCurrentClinicId();
   const clinic = useCurrentClinic().value ?? null;
-  const invitesAsync = useStaffInvites();
 
   const copy = async (code: string) => overlay.snack((await copyText(code)) ? 'Code copied' : 'Could not copy the code');
 
-  const newCode = async () => {
-    const result = await overlay.showDialog<{ role: AppRole; label: string }>((close) => <NewCodeDialog close={close} />);
-    if (result == null || clinicId == null) return;
+  const show = (invite: StaffInvite) =>
+    overlay.showDialog<void>((close) => <CodeIssuedDialog invite={invite} onCopy={() => void copy(invite.code)} close={close} />);
+
+  const issue = async (args: { role: AppRole; label: string | null; doctorId?: string }) => {
+    if (clinicId == null) return;
     try {
-      const invite = await repo.createStaffInvite({ clinicId, role: result.role, label: result.label === '' ? null : result.label });
+      const invite = await repo.createStaffInvite({ clinicId, ...args });
       void qc.invalidateQueries({ queryKey: ['staffInvites'] });
-      await overlay.showDialog<void>((close) => <CodeIssuedDialog invite={invite} onCopy={() => void copy(invite.code)} close={close} />);
+      await show(invite);
     } catch (e) {
       overlay.snack(describeError(e));
     }
+  };
+
+  /// Asks who the code is for, then issues it. [role] skips that question.
+  const newCode = async (role?: AppRole) => {
+    const result = await overlay.showDialog<{ role: AppRole; label: string }>((close) => <NewCodeDialog fixedRole={role} close={close} />);
+    if (result != null) await issue({ role: result.role, label: result.label === '' ? null : result.label });
   };
 
   const revoke = async (invite: StaffInvite) => {
@@ -107,6 +110,20 @@ export function StaffAccessSection() {
     }
   };
 
+  return { copy, show, issue, newCode, revoke, decide };
+}
+
+/// New staff waiting for approval, and the single-use codes still unused.
+///
+/// Full admins and branch admins both run this: the database lets either
+/// one issue doctor and assistant codes at their clinic and decide the
+/// requests.
+export function StaffAccessSection() {
+  const { colors } = useAppTheme();
+  const qc = useQueryClient();
+  const invitesAsync = useStaffInvites();
+  const { copy, newCode, revoke, decide } = useStaffCodes();
+
   return (
     <View>
       <SectionTitle
@@ -126,8 +143,8 @@ export function StaffAccessSection() {
           if (pending.length === 0 && unused.length === 0) {
             return (
               <Text style={{ color: colors.onSurfaceVariant }}>
-                Give each new doctor or assistant their own code. They enter it after creating an account, and their request shows up here for you to
-                approve.
+                Give each new doctor or assistant their own code. They enter it after signing in, whether their account is new or not, and their
+                request shows up here for you to approve.
               </Text>
             );
           }
@@ -168,7 +185,7 @@ export function StaffAccessSection() {
   );
 }
 
-function RequestCard({ request, onApprove, onDecline }: { request: StaffInvite; onApprove: () => void; onDecline: () => void }) {
+export function RequestCard({ request, onApprove, onDecline }: { request: StaffInvite; onApprove: () => void; onDecline: () => void }) {
   const { colors } = useAppTheme();
   const details = [
     `Wants to join as ${roleDisplayName(request.role).toLowerCase()}`,
@@ -192,23 +209,25 @@ function RequestCard({ request, onApprove, onDecline }: { request: StaffInvite; 
   );
 }
 
-function NewCodeDialog({ close }: { close: (v?: { role: AppRole; label: string }) => void }) {
+function NewCodeDialog({ fixedRole, close }: { fixedRole?: AppRole; close: (v?: { role: AppRole; label: string }) => void }) {
   const { colors } = useAppTheme();
-  const [role, setRole] = useState<AppRole>('doctor');
+  const [role, setRole] = useState<AppRole>(fixedRole ?? 'doctor');
   const [label, setLabel] = useState('');
   return (
     <>
-      <DialogTitle>New staff code</DialogTitle>
+      <DialogTitle>{fixedRole === 'doctor' ? 'Code for a doctor' : 'New staff code'}</DialogTitle>
       <Dialog.Content>
-        <Segmented
-          label="Role"
-          value={role}
-          onValueChange={(v) => setRole(v as AppRole)}
-          buttons={[
-            { value: 'doctor', label: 'Doctor' },
-            { value: 'assistant', label: 'Assistant' },
-          ]}
-        />
+        {fixedRole == null && (
+          <Segmented
+            label="Role"
+            value={role}
+            onValueChange={(v) => setRole(v as AppRole)}
+            buttons={[
+              { value: 'doctor', label: 'Doctor' },
+              { value: 'assistant', label: 'Assistant' },
+            ]}
+          />
+        )}
         <TextField style={{ marginTop: 16 }} label="Who is it for? (optional)" placeholder="e.g. Dr. Reyes" autoCapitalize="words" value={label} onChangeText={setLabel} />
         <Text style={{ marginTop: 16, fontSize: 12, color: colors.onSurfaceVariant }}>One code per person. It works once and expires in 7 days.</Text>
       </Dialog.Content>
@@ -237,8 +256,8 @@ function CodeIssuedDialog({ invite, onCopy, close }: { invite: StaffInvite; onCo
           <BarAction icon="content-copy" label="Copy code" onPress={onCopy} />
         </View>
         <Text style={{ marginTop: 12, color: colors.onSurfaceVariant, lineHeight: 20 }}>
-          Give this to {who}. They create an account in the {role} app, sign in, and enter it. It works once and expires{' '}
-          {format(invite.expiresAt, 'MMM d')}. You approve them here afterwards.
+          Send this to {who}. They sign in to the {role} app, with the account they already have or a new one, and enter it. It works once and
+          expires {format(invite.expiresAt, 'MMM d')}. Their request then comes to you to approve.
         </Text>
       </Dialog.Content>
       <Dialog.Actions>
@@ -261,9 +280,15 @@ function ApproveDoctorDialog({
   close: (v?: { doctorId: string | null; specialty: string | null }) => void;
 }) {
   const { colors } = useAppTheme();
-  const unlinked = (useDoctors().value ?? []).filter((d) => d.profileId == null);
-  /// Null means "create a new roster entry".
-  const [doctorId, setDoctorId] = useState<string | null>(null);
+  // The whole roster, not only doctors taking bookings: a code can be for one
+  // who has not started yet.
+  const unlinked = (useRoster().value ?? []).filter((d) => d.profileId == null);
+  /// Null means "create a new roster entry"; undefined, nothing picked yet.
+  const [picked, setDoctorId] = useState<string | null | undefined>(undefined);
+  // Starts on the entry the code was issued for, unless somebody else has
+  // been linked to it since.
+  const issuedFor = unlinked.find((d) => d.id === request.doctorId)?.id ?? null;
+  const doctorId = picked === undefined ? issuedFor : picked;
   const [specialty, setSpecialty] = useState('');
   const [error, setError] = useState<string | null>(null);
 

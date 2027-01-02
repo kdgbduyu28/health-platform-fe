@@ -86,6 +86,12 @@ export async function signIn(page: Page, email: string, withPassword = password)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
+/// Past the page that says the sign-in worked, to where it was going.
+export async function continueIn(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { level: 1, name: "You're signed in" })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+}
+
 /// Tab, however often, stays inside the open dialog [name].
 export async function expectKeepsFocus(page: Page, name: string): Promise<void> {
   const dialog = page.getByRole('dialog', { name, exact: true });

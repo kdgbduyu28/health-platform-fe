@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { appUrl } from '../env';
-import { expect, expectAccessible, giveFrontDesk, signIn, test } from '../fixtures';
+import { continueIn, expect, expectAccessible, giveFrontDesk, signIn, test } from '../fixtures';
 import { clinicName, frontDesk, slug, staffPin, totpCode } from '../sample';
 
 const signInPage = `${appUrl('assistant')}/${slug}/sign-in`;
@@ -26,8 +26,17 @@ test('the front desk signs in, after a wrong password', async ({ page, backend }
   await expectAccessible(page);
 
   await signIn(page, frontDesk.email);
+  await expect(page.getByText(`Assistant at ${clinicName}`)).toBeVisible();
+  await expect(checkIn(page)).toBeHidden();
+  await expectAccessible(page);
+  await continueIn(page);
   await expect(page).toHaveURL(atCheckIn);
   await expect(checkIn(page)).toBeVisible();
+
+  // Said once per sign-in, not every time the app opens.
+  await page.reload();
+  await expect(checkIn(page)).toBeVisible();
+  await expect(page.getByText("You're signed in")).toHaveCount(0);
 });
 
 test('an account with an authenticator is asked for its code first', async ({ page, backend }) => {
@@ -60,6 +69,7 @@ test('an account with an authenticator is asked for its code first', async ({ pa
 
   await code.fill(totpCode);
   await next.click();
+  await continueIn(page);
   await expect(page).toHaveURL(new RegExp(`/${slug}/patients$`));
   await expect(page.getByText('Two-step sign-in', { exact: true })).toHaveCount(0);
 });
@@ -74,6 +84,7 @@ test.describe('idle lock', () => {
     giveFrontDesk(backend, frontDesk);
     await page.goto(signInPage);
     await signIn(page, frontDesk.email);
+    await continueIn(page);
     await expect(checkIn(page)).toBeVisible();
 
     await page.clock.fastForward('05:00');
@@ -112,6 +123,7 @@ test.describe('idle lock', () => {
     backend.rpc.has_staff_pin = () => false;
     await page.goto(signInPage);
     await signIn(page, frontDesk.email);
+    await continueIn(page);
     await expect(checkIn(page)).toBeVisible();
 
     await page.clock.fastForward('11:00');
@@ -125,6 +137,7 @@ test.describe('idle lock', () => {
     giveFrontDesk(backend, frontDesk);
     await page.goto(signInPage);
     await signIn(page, frontDesk.email);
+    await continueIn(page);
     await expect(checkIn(page)).toBeVisible();
 
     await page.clock.fastForward('08:01:00');

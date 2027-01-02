@@ -17,12 +17,14 @@ import {
   formatWeekdays,
   generateTimeSlots,
   invalidateCatalog,
+  type StaffInvite,
   parseClock,
   useAppTheme,
   useCurrentClinicId,
   useOverlay,
   useRepository,
   useRoster,
+  useStaffInvites,
   useTimePicker,
   workingHoursOf,
   ChoiceChip,
@@ -35,25 +37,51 @@ import { View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 
 import { EditorDialog, SwitchRow, Tag } from './roster_widgets';
+import { RequestCard, useStaffCodes } from './staff_access_section';
 
 /// `/:clinic/settings/doctors` — the roster, and each doctor's working week.
 ///
 /// What a doctor can be booked for comes from here: their weekdays and the
 /// start times on each (see `public.available_slots`). Doctors are
 /// deactivated rather than removed; their past visits still point at them.
+///
+/// A roster entry is not a login. A doctor with an account of their own gets
+/// one by entering a code from here and being approved, also here (see
+/// useStaffCodes).
 export function DoctorsScreen() {
   const { colors } = useAppTheme();
   const qc = useQueryClient();
   const overlay = useOverlay();
   const roster = useRoster();
+  const codes = useStaffCodes();
+  const invites = (useStaffInvites().value ?? []).filter((i) => i.role === 'doctor');
+  const pending = invites.filter((i) => i.status === 'pending');
+  const now = new Date();
+  const openCodeFor = (d: Doctor) => invites.find((i) => i.doctorId === d.id && i.status === 'open' && !i.isExpired(now)) ?? null;
 
   const edit = async (doctor: Doctor | null) => {
     const saved = await overlay.showDialog<boolean>((close) => <DoctorEditor doctor={doctor} close={close} />, { dismissible: false });
     if (saved) invalidateCatalog(qc);
   };
 
+  const add = async () => {
+    const how = await overlay.showSheet<'details' | 'code'>((close) => <AddDoctorSheet close={close} />, { label: 'Add doctor' });
+    if (how === 'details') await edit(null);
+    else if (how === 'code') await codes.newCode('doctor');
+  };
+
   return (
-    <Page title="Doctors" back="/settings" maxWidth={ContentWidth.list} fab={{ icon: 'person-add-alt-1', label: 'Add doctor', onPress: () => void edit(null) }}>
+    <Page title="Doctors" back="/settings" maxWidth={ContentWidth.list} fab={{ icon: 'person-add-alt-1', label: 'Add doctor', onPress: () => void add() }}>
+      {pending.length > 0 && (
+        <View style={{ gap: 8, marginBottom: 16 }}>
+          <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700' }}>
+            Waiting for your approval
+          </Text>
+          {pending.map((r) => (
+            <RequestCard key={r.id} request={r} onApprove={() => void codes.decide(r, true)} onDecline={() => void codes.decide(r, false)} />
+          ))}
+        </View>
+      )}
       <AsyncView value={roster} padded onRetry={() => void qc.invalidateQueries({ queryKey: ['roster'] })}>
         {(doctors) =>
           doctors.length === 0 ? (
@@ -73,6 +101,15 @@ export function DoctorsScreen() {
                     ].join('\n')}
                     trailing={d.isActive ? <Icon name="edit" /> : <Tag label="Inactive" />}
                   />
+                  {d.profileId == null && (
+                    <NoLoginRow
+                      doctor={d}
+                      waiting={pending.some((r) => r.doctorId === d.id)}
+                      code={openCodeFor(d)}
+                      onGive={() => void codes.issue({ role: 'doctor', label: `Dr. ${d.name}`, doctorId: d.id })}
+                      onShow={(invite) => void codes.show(invite)}
+                    />
+                  )}
                 </AppCard>
               ))}
             </View>
@@ -80,6 +117,62 @@ export function DoctorsScreen() {
         }
       </AsyncView>
     </Page>
+  );
+}
+
+/// Under a doctor nobody can sign in as yet: the way to give them a code, or
+/// where the one they were given stands.
+function NoLoginRow({
+  doctor,
+  waiting,
+  code,
+  onGive,
+  onShow,
+}: {
+  doctor: Doctor;
+  waiting: boolean;
+  code: StaffInvite | null;
+  onGive: () => void;
+  onShow: (invite: StaffInvite) => void;
+}) {
+  const { colors } = useAppTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 8, paddingBottom: 8 }}>
+      <Text style={{ flex: 1, fontSize: 13, color: colors.onSurfaceVariant }}>
+        {waiting ? 'Waiting for your approval' : code != null ? 'Code issued, not used yet' : 'No login yet'}
+      </Text>
+      {!waiting && (
+        <Button
+          icon="key"
+          accessibilityLabel={`${code != null ? 'Show code' : 'Give code'} for Dr. ${doctor.name}`}
+          onPress={() => (code != null ? onShow(code) : onGive())}
+        >
+          {code != null ? 'Show code' : 'Give code'}
+        </Button>
+      )}
+    </View>
+  );
+}
+
+function AddDoctorSheet({ close }: { close: (how?: 'details' | 'code') => void }) {
+  return (
+    <View style={{ paddingBottom: 16 }}>
+      <Text {...headingLevel(2)} variant="titleMedium" style={{ fontWeight: '700', paddingHorizontal: 16, paddingBottom: 8 }}>
+        Add doctor
+      </Text>
+      <ListTile
+        leading={<Icon name="edit" />}
+        title="Add their details myself"
+        subtitle="Patients can book them straight away. You can give them a code to sign in later."
+        onPress={() => close('details')}
+      />
+      <ListTile
+        leading={<Icon name="key" />}
+        title="They already have an account"
+        subtitle="Get a code to send them. They enter it in the Doctor app, then you approve them here."
+        onPress={() => close('code')}
+      />
+    </View>
   );
 }
 

@@ -189,7 +189,7 @@ function CreateAccount({ sent, claim, slug, onCreated }: { sent: Sent; claim: st
       setError(describeError(e));
     } finally {
       // Each token is good for one request.
-      if (captchaToken != null) check.reset();
+      if (captchaToken != null) check.spent();
       setBusy(false);
     }
   };

@@ -1,5 +1,5 @@
 import { Asset } from 'expo-asset';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Image, type ImageSourcePropType, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -61,16 +61,19 @@ export function ClinicMark({ clinic = null, size = 48 }: { clinic?: Clinic | nul
 function IconTile({ icon, size }: { icon: Clinic['icon']; size: number }) {
   const { colors } = useAppTheme();
   const radius = size * 0.28;
+  // One of its own: a second mark on the page would otherwise paint with the
+  // first one's gradient, which draws nothing while the first is hidden.
+  const gradient = `mark-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden' }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Defs>
-          <LinearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={colors.primary} />
             <Stop offset="1" stopColor={colors.secondary} />
           </LinearGradient>
         </Defs>
-        <Rect width={size} height={size} rx={radius} fill="url(#mark)" />
+        <Rect width={size} height={size} rx={radius} fill={`url(#${gradient})`} />
       </Svg>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={size * 0.5} color={colors.onPrimary} />
